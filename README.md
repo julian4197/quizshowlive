@@ -38,6 +38,24 @@ Die PIN bleibt gleich, bis du `data/gm-pin.txt` löschst. Der Spielstand wird la
 
 Beispiel: `GM_PIN=2412 PORT=8080 npm start`
 
+## Online stellen mit Cloudflare
+
+Die App läuft auch kostenlos auf Cloudflare Workers. Die Seiten kommen dann aus `public/`, die Live-Verbindungen und der Spielstand laufen über ein Durable Object mit derselben Spiellogik. So braucht niemand einen Laptop als Server, und die Handys müssen nicht im selben WLAN sein.
+
+Einmalig einrichten (kostenloses Cloudflare-Konto genügt):
+
+```bash
+npx wrangler login
+npx wrangler secret put GM_PIN      # PIN für den Spielleiter festlegen
+npm run deploy
+```
+
+Danach steht die Adresse im Terminal, etwa `https://quizshowlive.<dein-name>.workers.dev`. Fernseher, Spielleiter und Handys öffnen `/tv`, `/gm` und `/play` unter dieser Adresse. Der QR-Code zeigt automatisch auf die richtige Adresse.
+
+Lokal testen lässt sich die Cloudflare-Variante mit `npm run dev`. Die PIN steht dann in `.dev.vars` (`GM_PIN=1234`).
+
+**Automatisch bei jedem Merge:** Die GitHub Action in `.github/workflows/ci.yml` führt bei jedem Pull Request die Tests aus. Nach einem Merge in `main` veröffentlicht sie die App, sobald im Repo unter Settings → Secrets → Actions die Werte `CLOUDFLARE_API_TOKEN` (Vorlage „Edit Cloudflare Workers“) und `CLOUDFLARE_ACCOUNT_ID` hinterlegt sind.
+
 ## Die Spiele
 
 | Typ | Was passiert |
@@ -76,7 +94,9 @@ Ein Beispiel für eine Runde je Spieltyp:
 ## Aufbau
 
 - `server/game.js`: die Spiellogik als reine Zustandsmaschine. Lösungen bleiben auf dem Server, bis aufgelöst wird; Fernseher und Handys bekommen nur, was sie anzeigen dürfen.
-- `server/index.js`: Express und Socket.IO, Rollen (Fernseher, Spielleiter mit PIN, Spieler mit Geräte-Schlüssel), QR-Code.
+- `server/hub.js`: Rollen (Fernseher, Spielleiter mit PIN, Spieler mit Geräte-Schlüssel) und das WebSocket-Protokoll, unabhängig vom Hosting.
+- `server/index.js`: der Node-Server mit Express und WebSockets für den Betrieb im eigenen WLAN.
+- `worker/index.js`: dieselbe App als Cloudflare Worker mit Durable Object.
 - `server/store.js`: speichert den Spielstand.
 - `public/`: die drei Oberflächen (`tv.html`, `gm.html`, `play.html`) mit gemeinsamem Stylesheet und Darstellung in `public/js/views.js`.
 
