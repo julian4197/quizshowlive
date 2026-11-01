@@ -27,7 +27,7 @@
     },
     melody(m) { playMelody(m); }
   });
-  setInterval(() => { if (V && V.phase === 'play') render(); }, 100);
+  setInterval(() => { if (V && V.phase === 'play') render(); }, 50);
 
   // Ton freischalten und Vollbild
   const soundBtn = document.getElementById('soundBtn'), fsBtn = document.getElementById('fsBtn'), unlock = document.getElementById('unlock');

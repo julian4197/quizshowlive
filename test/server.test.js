@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const WebSocket = require('ws');
 const { createServer } = require('../server/index');
+const show = require('../content/shows/weihnachten.json');
 
 // Kleiner Test-Client für das WebSocket-Protokoll des Servers
 function client(url, auth) {
@@ -69,7 +70,7 @@ test('Spielleiter, Fernseher und 12 Handys spielen zusammen', async () => {
 
     // Zum Buzzer-Spiel springen, alle buzzern gleichzeitig: genau einer gewinnt
     await emit(gm, 'act', { type: 'start' });
-    await emit(gm, 'act', { type: 'jump', arg: 3 });
+    await emit(gm, 'act', { type: 'jump', arg: show.games.findIndex(x => x.type === 'buzz') });
     await emit(gm, 'act', { type: 'play' });
     const results = await Promise.all(players.map(p => emit(p.s, 'act', { type: 'buzz' })));
     assert.equal(results.filter(r => r.ok).length, 1, 'genau ein Buzz zählt');

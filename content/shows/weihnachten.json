@@ -32,7 +32,179 @@
           "a": 1
         }
       ],
-      "img": "/assets/games/mc.webp"
+      "img": "/assets/games/mc.webp",
+      "id": "welt"
+    },
+    {
+      "id": "leichte5",
+      "type": "quick",
+      "title": "Die 5 Leichten",
+      "cat": "Schnellrunde",
+      "rules": "Fünf super leichte Fragen, je 7 Sekunden. Wer die meisten richtig hat und am schnellsten tippt, gewinnt die Runde.",
+      "items": [
+        {
+          "qs": [
+            {
+              "q": "Welche Farbe hat der Mantel vom Weihnachtsmann meistens?",
+              "o": [
+                "Rot",
+                "Grün",
+                "Blau",
+                "Gelb"
+              ],
+              "a": 0
+            },
+            {
+              "q": "Wie viele Kerzen hat ein Adventskranz?",
+              "o": [
+                "Zwei",
+                "Vier",
+                "Sechs",
+                "Zehn"
+              ],
+              "a": 1
+            },
+            {
+              "q": "Was baut man im Winter aus Schnee?",
+              "o": [
+                "Sandburg",
+                "Schneemann",
+                "Baumhaus",
+                "Drachen"
+              ],
+              "a": 1
+            },
+            {
+              "q": "Welches Tier zieht den Schlitten vom Weihnachtsmann?",
+              "o": [
+                "Pferd",
+                "Hund",
+                "Rentier",
+                "Esel"
+              ],
+              "a": 2
+            },
+            {
+              "q": "Was hängt man an den Weihnachtsbaum?",
+              "o": [
+                "Socken",
+                "Kugeln",
+                "Teller",
+                "Schuhe"
+              ],
+              "a": 1
+            }
+          ]
+        },
+        {
+          "qs": [
+            {
+              "q": "In welchem Monat ist Weihnachten?",
+              "o": [
+                "November",
+                "Dezember",
+                "Januar",
+                "Oktober"
+              ],
+              "a": 1
+            },
+            {
+              "q": "Was steckt man am 6. Dezember in den Stiefel?",
+              "o": [
+                "Süßigkeiten",
+                "Steine",
+                "Briefe",
+                "Blumen"
+              ],
+              "a": 0
+            },
+            {
+              "q": "Was hat ein Tannenbaum statt Blättern?",
+              "o": [
+                "Nadeln",
+                "Federn",
+                "Schuppen",
+                "Stacheln"
+              ],
+              "a": 0
+            },
+            {
+              "q": "Wie heißt das Gebäck mit Puderzucker-Schnee?",
+              "o": [
+                "Brezel",
+                "Stollen",
+                "Croissant",
+                "Muffin"
+              ],
+              "a": 1
+            },
+            {
+              "q": "Welche Nase hat Rudolph?",
+              "o": [
+                "Blaue",
+                "Rote",
+                "Grüne",
+                "Goldene"
+              ],
+              "a": 1
+            }
+          ]
+        },
+        {
+          "qs": [
+            {
+              "q": "Was trinkt man heiß auf dem Weihnachtsmarkt?",
+              "o": [
+                "Glühwein",
+                "Eistee",
+                "Limonade",
+                "Milchshake"
+              ],
+              "a": 0
+            },
+            {
+              "q": "Was fällt im Winter vom Himmel?",
+              "o": [
+                "Blätter",
+                "Schnee",
+                "Sand",
+                "Konfetti"
+              ],
+              "a": 1
+            },
+            {
+              "q": "Wer bringt in vielen Familien die Geschenke?",
+              "o": [
+                "Osterhase",
+                "Christkind",
+                "Zahnfee",
+                "Sandmann"
+              ],
+              "a": 1
+            },
+            {
+              "q": "Woraus macht man Lebkuchenhäuser?",
+              "o": [
+                "Holz",
+                "Lebkuchen",
+                "Stein",
+                "Papier"
+              ],
+              "a": 1
+            },
+            {
+              "q": "Was öffnet man vom 1. bis 24. Dezember?",
+              "o": [
+                "Adventskalender",
+                "Regenschirm",
+                "Briefkasten",
+                "Kühlschrank"
+              ],
+              "a": 0
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "music",
@@ -70,7 +242,8 @@
           ],
           "a": 0
         }
-      ]
+      ],
+      "id": "lieder"
     },
     {
       "type": "tf",
@@ -90,6 +263,19 @@
           "q": "Lametta wurde früher aus echtem Silber hergestellt.",
           "a": true
         }
+      ],
+      "id": "wahr"
+    },
+    {
+      "id": "plaetzchen",
+      "type": "react",
+      "title": "Plätzchen-Alarm",
+      "cat": "Reaktion",
+      "rules": "Die Plätzchen sind im Ofen. Sobald es „Jetzt!“ heißt, drückt so schnell ihr könnt. Wer zu früh drückt, verbrennt sie.",
+      "items": [
+        {},
+        {},
+        {}
       ]
     },
     {
@@ -106,7 +292,8 @@
           "q": "Wer schrieb die Musik zum Ballett „Der Nussknacker“?",
           "a": "Pjotr Tschaikowsky"
         }
-      ]
+      ],
+      "id": "buzzer"
     },
     {
       "type": "reveal",
@@ -136,7 +323,8 @@
           "mode": "zoom",
           "focus": "50% 32%"
         }
-      ]
+      ],
+      "id": "figuren"
     },
     {
       "type": "estimate",
@@ -155,7 +343,8 @@
           "unit": "Rentiere"
         }
       ],
-      "img": "/assets/games/estimate.webp"
+      "img": "/assets/games/estimate.webp",
+      "id": "schaetzen"
     },
     {
       "type": "stop10",
@@ -164,7 +353,8 @@
       "rules": "Die Uhr läuft los und verschwindet nach 3 Sekunden. Tippt genau bei 10,00 Sekunden auf Stopp.",
       "items": [
         {}
-      ]
+      ],
+      "id": "stopp10"
     },
     {
       "type": "sort",
@@ -197,7 +387,8 @@
           ]
         }
       ],
-      "img": "/assets/games/sort.webp"
+      "img": "/assets/games/sort.webp",
+      "id": "zeitstrahl"
     },
     {
       "type": "tap",
@@ -206,7 +397,8 @@
       "rules": "10 Sekunden lang so oft tippen wie möglich. Euer Schlitten fährt auf dem Fernseher mit.",
       "items": [
         {}
-      ]
+      ],
+      "id": "schlitten"
     },
     {
       "type": "live",
@@ -217,6 +409,126 @@
         {
           "unit": "cm",
           "seconds": 60
+        }
+      ],
+      "id": "turm"
+    }
+  ],
+  "extra": [
+    {
+      "id": "schneekugel",
+      "type": "shake",
+      "title": "Schneekugel schütteln",
+      "cat": "Bewegung",
+      "rules": "10 Sekunden lang das Handy schütteln wie eine Schneekugel. Gut festhalten! Wer am meisten schüttelt, lässt es am stärksten schneien.",
+      "items": [
+        {}
+      ]
+    },
+    {
+      "id": "filme",
+      "type": "mc",
+      "title": "Weihnachtsfilme",
+      "cat": "Quiz",
+      "rules": "Vier Antworten, eine stimmt. Alles rund um Filme zur Weihnachtszeit.",
+      "items": [
+        {
+          "q": "Wie heißt der Junge, der in „Kevin – Allein zu Haus“ zurückbleibt?",
+          "o": [
+            "Kevin",
+            "Tim",
+            "Max",
+            "Paul"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Welche Märchenfigur verliert in „Drei Haselnüsse für Aschenbrödel“ ihren Schuh?",
+          "o": [
+            "Aschenbrödel",
+            "Schneewittchen",
+            "Rapunzel",
+            "Rotkäppchen"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Welches grüne Wesen will in einem Kinderbuch-Klassiker Weihnachten stehlen?",
+          "o": [
+            "Der Grinch",
+            "Shrek",
+            "Yoda",
+            "Kermit"
+          ],
+          "a": 0
+        }
+      ]
+    },
+    {
+      "id": "mythen",
+      "type": "tf",
+      "title": "Weihnachtsmythen",
+      "cat": "Quiz",
+      "rules": "Stimmt das oder ist das ein Mythos? Schnell entscheiden.",
+      "items": [
+        {
+          "q": "Der erste geschmückte Weihnachtsbaum stand in einem Kaufhaus.",
+          "a": false
+        },
+        {
+          "q": "Lametta wurde früher aus echtem Silber hergestellt.",
+          "a": true
+        },
+        {
+          "q": "In Australien fällt Weihnachten in den Sommer.",
+          "a": true
+        }
+      ]
+    },
+    {
+      "id": "wer-bin-ich",
+      "type": "buzz",
+      "title": "Wer bin ich?",
+      "cat": "Quiz",
+      "rules": "Der Spielleiter liest Hinweise vor. Wer zuerst buzzert, rät laut.",
+      "items": [
+        {
+          "q": "Ich habe eine rote Nase und führe den Schlitten an. Wer bin ich?",
+          "a": "Rudolph"
+        },
+        {
+          "q": "Ich bin aus Schnee, habe eine Karottennase und schmelze im Frühling. Wer bin ich?",
+          "a": "Der Schneemann"
+        },
+        {
+          "q": "Ich komme am 6. Dezember und fülle die Stiefel. Wer bin ich?",
+          "a": "Der Nikolaus"
+        }
+      ]
+    },
+    {
+      "id": "kugeln",
+      "type": "live",
+      "title": "Kugel-Staffel",
+      "cat": "Live im Raum",
+      "rules": "60 Sekunden: Christbaumkugeln mit einem Löffel quer durch den Raum tragen. Welches Team schafft mehr? Der Spielleiter zählt.",
+      "items": [
+        {
+          "unit": "Kugeln",
+          "seconds": 60
+        }
+      ]
+    },
+    {
+      "id": "einpacken",
+      "type": "live",
+      "title": "Geschenk-Wettpacken",
+      "cat": "Live im Raum",
+      "rules": "90 Sekunden: Jedes Team packt so viele Geschenke wie möglich ein. Nur ordentlich verpackte zählen.",
+      "items": [
+        {
+          "unit": "Geschenke",
+          "seconds": 90
         }
       ]
     }

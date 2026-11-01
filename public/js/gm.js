@@ -1,7 +1,7 @@
 /* Spielleiter: PIN-Anmeldung, Steuerung der Show und eine Vorschau des Fernsehers. */
 (function () {
   'use strict';
-  const { esc, connect, applyTheme, setHTML, fx, tvBox } = SQ;
+  const { esc, ic, connect, applyTheme, setHTML, fx, tvBox } = SQ;
   const app = document.getElementById('app');
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
   const L = { error: '', joinUrl: '' };
@@ -44,6 +44,8 @@
     award: a => a === '' ? null : Number(a),
     judge: a => a === '1',
     jump: a => Number(a),
+    lineupRemove: a => Number(a),
+    lineupMove: a => { const [k, d] = a.split(':').map(Number); return { k, d }; },
     reset: a => ({ keepPlayers: a === 'keep' })
   };
   app.addEventListener('click', async e => {
@@ -51,12 +53,100 @@
     const type = b.dataset.act; let arg = b.dataset.arg;
     if (type === 'reset' && !confirm(arg === 'keep' ? 'Show zurücksetzen? Punkte und Fortschritt gehen verloren, die Spieler bleiben.' : 'Neue Show? Alle Spieler müssen neu beitreten.')) return;
     if (type === 'kick' && !confirm('Diesen Spieler entfernen?')) return;
+    if (type === 'edit') { openEditor(Number(arg)); return; }
+    if (type === 'lineupDefault' && !confirm('Ablauf auf die Standard-Show zurücksetzen? Eigene Änderungen am Ablauf und an Fragen gehen verloren.')) return;
+    if (type === 'lineupRemove' && !confirm('Dieses Spiel aus dem Ablauf nehmen?')) return;
     if (type === 'liveEval') arg = [0, 1].map(t => (document.getElementById('live-' + t) || {}).value || '');
     else if (ARGS[type]) arg = ARGS[type](arg ?? '');
     const r = await conn.act(type, arg);
     if (r && r.error) showError(r.error);
   });
   setInterval(() => { if (V && V.phase === 'play') render(); }, 100);
+
+  /* ---------- Fragen-Editor ----------
+     Eigenes Fenster außerhalb der Live-Ansicht, damit Server-Updates beim Tippen nichts überschreiben. */
+  const MELODY_NAMES = { jingle: 'Jingle Bells', stille: 'Stille Nacht', morgen: 'Morgen kommt der Weihnachtsmann' };
+  const NO_FIELDS = { stop10: 'Stopp bei 10 braucht keine Fragen. Jede Runde ist ein neuer Versuch.', tap: 'Schnell-Tippen braucht keine Fragen. Jede Runde ist ein neues Rennen.', shake: 'Schütteln braucht keine Fragen. Jede Runde ist ein neuer Durchgang.', react: 'Der Plätzchen-Alarm braucht keine Fragen. Jede Runde kommt das Signal zu einem neuen, zufälligen Zeitpunkt.' };
+  const ED = { k: -1, type: '', items: [] };
+  const blank = {
+    mc: () => ({ q: '', o: ['', '', '', ''], a: 0 }), music: () => ({ melody: 'jingle', o: ['', '', '', ''], a: 0 }), tf: () => ({ q: '', a: true }),
+    buzz: () => ({ q: '', a: '' }), reveal: () => ({ img: '', a: '', mode: 'tiles' }), estimate: () => ({ q: '', a: '', unit: '' }),
+    sort: () => ({ q: '', list: ['', '', '', '', ''], years: ['', '', '', '', ''] }), live: () => ({ unit: 'Punkte', seconds: 60 }),
+    quick: () => ({ qs: Array.from({ length: 5 }, () => ({ q: '', o: ['', '', '', ''], a: 0 })) })
+  };
+  const inp = (f, v, lbl, attrs = '') => `<label class="ef"><span>${lbl}</span><input data-f="${f}" value="${esc(v ?? '')}" ${attrs}></label>`;
+  const area = (f, v, lbl) => `<label class="ef"><span>${lbl}</span><textarea data-f="${f}" rows="2">${esc(v ?? '')}</textarea></label>`;
+  const sel = (f, v, lbl, list) => `<label class="ef"><span>${lbl}</span><select data-f="${f}">${list.map(([val, t]) => `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const optBlock = (pre, x) => `<div class="eopts">${[0, 1, 2, 3].map(k => inp(`${pre}o.${k}`, (x.o || [])[k], 'Antwort ' + 'ABCD'[k], k < 2 ? 'required' : 'placeholder="optional"')).join('')}</div>`
+    + sel(`${pre}a`, x.a, 'Richtig ist', [0, 1, 2, 3].map(k => [k, 'Antwort ' + 'ABCD'[k]]));
+  function itemFields(type, x) {
+    if (NO_FIELDS[type]) return '';
+    if (type === 'mc') return area('q', x.q, 'Frage') + optBlock('', x) + (x.img ? `<input type="hidden" data-f="img" value="${esc(x.img)}">` : '');
+    if (type === 'music') return sel('melody', x.melody, 'Melodie der Spieluhr', (V.melodies || []).map(m => [m, MELODY_NAMES[m] || m])) + optBlock('', x);
+    if (type === 'tf') return area('q', x.q, 'Behauptung') + sel('a', String(!!x.a), 'Stimmt das?', [['true', 'Wahr'], ['false', 'Gelogen']]);
+    if (type === 'buzz') return area('q', x.q, 'Frage') + inp('a', x.a, 'Lösung (nur du siehst sie)');
+    if (type === 'reveal') return inp('img', x.img, 'Bild', 'list="ed-imgs" placeholder="/assets/figures/… oder https://…"') + inp('a', x.a, 'Lösung') + sel('mode', x.mode, 'Aufdecken', [['tiles', 'Kacheln verschwinden'], ['zoom', 'Bild zoomt heraus']]) + (x.focus ? `<input type="hidden" data-f="focus" value="${esc(x.focus)}">` : '');
+    if (type === 'estimate') return area('q', x.q, 'Frage') + `<div class="eopts">${inp('a', x.a, 'Richtige Zahl', 'inputmode="decimal"')}${inp('unit', x.unit, 'Einheit', 'placeholder="optional"')}</div>`;
+    if (type === 'sort') { const n = Math.max(5, (x.list || []).length);
+      return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`
+        + Array.from({ length: Math.min(6, n + ((x.list || []).length >= 6 ? 0 : 1)) }, (_, k) => `<div class="eopts erow">${inp(`list.${k}`, (x.list || [])[k], 'Eintrag ' + (k + 1), k < 3 ? '' : 'placeholder="optional"')}${inp(`years.${k}`, (x.years || [])[k], 'Jahr', 'inputmode="numeric"')}</div>`).join(''); }
+    if (type === 'live') return `<div class="eopts">${inp('unit', x.unit, 'Gemessen in')}${inp('seconds', x.seconds, 'Sekunden', 'inputmode="numeric"')}</div>`;
+    if (type === 'quick') return (x.qs || []).map((y, j) => `<div class="esub"><b class="small">Frage ${j + 1}</b>${inp(`qs.${j}.q`, y.q, 'Frage')}${optBlock(`qs.${j}.`, y)}</div>`).join('');
+    return '';
+  }
+  function setPath(o, path, v) {
+    const ks = path.split('.'); let cur = o;
+    ks.forEach((k, i) => { const last = i === ks.length - 1, key = /^\d+$/.test(k) ? Number(k) : k;
+      if (last) cur[key] = v; else { if (cur[key] === undefined) cur[key] = /^\d+$/.test(ks[i + 1]) ? [] : {}; cur = cur[key]; } });
+  }
+  const trimOpts = o => { const a = (o || []).slice(); while (a.length && !String(a[a.length - 1]).trim()) a.pop(); return a; };
+  function readItems() {
+    const dlg = document.getElementById('ed');
+    ED.items = [...dlg.querySelectorAll('.eitem')].map(fs => {
+      const x = {}; fs.querySelectorAll('[data-f]').forEach(el => setPath(x, el.dataset.f, el.value));
+      if (x.o) x.o = trimOpts(x.o);
+      if (x.qs) x.qs.forEach(y => { y.o = trimOpts(y.o); });
+      if (x.list) { const keep = x.list.map((s, k) => String(s).trim() ? k : -1).filter(k => k >= 0); x.years = keep.map(k => x.years[k]); x.list = keep.map(k => x.list[k]); }
+      return x;
+    });
+  }
+  function renderItems() {
+    const box = document.querySelector('#ed .eitems'), many = ED.items.length > 1;
+    box.innerHTML = ED.items.map((x, i) => `<fieldset class="eitem"><legend>Runde ${i + 1}</legend>${itemFields(ED.type, x) || `<p class="small muted" style="margin:0">${esc(NO_FIELDS[ED.type])}</p>`}
+      <div class="row">${i > 0 ? `<button type="button" class="btn sm ghost" data-ed="up" data-i="${i}">${ic('up')} Früher</button>` : ''}${many ? `<button type="button" class="btn sm ghost" data-ed="del" data-i="${i}">${ic('cross')} Runde löschen</button>` : ''}</div></fieldset>`).join('');
+  }
+  function openEditor(k) {
+    const g = V && V.games[k]; if (!g) return;
+    Object.assign(ED, { k, type: g.type, items: JSON.parse(JSON.stringify(g.items)) });
+    let dlg = document.getElementById('ed');
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); }
+    const imgs = [...new Set(V.games.flatMap(x => x.type === 'reveal' ? x.items.map(y => y.img) : []).filter(Boolean))];
+    dlg.innerHTML = `<form method="dialog" class="stack" id="ed-form"><div class="row ehead"><h2>${esc(g.title)}</h2><span class="small muted">${esc(SQV.TYPE_NAMES[g.type])} · Spiel ${k + 1}</span></div>
+      <label class="ef"><span>Titel auf dem Fernseher</span><input name="title" maxlength="40" value="${esc(g.title)}"></label>
+      <label class="ef"><span>Regeln</span><textarea name="rules" rows="2" maxlength="240">${esc(g.rules)}</textarea></label>
+      <datalist id="ed-imgs">${imgs.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <div class="eitems stack"></div>
+      <button type="button" class="btn" data-ed="add">${ic('plus')} ${NO_FIELDS[g.type] ? 'Runde' : 'Frage'} hinzufügen</button>
+      <p class="err" role="alert" id="ed-err"></p>
+      <div class="row efoot"><button type="button" class="btn ghost" data-ed="close">Abbrechen</button><button type="button" class="btn primary" data-ed="save">Speichern</button></div></form>`;
+    renderItems();
+    dlg.showModal();
+  }
+  async function onEditorClick(e) {
+    const b = e.target.closest('[data-ed]'), dlg = document.getElementById('ed'); if (!b) return;
+    const what = b.dataset.ed, i = Number(b.dataset.i);
+    if (what === 'close') { dlg.close(); return; }
+    readItems();
+    if (what === 'add') { ED.items.push(blank[ED.type] ? blank[ED.type]() : {}); renderItems(); const last = dlg.querySelector('.eitem:last-of-type'); last && last.scrollIntoView({ behavior: 'smooth', block: 'start' }); const f = last && last.querySelector('input,textarea'); f && f.focus({ preventScroll: true }); return; }
+    if (what === 'del') { ED.items.splice(i, 1); renderItems(); return; }
+    if (what === 'up') { [ED.items[i - 1], ED.items[i]] = [ED.items[i], ED.items[i - 1]]; renderItems(); return; }
+    if (what === 'save') {
+      const f = document.getElementById('ed-form');
+      const r = await conn.act('gameSave', { k: ED.k, title: f.elements.title.value, rules: f.elements.rules.value, items: ED.items });
+      if (r && r.error) { document.getElementById('ed-err').textContent = r.error; return; }
+      dlg.close();
+    }
+  }
 
   const saved = store.get('sq-pin');
   if (saved) { layout(); start(saved); } else login();

@@ -2,10 +2,14 @@
 // Spiellogik: reine Zustandsmaschine ohne Netzwerk. Der Server ruft act() auf und verteilt danach view() an alle Rollen.
 const crypto = require('crypto');
 
-const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort'];
+const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react'];
+const PUSH_TYPES = ['tap', 'shake'];
 const BUZZ_TYPES = ['buzz', 'reveal'];
 const REVEAL_MS = 24000;
 const TAP_MS = 10000;
+const QUICK_MS = 7000;
+const MAX_SHAKES_PER_SEC = 12;
+const MAX_GAMES = 20;
 const TAP_GRACE_MS = 800;
 const MAX_TAPS_PER_SEC = 25;
 const MAX_PLAYERS = 40;
@@ -20,12 +24,14 @@ const melodyMs = key => { const M = MELODIES[key]; if (!M) return 0; return M.n.
 
 // Jahreszahlen und kleine Zahlen ohne Tausenderpunkt (1984 statt 1.984)
 const fmt = n => { n = Number(n); return Math.abs(n) < 10000 ? String(Math.round(n * 100) / 100).replace('.', ',') : n.toLocaleString('de-DE'); };
+const clone = x => JSON.parse(JSON.stringify(x));
+const uid = () => crypto.randomBytes(4).toString('hex');
 const num = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : NaN; };
 
 function fresh(themeKey) {
   return { theme: themeKey, phase: 'lobby', g: 0, i: 0, scores: [0, 0], players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
-    taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, rev: 0 };
+    taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0 };
 }
 
 class Game {
@@ -36,11 +42,17 @@ class Game {
     const def = themes[show.theme] ? show.theme : Object.keys(themes)[0];
     this.S = state && state.players ? { ...fresh(def), ...state } : fresh(def);
     if (!this.themes[this.S.theme]) this.S.theme = def;
-    if (this.S.g >= show.games.length) this.S.g = 0;
+    // Bibliothek: alle Spiele des Inhaltspakets. Der Ablauf der Show (S.games) ist eine bearbeitbare Kopie davon.
+    const seen = new Set();
+    this.library = [...show.games, ...(show.extra || [])].filter(g => { const ok = g.id && !seen.has(g.id); if (ok) seen.add(g.id); return ok; });
+    if (!Array.isArray(this.S.games) || !this.S.games.length) this.S.games = clone(show.games);
+    if (this.S.g >= this.S.games.length) this.S.g = 0;
   }
 
+  get games() { return this.S.games; }
+
   get T() { return this.themes[this.S.theme]; }
-  get game() { return this.show.games[this.S.g]; }
+  get game() { return this.games[this.S.g]; }
   get item() { return this.game.items[this.S.i] || this.game.items[0]; }
   player(id) { return this.S.players.find(p => p.id === id); }
   joined() { return this.S.players.filter(p => p.joined); }
@@ -48,7 +60,10 @@ class Game {
   elapsed() { return this.now() - this.S.playStart; }
 
   resetItem() {
-    Object.assign(this.S, { pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: this.now(), taps: {}, live: ['', ''], res: null, musicUntil: 0 });
+    const t = this.now();
+    // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
+    const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
+    Object.assign(this.S, { pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt });
   }
 
   // ---------- Spieler ----------
@@ -105,7 +120,7 @@ class Game {
     t = t === 0 || t === 1 ? t : null;
     if (t !== null) S.scores[t] += S.g + 1;
     S.gameWinners[S.g] = t;
-    if (S.g < this.show.games.length - 1) { S.g++; S.i = 0; S.itemWins = [0, 0]; S.phase = 'intro'; this.resetItem(); }
+    if (S.g < this.games.length - 1) { S.g++; S.i = 0; S.itemWins = [0, 0]; S.phase = 'intro'; this.resetItem(); }
     else S.phase = 'final';
   }
 
@@ -122,6 +137,20 @@ class Game {
     } else if (BUZZ_TYPES.includes(g.type)) {
       res.answer = it.a;
       PLs.forEach(p => { const v = S.ans[p.id]; mark(p, v === true, v === undefined ? 'nicht gebuzzert' : (v ? 'richtig beantwortet' : 'falsch beantwortet')); });
+    } else if (g.type === 'quick') {
+      const qs = it.qs || [];
+      res.answer = qs.map((x, k) => `${k + 1}. ${x.o[x.a]}`).join(' · ');
+      const sc = PLs.map(p => { const a = S.ans[p.id]; if (!a) return null; let n = 0, ms = 0;
+        qs.forEach((x, k) => { const v = a[k]; if (v && v[0] === x.a) { n++; ms += v[1]; } }); return { n, ms }; });
+      const valid = sc.filter(Boolean), bestN = valid.length ? Math.max(...valid.map(x => x.n)) : 0;
+      const bestMs = Math.min(...valid.filter(x => x.n === bestN).map(x => x.ms));
+      PLs.forEach((p, k) => { const x = sc[k];
+        mark(p, !!x && bestN > 0 && x.n === bestN && x.ms === bestMs, x ? `${x.n} von ${qs.length} richtig${x.n ? ' · ' + (x.ms / 1000).toFixed(1).replace('.', ',') + ' s' : ''}` : 'keine Antwort'); });
+    } else if (g.type === 'react') {
+      res.answer = 'Wer nach dem Signal am schnellsten drückt';
+      const ok = PLs.map(p => S.ans[p.id]).filter(v => typeof v === 'number' && v >= 0), best = ok.length ? Math.min(...ok) : null;
+      PLs.forEach(p => { const v = S.ans[p.id];
+        mark(p, best !== null && v === best, v === undefined ? 'nicht gedrückt' : v < 0 ? 'zu früh, verbrannt' : `${v} ms`); });
     } else if (g.type === 'live') {
       const v = S.live.map(num);
       res.answer = 'Gemessen: ' + [0, 1].map(t => `${this.teamName(t)} ${S.live[t] || '–'} ${it.unit}`).join(' · ');
@@ -129,12 +158,13 @@ class Game {
       else if (!isNaN(v[0])) res.inc[0]++; else if (!isNaN(v[1])) res.inc[1]++;
       res.live = true;
     } else {
-      const raw = p => g.type === 'tap' ? (S.taps[p.id] || 0) : S.ans[p.id];
+      const push = PUSH_TYPES.includes(g.type);
+      const raw = p => push ? (S.taps[p.id] || 0) : S.ans[p.id];
       const score = p => {
         const v = raw(p); if (v === undefined) return null;
         if (g.type === 'estimate') return -Math.abs(v - it.a);
         if (g.type === 'stop10') return -Math.abs(v - 10000);
-        if (g.type === 'tap') return v > 0 ? v : null;
+        if (push) return v > 0 ? v : null;
         return v.filter((x, k) => x === k).length;
       };
       const sc = PLs.map(score), valid = sc.filter(x => x !== null), best = valid.length ? Math.max(...valid) : null;
@@ -143,12 +173,12 @@ class Game {
         if (v === undefined) text = 'keine Antwort';
         else if (g.type === 'estimate') text = `${fmt(v)} ${it.unit || ''} · ${fmt(Math.abs(v - it.a))} daneben`.replace('  ', ' ');
         else if (g.type === 'stop10') text = `${(v / 1000).toFixed(2).replace('.', ',')} s`;
-        else if (g.type === 'tap') text = `${v}× getippt`;
+        else if (push) text = g.type === 'shake' ? `${v}× geschüttelt` : `${v}× getippt`;
         else text = `${sc[k]} von ${it.list.length} richtig platziert`;
         mark(p, best !== null && sc[k] === best, text);
       });
       res.answer = g.type === 'estimate' ? `${fmt(it.a)} ${it.unit || ''}`.trim() : g.type === 'stop10' ? '10,00 Sekunden'
-        : g.type === 'tap' ? 'Wer öfter tippt, schiebt weiter' : it.list.map((s, k) => `${it.years[k]} ${s}`).join(' · ');
+        : g.type === 'tap' ? 'Wer öfter tippt, schiebt weiter' : g.type === 'shake' ? 'Wer kräftiger schüttelt, hat mehr Schnee' : it.list.map((s, k) => `${it.years[k]} ${s}`).join(' · ');
     }
     return res;
   }
@@ -160,6 +190,7 @@ class Game {
     const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, img: g.img || null, n: g.items.length };
     if (cur) out.items = g.items.map(it => {
       const c = { ...it }; delete c.a; delete c.years;
+      if (c.qs) c.qs = c.qs.map(({ a, ...x }) => x);
       if (role === 'player') { delete c.img; delete c.melody; }
       return c;
     });
@@ -171,21 +202,23 @@ class Game {
     const players = S.players.map(({ id, name, team, joined, online }) => ({ id, name, team, joined, online: !!online }));
     const v = {
       role, serverNow: this.now(), rev: S.rev,
-      show: { title: this.show.title, contentPack: this.show.contentPack, total: this.show.games.length },
+      show: { title: this.show.title, contentPack: this.show.contentPack, total: this.games.length },
       theme: S.theme, themes: this.themes,
       phase: S.phase, g: S.g, i: S.i, scores: S.scores, players, buzz: S.buzz, locked: S.locked,
       itemWins: S.itemWins, playStart: S.playStart, pauseAt: S.pauseAt, paused: S.paused,
-      taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil,
+      taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil, fireAt: S.fireAt,
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
-      consts: { REVEAL_MS, TAP_MS }
+      consts: { REVEAL_MS, TAP_MS, QUICK_MS }
     };
     if (role === 'gm') {
-      v.games = this.show.games.map(g => ({ ...g, n: g.items.length }));
+      v.games = this.games.map(g => ({ ...g, n: g.items.length }));
+      v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, img: g.img || null, n: g.items.length }));
+      v.melodies = Object.keys(MELODIES);
       v.ans = S.ans;
       v.live = S.live;
     } else {
-      v.games = this.show.games.map((g, k) => this.publicGame(g, k, role));
-      if (S.phase === 'reveal' || S.phase === 'result' || S.phase === 'final') v.games[S.g] = { ...v.games[S.g], items: this.show.games[S.g].items.map(it => { const c = { ...it }; if (role === 'player') delete c.img; return c; }) };
+      v.games = this.games.map((g, k) => this.publicGame(g, k, role));
+      if (S.phase === 'reveal' || S.phase === 'result' || S.phase === 'final') v.games[S.g] = { ...v.games[S.g], items: this.games[S.g].items.map(it => { const c = { ...it }; if (role === 'player') delete c.img; return c; }) };
       if (role === 'player') { v.me = pid; v.myAns = S.ans[pid]; }
     }
     return v;
@@ -218,13 +251,39 @@ const PL = {
     return { ok: true, buzzed: true };
   },
   tap(pid, count) {
-    const S = this.S;
-    if (S.phase !== 'play' || this.game.type !== 'tap') return { error: 'Gerade kein Tippen' };
+    const S = this.S, type = this.game.type;
+    if (S.phase !== 'play' || !PUSH_TYPES.includes(type)) return { error: 'Gerade kein Tippen' };
     const e = this.elapsed(); if (e < 0 || e > TAP_MS + TAP_GRACE_MS) return { error: 'Zeit um' };
-    const cap = Math.ceil(Math.min(e, TAP_MS) / 1000 * MAX_TAPS_PER_SEC) + 2;
+    const cap = Math.ceil(Math.min(e, TAP_MS) / 1000 * (type === 'shake' ? MAX_SHAKES_PER_SEC : MAX_TAPS_PER_SEC)) + 2;
     const n = Math.min(Math.max(0, Math.floor(num(count) || 0)), cap);
     if (n > (S.taps[pid] || 0)) S.taps[pid] = n;
     return { ok: true, quiet: true };
+  },
+  // Die 5 Leichten: pro Frage ein Zeitfenster, Antwort zählt nur im eigenen Fenster
+  quick(pid, arg) {
+    const S = this.S, it = this.item;
+    if (S.phase !== 'play' || this.game.type !== 'quick') return { error: 'Gerade keine Schnellrunde' };
+    const e = this.elapsed(), k = Math.floor(e / QUICK_MS), qs = it.qs || [];
+    const want = Number(arg && arg.k), v = Number(arg && arg.v);
+    if (e < 0 || k >= qs.length) return { error: 'Zeit um' };
+    // kleine Gnadenfrist, falls die Antwort genau beim Wechsel ankommt
+    const kk = want === k || (want === k - 1 && e - k * QUICK_MS < 400) ? want : -1;
+    if (kk < 0) return { error: 'Diese Frage ist schon vorbei' };
+    if (!Number.isInteger(v) || v < 0 || v >= qs[kk].o.length) return { error: 'Ungültige Antwort' };
+    const a = S.ans[pid] || (S.ans[pid] = {});
+    if (a[kk]) return { error: 'Schon geantwortet' };
+    a[kk] = [v, Math.max(0, Math.min(QUICK_MS, e - kk * QUICK_MS))];
+    return { ok: true, quiet: true };
+  },
+  // Plätzchen-Alarm: das Handy misst die Reaktionszeit selbst, der Server prüft grob nach
+  react(pid, ms) {
+    const S = this.S;
+    if (S.phase !== 'play' || this.game.type !== 'react') return { error: 'Gerade kein Plätzchen-Alarm' };
+    if (S.ans[pid] !== undefined) return { error: 'Schon gedrückt' };
+    const server = this.now() - S.fireAt; let v = num(ms);
+    if (server < -300) v = -1;
+    else if (isNaN(v) || Math.abs(v - server) > 1500) v = server;
+    S.ans[pid] = v < 0 ? -1 : Math.round(v);
   },
   rename(pid, name) { const p = this.player(pid); name = String(name || '').trim().slice(0, 16); if (!name) return { error: 'Name fehlt' }; p.name = name; }
 };
@@ -263,9 +322,101 @@ const GM = {
     const keep = arg && arg.keepPlayers;
     const players = keep ? this.S.players : [];
     const rev = this.S.rev;
-    this.S = { ...fresh(this.S.theme), players, rev };
+    this.S = { ...fresh(this.S.theme), players, rev, games: this.S.games };
   },
-  jump(_, g) { g = Number(g); if (!Number.isInteger(g) || g < 0 || g >= this.show.games.length) return { error: 'Unbekanntes Spiel' }; Object.assign(this.S, { g, i: 0, itemWins: [0, 0], phase: 'intro' }); this.resetItem(); }
+  // ---------- Show zusammenstellen (nur vor dem Start) ----------
+  lineupAdd(_, id) {
+    if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
+    const src = this.library.find(g => g.id === id); if (!src) return { error: 'Unbekanntes Spiel' };
+    if (this.games.length >= MAX_GAMES) return { error: `Höchstens ${MAX_GAMES} Spiele` };
+    this.games.push({ ...clone(src), id: src.id + '-' + uid() });
+  },
+  lineupRemove(_, k) {
+    if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
+    k = Number(k); if (!this.games[k]) return { error: 'Unbekanntes Spiel' };
+    if (this.games.length <= 1) return { error: 'Ein Spiel muss bleiben' };
+    this.games.splice(k, 1);
+  },
+  lineupMove(_, arg) {
+    if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
+    const k = Number(arg && arg.k), j = k + Number(arg && arg.d);
+    if (!this.games[k] || !this.games[j]) return { error: 'Geht nicht weiter' };
+    [this.games[k], this.games[j]] = [this.games[j], this.games[k]];
+  },
+  lineupDefault() {
+    if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
+    this.S.games = clone(this.show.games);
+  },
+  // Fragen eines Spiels ansehen und bearbeiten. Laufende oder gespielte Spiele bleiben unangetastet.
+  gameSave(_, arg) {
+    const S = this.S, k = Number(arg && arg.k), g = this.games[k];
+    if (!g) return { error: 'Unbekanntes Spiel' };
+    if (S.phase !== 'lobby' && (k < S.g || (k === S.g && S.phase !== 'intro'))) return { error: 'Dieses Spiel läuft schon oder ist vorbei' };
+    const items = cleanItems(g.type, arg.items);
+    if (items.error) return items;
+    const title = str(arg.title, 40) || g.title, rules = str(arg.rules, 240) || g.rules;
+    this.games[k] = { ...g, title, rules, items };
+  },
+  jump(_, g) { g = Number(g); if (!Number.isInteger(g) || g < 0 || g >= this.games.length) return { error: 'Unbekanntes Spiel' }; Object.assign(this.S, { g, i: 0, itemWins: [0, 0], phase: 'intro' }); this.resetItem(); }
 };
 
-module.exports = { Game, MELODIES, ANSWER_TYPES, BUZZ_TYPES, REVEAL_MS, TAP_MS, melodyMs };
+// ---------- Eigene Fragen prüfen ----------
+const str = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const opts = (o, need) => {
+  const list = (Array.isArray(o) ? o : []).map(x => str(x, 80));
+  if (list.length < 2 || list.length > 4 || list.some(x => !x)) return { error: need + ': 2 bis 4 Antworten ausfüllen' };
+  return list;
+};
+const imgPath = v => { v = str(v, 300); return /^\/assets\/[\w\-/.]+$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; };
+function cleanItem(type, it, n) {
+  it = it && typeof it === 'object' ? it : {};
+  const lbl = `Runde ${n}`, out = {};
+  const need = (cond, msg) => cond ? null : { error: `${lbl}: ${msg}` };
+  if (type === 'mc' || type === 'music') {
+    if (type === 'mc') { out.q = str(it.q, 200); const e = need(out.q, 'Frage fehlt'); if (e) return e; const img = imgPath(it.img); if (img) out.img = img; }
+    else { out.melody = String(it.melody); const e = need(MELODIES[out.melody], 'Melodie auswählen'); if (e) return e; }
+    const o = opts(it.o, lbl); if (o.error) return o; out.o = o;
+    out.a = Number(it.a); const e = need(Number.isInteger(out.a) && out.a >= 0 && out.a < o.length, 'richtige Antwort wählen'); if (e) return e;
+  } else if (type === 'tf') {
+    out.q = str(it.q, 200); const e = need(out.q, 'Behauptung fehlt'); if (e) return e;
+    out.a = it.a === true || it.a === 'true' || it.a === 1 || it.a === '1';
+  } else if (type === 'buzz' || type === 'reveal') {
+    if (type === 'buzz') { out.q = str(it.q, 200); const e = need(out.q, 'Frage fehlt'); if (e) return e; }
+    else { out.img = imgPath(it.img); const e = need(out.img, 'Bild fehlt'); if (e) return e; out.mode = it.mode === 'zoom' ? 'zoom' : 'tiles'; if (it.focus) out.focus = str(it.focus, 20); }
+    out.a = str(it.a, 80); const e = need(out.a, 'Lösung fehlt'); if (e) return e;
+  } else if (type === 'estimate') {
+    out.q = str(it.q, 200); out.a = num(it.a); out.unit = str(it.unit, 16);
+    const e = need(out.q, 'Frage fehlt') || need(!isNaN(out.a), 'Lösung muss eine Zahl sein'); if (e) return e;
+  } else if (type === 'sort') {
+    out.q = str(it.q, 200);
+    const rows = (Array.isArray(it.list) ? it.list : []).map((x, k) => ({ s: str(x, 60), y: num((it.years || [])[k]) })).filter(r => r.s);
+    const e = need(out.q, 'Frage fehlt') || need(rows.length >= 3 && rows.length <= 6, '3 bis 6 Einträge') || need(rows.every(r => !isNaN(r.y)), 'jeder Eintrag braucht eine Jahreszahl'); if (e) return e;
+    rows.sort((a, b) => a.y - b.y);
+    out.list = rows.map(r => r.s); out.years = rows.map(r => r.y);
+    // Startreihenfolge mischen, aber nie schon richtig
+    let st; do { st = out.list.map((_, k) => k).sort(() => Math.random() - .5); } while (st.every((x, k) => x === k));
+    out.start = st;
+  } else if (type === 'live') {
+    out.unit = str(it.unit, 16) || 'Punkte'; out.seconds = Math.max(10, Math.min(600, Math.round(num(it.seconds)) || 60));
+  } else if (type === 'quick') {
+    const qs = Array.isArray(it.qs) ? it.qs : [];
+    if (qs.length < 3 || qs.length > 8) return { error: `${lbl}: 3 bis 8 Fragen` };
+    out.qs = [];
+    for (const [j, x] of qs.entries()) {
+      const q = str(x && x.q, 120); if (!q) return { error: `${lbl}, Frage ${j + 1}: Text fehlt` };
+      const o = opts(x.o, `${lbl}, Frage ${j + 1}`); if (o.error) return o;
+      const a = Number(x.a); if (!Number.isInteger(a) || a < 0 || a >= o.length) return { error: `${lbl}, Frage ${j + 1}: richtige Antwort wählen` };
+      out.qs.push({ q, o, a });
+    }
+  }
+  return out;
+}
+function cleanItems(type, items) {
+  if (!Array.isArray(items) || !items.length) return { error: 'Mindestens eine Runde' };
+  if (items.length > 20) return { error: 'Höchstens 20 Runden' };
+  const out = [];
+  for (const [k, it] of items.entries()) { const c = cleanItem(type, it, k + 1); if (c.error) return c; out.push(c); }
+  return out;
+}
+
+module.exports = { Game, MELODIES, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_MS, melodyMs, cleanItems };
