@@ -102,12 +102,14 @@
   let appliedTheme = null;
   function applyTheme(V, opts = {}) {
     const t = V.themes[V.theme]; if (!t) return;
-    const lobby = V.phase === 'lobby', key = V.theme + (lobby ? ':l' : '');
+    const lobby = V.phase === 'lobby', key = V.theme + (lobby ? ':l' : '') + (V.mode === 'solo' ? ':s' : '');
     if (appliedTheme === key) return;
     const themeChanged = !appliedTheme || appliedTheme.split(':')[0] !== V.theme;
     appliedTheme = key;
     const st = document.documentElement.style;
     const map = {bg:t.bg, surface:t.surface, surface2:t.surface2, text:t.text, muted:t.muted, accent:t.accent, onAccent:t.onAccent, teamA:t.teamA, teamB:t.teamB, onTeam:t.onTeam, ok:t.ok, bad:t.bad, line:t.line, 'font-display':t.display, 'font-body':t.body, radius:t.radius};
+    // Einzelspieler: bunte Spielerfarben brauchen dunkle Schrift
+    if (V.mode === 'solo') map.onTeam = '#14110F';
     for (const k in map) st.setProperty('--' + k, map[k]);
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = t.bg;
     const bg = document.getElementById('tvbg'); if (bg) bg.style.backgroundImage = `url('${lobby ? t.img.lobby : t.img.tv}')`;

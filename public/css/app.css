@@ -335,3 +335,16 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .esub{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:var(--surface)}
 .editor .efoot{justify-content:flex-end;position:sticky;bottom:-18px;background:var(--surface);padding:10px 0;margin-bottom:-8px}
 @media (max-width:520px){.eopts{grid-template-columns:1fr}.erow{grid-template-columns:minmax(0,1fr) 84px}.editor{width:100vw;max-height:100dvh;border-radius:0}}
+
+/* ---------- Jeder gegen jeden ---------- */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scorebar.solo{gap:.8cqw;flex-wrap:wrap;justify-content:center}
+.scorebar.solo .sb{padding:.5cqw 1.2cqw .5cqw .6cqw;font-size:1.5cqw;gap:.7cqw;border-color:var(--c)}
+.scorebar.solo .sb .rk{display:inline-grid;place-items:center;width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--c);color:#14110F;font-weight:800;font-size:1.2cqw}
+.scorebar.solo .sb .n{font-size:1.7cqw;min-width:auto;padding:0 .6cqw;background:transparent;color:var(--text)}
+.scorebar.solo .sb.more{color:var(--muted);padding:.5cqw 1.2cqw}
+.podium{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.8cqw;width:min(56cqw,100%)}
+.podium li{display:grid;grid-template-columns:3.4cqw minmax(0,1fr) auto;gap:1.4cqw;align-items:center;padding:.8cqw 1.8cqw;border-radius:999px;background:color-mix(in srgb, var(--surface) 90%, transparent);border:1px solid var(--line);font-size:2.2cqw;text-align:left;animation:pop .6s var(--ease) both}
+.podium li:first-child{border-color:var(--c);font-size:2.8cqw}
+.podium .rk{display:inline-grid;place-items:center;width:3cqw;height:3cqw;border-radius:50%;background:var(--c);color:#14110F;font-weight:800;font-size:1.6cqw}
+.podium li:nth-child(2){animation-delay:.1s} .podium li:nth-child(3){animation-delay:.2s} .podium li:nth-child(4){animation-delay:.3s} .podium li:nth-child(5){animation-delay:.4s}

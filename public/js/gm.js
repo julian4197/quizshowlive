@@ -35,13 +35,13 @@
         store.set('sq-pin', pin); L.joinUrl = a.joinUrl || '';
         if (!rGm || !document.body.contains(rGm)) layout();
       },
-      state(v) { V = v; render(); }
+      state(v) { const k = `${v.g}-${v.i}-${v.playStart}`; if (L.liveKey !== k) { L.liveKey = k; L.liveWin = []; } V = v; render(); }
     });
   }
 
   const ARGS = {
-    fix: a => { const [t, d] = a.split(':').map(Number); return { t, d }; },
-    award: a => a === '' ? null : Number(a),
+    fix: a => { const [t, d] = a.split(':'); return /^\d$/.test(t) ? { t: Number(t), d: Number(d) } : { pid: t, d: Number(d) }; },
+    award: a => a === '' ? null : /^\d$/.test(a) ? Number(a) : a.split(','),
     judge: a => a === '1',
     jump: a => Number(a),
     lineupRemove: a => Number(a),
@@ -54,9 +54,11 @@
     if (type === 'reset' && !confirm(arg === 'keep' ? 'Show zurücksetzen? Punkte und Fortschritt gehen verloren, die Spieler bleiben.' : 'Neue Show? Alle Spieler müssen neu beitreten.')) return;
     if (type === 'kick' && !confirm('Diesen Spieler entfernen?')) return;
     if (type === 'edit') { openEditor(Number(arg)); return; }
+    if (type === 'liveToggle') { const w = L.liveWin || (L.liveWin = []), k = w.indexOf(arg); if (k < 0) w.push(arg); else w.splice(k, 1); render(); return; }
     if (type === 'lineupDefault' && !confirm('Ablauf auf die Standard-Show zurücksetzen? Eigene Änderungen am Ablauf und an Fragen gehen verloren.')) return;
     if (type === 'lineupRemove' && !confirm('Dieses Spiel aus dem Ablauf nehmen?')) return;
-    if (type === 'liveEval') arg = [0, 1].map(t => (document.getElementById('live-' + t) || {}).value || '');
+    if (type === 'liveEval' && V.mode === 'solo') arg = (L.liveWin || []).slice();
+    else if (type === 'liveEval') arg = [0, 1].map(t => (document.getElementById('live-' + t) || {}).value || '');
     else if (ARGS[type]) arg = ARGS[type](arg ?? '');
     const r = await conn.act(type, arg);
     if (r && r.error) showError(r.error);
