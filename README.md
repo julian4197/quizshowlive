@@ -54,7 +54,7 @@ Danach steht die Adresse im Terminal, etwa `https://quizshowlive.<dein-name>.wor
 
 Lokal testen lässt sich die Cloudflare-Variante mit `npm run dev`. Die PIN steht dann in `.dev.vars` (`GM_PIN=1234`).
 
-**Automatisch bei jedem Merge:** Die GitHub Action in `.github/workflows/ci.yml` führt bei jedem Pull Request die Tests aus. Nach einem Merge in `main` veröffentlicht sie die App, sobald im Repo unter Settings → Secrets → Actions die Werte `CLOUDFLARE_API_TOKEN` (Vorlage „Edit Cloudflare Workers“) und `CLOUDFLARE_ACCOUNT_ID` hinterlegt sind.
+**Automatisch bei jedem Merge:** Die GitHub Action in `.github/workflows/ci.yml` führt bei jedem Pull Request die Tests aus. Nach einem Merge in `main` veröffentlicht sie die App, sobald im Repo unter Settings → Secrets → Actions die Werte `CLOUDFLARE_API_TOKEN` (Vorlage „Edit Cloudflare Workers“), `CLOUDFLARE_ACCOUNT_ID` und `GM_PIN` (die Spielleiter-PIN) hinterlegt sind. Dann ist kein Terminal nötig.
 
 ## Die Spiele
 
