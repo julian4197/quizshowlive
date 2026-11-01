@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tv-content{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:2.4cqw 3.2cqw;gap:1.2cqw}
 .tv-top{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw;font-size:1.5cqw;color:var(--muted);font-weight:700}
 .tv-top .show{font-family:var(--font-display);font-size:1.9cqw;color:var(--text);font-weight:800}
-.tv-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2cqw;text-align:center;min-height:0;overflow:hidden}
+.tv-main{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:2.2cqw;text-align:center;min-height:0;overflow:hidden}
 .tv .disp{font-family:var(--font-display);font-weight:800;line-height:1;margin:0;text-wrap:balance;letter-spacing:-.02em}
 .tv .h-xl{font-size:6.4cqw} .tv .h-l{font-size:4.6cqw}
 .tv .q{font-family:var(--font-display);font-size:3.7cqw;font-weight:800;line-height:1.12;max-width:80cqw;text-wrap:balance;margin:0;letter-spacing:-.01em}
@@ -57,9 +57,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .pcard .res.y{color:var(--ok)} .pcard .res.n{color:var(--bad)}
 .sol{font-size:2.3cqw;font-weight:800;background:color-mix(in srgb, var(--surface) 92%, transparent);padding:.9cqw 2.4cqw;border-radius:999px;border:1px solid var(--accent);max-width:86cqw;text-wrap:balance;animation:pop .6s var(--ease) both}
 .lanes{display:flex;flex-direction:column;gap:1.6cqw;width:78cqw}
-.lane{position:relative;height:6.4cqw;border-radius:999px;background:color-mix(in srgb, var(--surface) 85%, transparent);border:1px solid var(--line)}
+.lane{display:grid;grid-template-columns:16cqw 1fr;align-items:center;gap:1.4cqw;height:6.4cqw}
+.lane .track{position:relative;height:100%;border-radius:999px;background:color-mix(in srgb, var(--surface) 85%, transparent);border:1px solid var(--line)}
+.lane.win .track{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb, var(--ok) 45%, transparent)}
 .lane .sled{position:absolute;top:50%;transform:translate(-50%,-50%);width:5.2cqw;height:5.2cqw;border-radius:50%;display:grid;place-items:center;font-size:2.6cqw;color:var(--onTeam);transition:left .18s var(--ease)}
-.lane .nm{position:absolute;left:2.2cqw;top:50%;transform:translateY(-50%);font-size:1.7cqw;font-weight:800;color:var(--muted)}
+.lane .nm{display:flex;justify-content:space-between;align-items:baseline;gap:.8cqw;min-width:0;font-size:1.7cqw;font-weight:800;color:var(--muted);text-align:left}
+.lane .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lane .nm .num{color:var(--text)}
+.lane.win .nm{color:var(--text)}
 .lane .goal{position:absolute;right:2cqw;top:50%;transform:translateY(-50%);font-size:2.4cqw;color:var(--accent)}
 .sortlist{display:grid;gap:.8cqw;width:46cqw;counter-reset:s}
 .sortlist div{background:color-mix(in srgb, var(--surface) 88%, transparent);border:1px solid var(--line);border-radius:calc(var(--radius) * .7);padding:.8cqw 1.8cqw;font-size:2.2cqw;font-weight:800;text-align:left}
@@ -128,7 +133,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .stack{display:flex;flex-direction:column;gap:10px}
 .solution{background:var(--bg);border-radius:calc(var(--radius) * .7);padding:12px 14px;font-size:15px;border:1px dashed var(--line)}
 .answers{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
-.answers li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--surface2);font-size:15px}
+.answers li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:9px 12px;border-radius:10px;background:var(--surface2);font-size:15px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
 .agenda{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:15px}
 .agenda li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:6px 8px;border-radius:10px;align-items:center}
@@ -161,7 +166,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .garland .bulb{animation:twinkle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .garland .bulb:nth-of-type(3n){animation-delay:-.9s} .garland .bulb:nth-of-type(3n+1){animation-delay:-1.7s} .garland .bulb:nth-of-type(4n){animation-duration:3.4s}
 @keyframes twinkle{0%,100%{opacity:1;filter:drop-shadow(0 0 4px currentColor)}50%{opacity:.35;filter:none}}
-.xmas .tv-content{padding-top:4.6cqw}
+.xmas .tv-content{padding-top:5.8cqw}
 /* Musik */
 .eq{display:flex;align-items:flex-end;gap:.8cqw;height:12cqw}
 .eq i{width:2.2cqw;border-radius:1cqw;background:var(--accent);animation:eq 1s ease-in-out infinite;height:30%}
@@ -247,7 +252,24 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .tv-main.many .pcard b{font-size:1.5cqw}
 .tv-main.many .pcard .dot{width:2cqw;height:2cqw;font-size:1.1cqw}
 .tv-main.many .pcard .t{display:none}
-.tv-main.many .lanes{gap:.6cqw}
-.tv-main.many .lane{height:3.6cqw}
-.tv-main.many .lane .sled{width:3cqw;height:3cqw;font-size:1.5cqw}
+.tv-main.many .lanes{gap:.4cqw}
+.tv-main.many .lane{height:2.9cqw}
+.tv-main.many .lane .sled{width:2.5cqw;height:2.5cqw;font-size:1.3cqw}
 .tv-main.many .lane .nm{font-size:1.3cqw}
+.tv-main.many .lane{grid-template-columns:13cqw 1fr}
+.tv-main.many .lane .goal{font-size:1.6cqw}
+.tv-main.many .h-l{font-size:3.4cqw}
+/* Viele Mitspieler: Auflösung zusammenrücken, damit Frage, Antworten und Karten zwischen Kopf und Punktestand passen */
+.tv-main.done.many{gap:1cqw}
+.tv-main.done.many .q{font-size:2.5cqw;max-width:86cqw}
+.tv-main.done.many .opts{gap:.8cqw}
+.tv-main.done.many .opt{padding:.7cqw 1.4cqw;font-size:1.8cqw;gap:1cqw}
+.tv-main.done.many .opt .L{width:2.6cqw;height:2.6cqw;font-size:1.3cqw}
+.tv-main.done.many .tf .opt{font-size:2.2cqw;padding:.8cqw 3cqw}
+.tv-main.done.many .sol{font-size:1.8cqw;padding:.6cqw 1.8cqw}
+.tv-main.done:not(.many) .lanes{gap:.8cqw}
+.tv-main.done:not(.many) .lane{height:4cqw}
+.tv-main.done:not(.many) .lane .sled{width:3.4cqw;height:3.4cqw;font-size:1.7cqw}
+.answers li>span:first-child{min-width:0;overflow-wrap:anywhere}
+.answers li .row{flex-wrap:nowrap;gap:6px;margin-left:auto}
+.tv-main.done.many .lanes~.sol{display:none}
