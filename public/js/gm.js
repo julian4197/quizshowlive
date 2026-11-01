@@ -45,6 +45,7 @@
     judge: a => a === '1',
     jump: a => Number(a),
     lineupRemove: a => Number(a),
+    quickJudge: a => { const [pid, k, ok] = a.split(':'); return { pid, k: Number(k), ok: ok === '1' }; },
     lineupMove: a => { const [k, d] = a.split(':').map(Number); return { k, d }; },
     reset: a => ({ keepPlayers: a === 'keep' })
   };
@@ -74,7 +75,7 @@
     mc: () => ({ q: '', o: ['', '', '', ''], a: 0 }), music: () => ({ melody: 'jingle', o: ['', '', '', ''], a: 0 }), tf: () => ({ q: '', a: true }),
     buzz: () => ({ q: '', a: '' }), reveal: () => ({ img: '', a: '', mode: 'tiles' }), estimate: () => ({ q: '', a: '', unit: '' }),
     sort: () => ({ q: '', list: ['', '', '', '', ''], years: ['', '', '', '', ''] }), live: () => ({ unit: 'Punkte', seconds: 60 }),
-    quick: () => ({ qs: Array.from({ length: 5 }, () => ({ q: '', o: ['', '', '', ''], a: 0 })) })
+    quick: () => ({ secs: 20, qs: Array.from({ length: 5 }, () => ({ q: '', acc: '' })) })
   };
   const inp = (f, v, lbl, attrs = '') => `<label class="ef"><span>${lbl}</span><input data-f="${f}" value="${esc(v ?? '')}" ${attrs}></label>`;
   const area = (f, v, lbl) => `<label class="ef"><span>${lbl}</span><textarea data-f="${f}" rows="2">${esc(v ?? '')}</textarea></label>`;
@@ -93,7 +94,11 @@
       return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`
         + Array.from({ length: Math.min(6, n + ((x.list || []).length >= 6 ? 0 : 1)) }, (_, k) => `<div class="eopts erow">${inp(`list.${k}`, (x.list || [])[k], 'Eintrag ' + (k + 1), k < 3 ? '' : 'placeholder="optional"')}${inp(`years.${k}`, (x.years || [])[k], 'Jahr', 'inputmode="numeric"')}</div>`).join(''); }
     if (type === 'live') return `<div class="eopts">${inp('unit', x.unit, 'Gemessen in')}${inp('seconds', x.seconds, 'Sekunden', 'inputmode="numeric"')}</div>`;
-    if (type === 'quick') return (x.qs || []).map((y, j) => `<div class="esub"><b class="small">Frage ${j + 1}</b>${inp(`qs.${j}.q`, y.q, 'Frage')}${optBlock(`qs.${j}.`, y)}</div>`).join('');
+    if (type === 'quick') return inp('secs', x.secs || 20, 'Sekunden pro Frage', 'inputmode="numeric"') + (x.qs || []).map((y, j) => `<div class="esub"><b class="small">Frage ${j + 1}</b>${inp(`qs.${j}.q`, y.q, 'Frage oder Aufgabe')}
+      <div class="eopts">${sel(`qs.${j}.draw`, y.draw ? 'true' : '', 'Art', [['', 'Antworten (tippen oder auswählen)'], ['true', 'Zeichnen aus dem Kopf']])}${inp(`qs.${j}.secs`, y.secs, 'Eigene Sekunden', 'inputmode="numeric" placeholder="optional"')}</div>
+      ${inp(`qs.${j}.img`, y.img, 'Bild (optional)', 'list="ed-imgs" placeholder="/assets/… oder https://…"')}
+      ${inp(`qs.${j}.acc`, Array.isArray(y.acc) ? y.acc.join(', ') : y.acc, 'Richtige Antwort (offen, mehrere mit Komma)', 'placeholder="z. B. Fichte, Rotfichte"')}
+      <details ${y.o ? 'open' : ''}><summary class="small muted">Schwere Frage? Antwortmöglichkeiten statt offener Antwort</summary>${optBlock(`qs.${j}.`, y.o ? y : { o: ['', '', '', ''], a: 0 })}</details></div>`).join('');
     return '';
   }
   function setPath(o, path, v) {
@@ -122,7 +127,7 @@
     Object.assign(ED, { k, type: g.type, items: JSON.parse(JSON.stringify(g.items)) });
     let dlg = document.getElementById('ed');
     if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); }
-    const imgs = [...new Set(V.games.flatMap(x => x.type === 'reveal' ? x.items.map(y => y.img) : []).filter(Boolean))];
+    const imgs = [...new Set(V.games.flatMap(x => x.type === 'reveal' ? x.items.map(y => y.img) : x.type === 'quick' ? x.items.flatMap(y => (y.qs || []).map(z => z.img)) : []).filter(Boolean))];
     dlg.innerHTML = `<form method="dialog" class="stack" id="ed-form"><div class="row ehead"><h2>${esc(g.title)}</h2><span class="small muted">${esc(SQV.TYPE_NAMES[g.type])} · Spiel ${k + 1}</span></div>
       <label class="ef"><span>Titel auf dem Fernseher</span><input name="title" maxlength="40" value="${esc(g.title)}"></label>
       <label class="ef"><span>Regeln</span><textarea name="rules" rows="2" maxlength="240">${esc(g.rules)}</textarea></label>

@@ -40,165 +40,134 @@
       "type": "quick",
       "title": "Die 5 Leichten",
       "cat": "Schnellrunde",
-      "rules": "Fünf super leichte Fragen, je 7 Sekunden. Wer die meisten richtig hat und am schnellsten tippt, gewinnt die Runde.",
+      "rules": "Klingt leicht, ist es aber nicht: Bilder, Fragen, Wortsalat und Zeichnen aus dem Kopf. Antworten ins Handy tippen oder malen. Wer am meisten richtig hat, gewinnt die Runde, bei Gleichstand die Schnellsten.",
       "items": [
         {
+          "secs": 20,
           "qs": [
             {
-              "q": "Welche Farbe hat der Mantel vom Weihnachtsmann meistens?",
-              "o": [
-                "Rot",
-                "Grün",
-                "Blau",
-                "Gelb"
-              ],
-              "a": 0
+              "q": "Welcher Baum ist das? Genau bitte!",
+              "img": "/assets/quiz/baum-1.webp",
+              "acc": [
+                "Nordmanntanne",
+                "Nordmann-Tanne"
+              ]
             },
             {
-              "q": "Wie viele Kerzen hat ein Adventskranz?",
-              "o": [
-                "Zwei",
-                "Vier",
-                "Sechs",
-                "Zehn"
-              ],
-              "a": 1
+              "q": "Zeichne aus dem Kopf: das Logo von Coca-Cola",
+              "draw": true,
+              "secs": 45
             },
             {
-              "q": "Was baut man im Winter aus Schnee?",
-              "o": [
-                "Sandburg",
-                "Schneemann",
-                "Baumhaus",
-                "Drachen"
-              ],
-              "a": 1
+              "q": "Wortsalat! Welches Weihnachtswort steckt in BLECHKUNE?",
+              "acc": [
+                "Lebkuchen"
+              ]
             },
             {
-              "q": "Welches Tier zieht den Schlitten vom Weihnachtsmann?",
+              "q": "Welche Tiere stehen laut Bibel im Stall von Bethlehem?",
+              "acc": [
+                "keine",
+                "keins",
+                "keines",
+                "gar keine",
+                "kein Tier",
+                "keine Tiere",
+                "niemand"
+              ]
+            },
+            {
+              "q": "Wie viele Geschenke gibt es im Lied „Die zwölf Weihnachtstage“ insgesamt?",
               "o": [
-                "Pferd",
-                "Hund",
-                "Rentier",
-                "Esel"
+                "78",
+                "144",
+                "364",
+                "365"
               ],
               "a": 2
-            },
-            {
-              "q": "Was hängt man an den Weihnachtsbaum?",
-              "o": [
-                "Socken",
-                "Kugeln",
-                "Teller",
-                "Schuhe"
-              ],
-              "a": 1
             }
           ]
         },
         {
+          "secs": 20,
           "qs": [
             {
-              "q": "In welchem Monat ist Weihnachten?",
-              "o": [
-                "November",
-                "Dezember",
-                "Januar",
-                "Oktober"
-              ],
-              "a": 1
+              "q": "Welcher Nadelbaum ist das?",
+              "img": "/assets/quiz/baum-2.webp",
+              "acc": [
+                "Fichte",
+                "Rotfichte",
+                "Gemeine Fichte"
+              ]
             },
             {
-              "q": "Was steckt man am 6. Dezember in den Stiefel?",
+              "q": "Zeichne aus dem Kopf: den Grinch",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Wie viele Rentiere ziehen den Schlitten des Weihnachtsmanns, Rudolph mitgezählt?",
+              "acc": [
+                "9",
+                "neun"
+              ]
+            },
+            {
+              "q": "Wortsalat! Welches Weihnachtswort steckt in NACHTSTERNWEISH?",
+              "acc": [
+                "Weihnachtsstern"
+              ]
+            },
+            {
+              "q": "Wie heißen die Heiligen Drei Könige?",
               "o": [
-                "Süßigkeiten",
-                "Steine",
-                "Briefe",
-                "Blumen"
+                "Kaspar, Melchior, Balthasar",
+                "Kaspar, Michael, Balthasar",
+                "Melchior, Gabriel, Kaspar",
+                "Balthasar, Josef, Kaspar"
               ],
               "a": 0
-            },
-            {
-              "q": "Was hat ein Tannenbaum statt Blättern?",
-              "o": [
-                "Nadeln",
-                "Federn",
-                "Schuppen",
-                "Stacheln"
-              ],
-              "a": 0
-            },
-            {
-              "q": "Wie heißt das Gebäck mit Puderzucker-Schnee?",
-              "o": [
-                "Brezel",
-                "Stollen",
-                "Croissant",
-                "Muffin"
-              ],
-              "a": 1
-            },
-            {
-              "q": "Welche Nase hat Rudolph?",
-              "o": [
-                "Blaue",
-                "Rote",
-                "Grüne",
-                "Goldene"
-              ],
-              "a": 1
             }
           ]
         },
         {
+          "secs": 20,
           "qs": [
             {
-              "q": "Was trinkt man heiß auf dem Weihnachtsmarkt?",
-              "o": [
-                "Glühwein",
-                "Eistee",
-                "Limonade",
-                "Milchshake"
-              ],
-              "a": 0
+              "q": "Und welcher Nadelbaum ist das?",
+              "img": "/assets/quiz/baum-3.webp",
+              "acc": [
+                "Kiefer",
+                "Waldkiefer",
+                "Föhre"
+              ]
             },
             {
-              "q": "Was fällt im Winter vom Himmel?",
-              "o": [
-                "Blätter",
-                "Schnee",
-                "Sand",
-                "Konfetti"
-              ],
-              "a": 1
+              "q": "Zeichne aus dem Kopf: Olaf aus „Die Eiskönigin“",
+              "draw": true,
+              "secs": 45
             },
             {
-              "q": "Wer bringt in vielen Familien die Geschenke?",
-              "o": [
-                "Osterhase",
-                "Christkind",
-                "Zahnfee",
-                "Sandmann"
-              ],
-              "a": 1
+              "q": "Wie viele Arme hat eine Schneeflocke?",
+              "acc": [
+                "6",
+                "sechs"
+              ]
             },
             {
-              "q": "Woraus macht man Lebkuchenhäuser?",
-              "o": [
-                "Holz",
-                "Lebkuchen",
-                "Stein",
-                "Papier"
-              ],
-              "a": 1
+              "q": "Wie viele Kerzen hat ein Chanukka-Leuchter?",
+              "acc": [
+                "9",
+                "neun"
+              ]
             },
             {
-              "q": "Was öffnet man vom 1. bis 24. Dezember?",
+              "q": "Seit wann gibt es elektrische Lichterketten am Weihnachtsbaum?",
               "o": [
-                "Adventskalender",
-                "Regenschirm",
-                "Briefkasten",
-                "Kühlschrank"
+                "1882",
+                "1910",
+                "1935",
+                "1955"
               ],
               "a": 0
             }

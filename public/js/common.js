@@ -42,6 +42,8 @@
   };
   const ic = (n, cls = '') => { const p = P[n] || ''; const filled = p.includes('class="f"'); return `<svg class="ic ${filled ? 'fill' : ''} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${p.replace(/ class="f"/g, '')}</svg>`; };
 
+  // Bilder, die nicht laden, merken wir uns und zeigen sie nicht mehr an
+  const badImg = new Set();
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = n => { n = Number(n); return Math.abs(n) < 10000 ? String(Math.round(n * 100) / 100).replace('.', ',') : n.toLocaleString('de-DE'); };
   const pts = n => n + ' ' + (n === 1 ? 'Punkt' : 'Punkte');
@@ -209,5 +211,5 @@
     return out;
   }
 
-  W.SQ = { resetTheme: () => { appliedTheme = null; }, P, ic, esc, fmt, pts, now, connect, applyTheme, setHTML, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, GARLAND, tvBox, cues };
+  W.SQ = { resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, GARLAND, tvBox, cues };
 })(window);
