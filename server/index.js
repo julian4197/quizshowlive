@@ -6,9 +6,10 @@ const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
 const express = require('express');
-const { Server } = require('socket.io');
+const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
-const { Game, MELODIES } = require('./game');
+const { Game } = require('./game');
+const { createHub } = require('./hub');
 const { createStore } = require('./store');
 
 const ROOT = path.join(__dirname, '..');
@@ -41,7 +42,8 @@ function createServer({ port = PORT, dataDir = DATA, showId = SHOW_ID, pin, quie
 
   const app = express();
   const server = http.createServer(app);
-  const io = new Server(server, { serveClient: true });
+  const wss = new WebSocketServer({ server, path: '/ws' });
+  const hub = createHub({ game, pin: PIN, joinUrl: () => publicUrl() + '/play', save: state => store.save({ showId, state }) });
 
   app.disable('x-powered-by');
   const page = f => (req, res) => res.sendFile(path.join(ROOT, 'public', f));
@@ -56,70 +58,19 @@ function createServer({ port = PORT, dataDir = DATA, showId = SHOW_ID, pin, quie
   });
   app.use(express.static(path.join(ROOT, 'public'), { maxAge: '1h' }));
 
-  // ---------- Verteilung ----------
-  let timer = null;
-  function broadcast(throttled) {
-    if (throttled) { if (!timer) timer = setTimeout(() => { timer = null; send(); }, 120); return; }
-    if (timer) { clearTimeout(timer); timer = null; }
-    send();
-  }
-  function send() {
-    store.save({ showId, state: game.S });
-    const tv = game.view('tv'), gm = game.view('gm');
-    io.to('tv').emit('state', tv);
-    io.to('gm').emit('state', gm);
-    for (const s of io.of('/').sockets.values()) if (s.data.role === 'player') s.emit('state', game.view('player', s.data.pid));
-  }
-  function setOnline(pid) {
-    const p = game.player(pid); if (!p) return;
-    p.online = [...io.of('/').sockets.values()].some(s => s.data.role === 'player' && s.data.pid === pid);
-  }
-
-  io.on('connection', socket => {
-    const { role, token, pin: given } = socket.handshake.auth || {};
-    if (role === 'gm') {
-      if (String(given || '') !== PIN) { socket.emit('auth', { ok: false, error: 'Falsche PIN' }); socket.disconnect(true); return; }
-      socket.data.role = 'gm'; socket.join('gm');
-      socket.emit('auth', { ok: true, joinUrl: publicUrl() + '/play' });
-      socket.emit('state', game.view('gm'));
-    } else if (role === 'tv') {
-      socket.data.role = 'tv'; socket.join('tv');
-      socket.emit('state', game.view('tv'));
-    } else {
-      socket.data.role = 'player';
-      const p = token && game.S.players.find(x => x.token === token);
-      if (p) { socket.data.pid = p.id; setOnline(p.id); socket.emit('auth', { ok: true, id: p.id }); broadcast(); }
-      else { socket.emit('auth', { ok: false, needJoin: true }); socket.emit('state', game.view('player', null)); }
-    }
-
-    socket.on('join', (d, ack) => {
-      if (socket.data.role !== 'player') return;
-      const r = game.join(d && d.token, d && d.name, d && d.team);
-      if (r.error) return typeof ack === 'function' && ack({ error: r.error });
-      socket.data.pid = r.player.id; setOnline(r.player.id);
-      if (typeof ack === 'function') ack({ ok: true, token: r.player.token, id: r.player.id });
-      broadcast();
-    });
-
-    socket.on('act', (d, ack) => {
-      const reply = typeof ack === 'function' ? ack : () => {};
-      if (!d || typeof d.type !== 'string') return reply({ error: 'Ungültig' });
-      const role = socket.data.role;
-      if (role === 'tv') return reply({ error: 'Der Fernseher zeigt nur an' });
-      if (role === 'player' && !socket.data.pid) return reply({ error: 'Bitte erst beitreten' });
-      const r = game.act(role, socket.data.pid, d.type, d.arg);
-      reply(r);
-      if (r.error) return;
-      if (r.melody) io.to('tv').emit('melody', { key: r.melody, ...MELODIES[r.melody] });
-      if (r.kicked) for (const s of io.of('/').sockets.values()) if (s.data.pid === r.kicked) { s.emit('kicked'); s.data.pid = null; }
-      broadcast(!!r.quiet);
-    });
-
-    socket.on('disconnect', () => { if (socket.data.pid) { setOnline(socket.data.pid); broadcast(true); } });
+  // Live-Verbindungen: einfache WebSockets, dieselbe Logik wie in der Cloudflare-Variante
+  wss.on('connection', ws => {
+    const conn = { send: t => { if (ws.readyState === 1) ws.send(t); }, close: () => ws.close() };
+    hub.open(conn);
+    ws.on('message', data => hub.message(conn, String(data)));
+    ws.on('close', () => hub.close(conn));
   });
+  // Tote Verbindungen (Handy im Standby) erkennen
+  const ping = setInterval(() => wss.clients.forEach(ws => { if (ws.alive === false) return ws.terminate(); ws.alive = false; ws.ping(); }), 15000);
+  wss.on('connection', ws => { ws.alive = true; ws.on('pong', () => { ws.alive = true; }); });
 
   return {
-    app, server, io, game, pin: PIN,
+    app, server, game, pin: PIN,
     listen() {
       return new Promise(res => server.listen(port, () => {
         if (!quiet) {
@@ -132,7 +83,7 @@ function createServer({ port = PORT, dataDir = DATA, showId = SHOW_ID, pin, quie
         res();
       }));
     },
-    close() { store.flush(); io.close(); return new Promise(r => server.close(() => r())); }
+    close() { clearInterval(ping); store.flush(); wss.clients.forEach(ws => ws.terminate()); wss.close(); return new Promise(r => server.close(() => r())); }
   };
 }
 

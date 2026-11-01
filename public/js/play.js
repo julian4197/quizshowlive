@@ -19,14 +19,12 @@
     setHTML(app, SQV.phoneHTML(V, L));
   }
 
-  const { socket, act } = connect({ role: 'player', token }, {
+  const conn = connect({ role: 'player', token }, {
     state(v) { const prev = V; V = v; if (prev && prev.phase !== v.phase) L.error = ''; render(); },
-    auth(a) { if (!a.ok && a.needJoin && token) { token = null; store.del('sq-token'); } },
-    kicked() { token = null; store.del('sq-token'); V = V && { ...V, me: null }; L.error = 'Der Spielleiter hat dich entfernt. Du kannst neu beitreten.'; render(); }
+    auth(a) { if (!a.ok && a.needJoin && token) { token = null; store.del('sq-token'); conn.setAuth({ role: 'player' }); } },
+    kicked() { token = null; store.del('sq-token'); conn.setAuth({ role: 'player' }); V = V && { ...V, me: null }; L.error = 'Der Spielleiter hat dich entfernt. Du kannst neu beitreten.'; render(); }
   });
-  // Nach einem Verbindungsabbruch mit dem gespeicherten Schlüssel zurückkommen
-  socket.on('connect', () => { socket.auth = { role: 'player', token }; });
-  socket.io.on('reconnect_attempt', () => { socket.auth = { role: 'player', token }; });
+  const act = conn.act;
 
   async function send(type, arg) {
     const r = await act(type, arg);
@@ -44,9 +42,10 @@
       const el = document.getElementById('name'); const name = (el ? el.value : L.name).trim();
       if (!name) { L.error = 'Bitte gib deinen Namen ein.'; render(); return; }
       L.name = name; store.set('sq-name', name); L.error = '';
-      socket.emit('join', { name, team: L.team, token }, r => {
+      conn.emit('join', { name, team: L.team, token }).then(r => {
         if (!r || r.error) { L.error = (r && r.error) || 'Beitritt hat nicht geklappt'; render(); return; }
-        token = r.token; store.set('sq-token', token); socket.auth = { role: 'player', token };
+        // Nach einem Verbindungsabbruch mit dem gespeicherten Schlüssel zurückkommen
+        token = r.token; store.set('sq-token', token); conn.setAuth({ role: 'player', token });
       });
       keepAwake();
     },

@@ -5,11 +5,31 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { io } = require('socket.io-client');
+const WebSocket = require('ws');
 const { createServer } = require('../server/index');
 
-const once = (s, ev) => new Promise(r => s.once(ev, r));
-const emit = (s, ev, d) => new Promise(r => s.emit(ev, d, r));
+// Kleiner Test-Client für das WebSocket-Protokoll des Servers
+function client(url, auth) {
+  const ws = new WebSocket(url);
+  const waiters = [], acks = new Map(), handlers = {};
+  let seq = 0;
+  ws.on('open', () => ws.send(JSON.stringify({ e: 'hello', d: auth })));
+  ws.on('message', raw => {
+    const m = JSON.parse(String(raw));
+    if (m.ack !== undefined) { const f = acks.get(m.ack); acks.delete(m.ack); return f && f(m.d); }
+    (handlers[m.e] || []).forEach(f => f(m.d));
+    for (let k = waiters.length - 1; k >= 0; k--) if (waiters[k].e === m.e) { waiters[k].r(m.d); waiters.splice(k, 1); }
+  });
+  const opened = new Promise(r => ws.once('open', r));
+  return {
+    once: e => new Promise(r => waiters.push({ e, r })),
+    on: (e, f) => { (handlers[e] = handlers[e] || []).push(f); },
+    emit: async (e, d) => { await opened; return new Promise(r => { const id = ++seq; acks.set(id, r); ws.send(JSON.stringify({ e, d, id })); }); },
+    close: () => ws.close()
+  };
+}
+const once = (s, ev) => s.once(ev);
+const emit = (s, ev, d) => s.emit(ev, d);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 test('Spielleiter, Fernseher und 12 Handys spielen zusammen', async () => {
@@ -19,7 +39,7 @@ test('Spielleiter, Fernseher und 12 Handys spielen zusammen', async () => {
   await srv.listen();
   const url = `http://localhost:${port}`;
   const socks = [];
-  const conn = auth => { const s = io(url, { auth, transports: ['websocket'], forceNew: true }); socks.push(s); return s; };
+  const conn = auth => { const s = client(url.replace('http', 'ws') + '/ws', auth); socks.push(s); return s; };
   try {
     const bad = conn({ role: 'gm', pin: '0000' });
     assert.equal((await once(bad, 'auth')).ok, false);
@@ -58,7 +78,7 @@ test('Spielleiter, Fernseher und 12 Handys spielen zusammen', async () => {
 
     // Handy verliert die Verbindung und kommt mit Token zurück
     const p0 = players[0];
-    p0.s.disconnect();
+    p0.s.close();
     const back = conn({ role: 'player', token: p0.token });
     const [a, mine] = await Promise.all([once(back, 'auth'), once(back, 'state')]);
     assert.equal(a.id, p0.id);
