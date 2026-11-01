@@ -63,13 +63,13 @@
         main = rev ? `<h1 class="disp h-l">Stopp bei 10</h1>` : `<div class="clock">${e < 3000 ? (Math.max(0, e) / 1000).toFixed(2).replace('.', ',') : '?,??'}</div><p class="sub">${e < 3000 ? 'Die Uhr läuft …' : 'Jetzt im Kopf weiterzählen und bei 10 stoppen.'}</p>`; }
       else if (g.type === 'sort') main = `<p class="q">${esc(it.q)}</p>` + (rev ? '' : `<div class="sortlist">${it.start.map(k => `<div>${esc(it.list[k])}</div>`).join('')}</div>`);
       else if (g.type === 'tap') { const left = Math.max(0, V.consts.TAP_MS - c.elapsed()), max = Math.max(60, ...c.joined.map(p => V.taps[p.id] || 0));
-        main = `<h1 class="disp h-l">${rev ? 'Wer hat geschoben?' : left > 0 ? 'Noch ' + Math.ceil(left / 1000) + ' Sekunden' : 'Zeit um!'}</h1><div class="lanes">${c.joined.map(p => { const n = V.taps[p.id] || 0, pct = 6 + 84 * n / max; return `<div class="lane"><span class="nm">${esc(p.name)} · <span class="num">${n}</span></span><span class="goal">${ic('flag')}</span><span class="sled" style="left:${pct}%;background:${c.tcol(p.team)}">${c.tic(p.team)}</span></div>`; }).join('')}</div>`; }
+        main = `<h1 class="disp h-l">${rev ? 'Wer hat geschoben?' : left > 0 ? 'Noch ' + Math.ceil(left / 1000) + ' Sekunden' : 'Zeit um!'}</h1><div class="lanes">${c.joined.map(p => { const n = V.taps[p.id] || 0, pct = 5 + 82 * n / max, win = rev && R && R.players[p.id] && R.players[p.id].ok; return `<div class="lane${win ? ' win' : ''}" data-k="ln-${p.id}"><span class="nm"><span class="nmt">${esc(p.name)}</span><span class="num">${n}</span></span><span class="track"><span class="goal">${ic('flag')}</span><span class="sled" style="left:${pct}%;background:${c.tcol(p.team)}">${c.tic(p.team)}</span></span></div>`; }).join('')}</div>`; }
       else if (g.type === 'live') { const left = Math.max(0, (it.seconds || 60) * 1000 - c.elapsed()), secs = Math.ceil(left / 1000), m = Math.floor(secs / 60), s = secs % 60;
         main = rev ? `<h1 class="disp h-l">${esc(g.title)}</h1>` : `<div class="clock">${left > 0 ? `${m}:${String(s).padStart(2, '0')}` : 'Zeit!'}</div><p class="sub">${esc(g.rules)}</p>`; }
       if (!rev && ANSWER_TYPES.includes(g.type)) main += `<p class="sub num">${c.answeredCount()}</p>`;
       if (rev && R) {
         main += `<div class="sol">${g.type === 'live' ? '' : 'Lösung: '}${esc(R.answer)}</div>`;
-        if (!R.live) {
+        if (!R.live && g.type !== 'tap') {
           const winLbl = ['estimate','stop10','tap','sort'].includes(g.type) ? 'Rundensieg' : 'Richtig';
           main += `<div class="cards">${c.joined.filter(p => R.players[p.id]).map(p => { const r = R.players[p.id];
             return `<div class="pcard"><span class="dot" style="background:${c.tcol(p.team)}">${c.tic(p.team)}</span><b>${esc(p.name)}</b><span class="t">${esc(r.text)}</span><span class="res ${r.ok ? 'y' : 'n'}">${ic(r.ok ? 'check' : 'cross')} ${r.ok ? winLbl : 'Daneben'}</span></div>`; }).join('')}</div>`;
