@@ -28,8 +28,9 @@ const clone = x => JSON.parse(JSON.stringify(x));
 const uid = () => crypto.randomBytes(4).toString('hex');
 const num = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : NaN; };
 
-function fresh(themeKey) {
-  return { theme: themeKey, phase: 'lobby', g: 0, i: 0, scores: [0, 0], players: [],
+// mode: 'teams' (zwei Teams) oder 'solo' (jeder gegen jeden, Punkte pro Spieler in pscores)
+function fresh(themeKey, mode) {
+  return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
     taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0 };
 }
@@ -40,7 +41,7 @@ class Game {
     this.themes = themes;
     this.now = now || Date.now;
     const def = themes[show.theme] ? show.theme : Object.keys(themes)[0];
-    this.S = state && state.players ? { ...fresh(def), ...state } : fresh(def);
+    this.S = state && state.players ? { ...fresh(def, show.mode), ...state } : fresh(def, show.mode);
     if (!this.themes[this.S.theme]) this.S.theme = def;
     // Bibliothek: alle Spiele des Inhaltspakets. Der Ablauf der Show (S.games) ist eine bearbeitbare Kopie davon.
     const seen = new Set();
@@ -58,6 +59,7 @@ class Game {
   joined() { return this.S.players.filter(p => p.joined); }
   teamName(t) { return this.T.teams[t]; }
   elapsed() { return this.now() - this.S.playStart; }
+  get solo() { return this.S.mode === 'solo'; }
 
   resetItem() {
     const t = this.now();
@@ -111,16 +113,24 @@ class Game {
     S.buzz = null;
     S.res = this.evaluate();
     S.itemWins[0] += S.res.inc[0]; S.itemWins[1] += S.res.inc[1];
+    for (const [pid, r] of Object.entries(S.res.players)) if (r.ok) S.pwins[pid] = (S.pwins[pid] || 0) + 1;
     S.phase = 'reveal';
   }
 
   award(t) {
     const S = this.S;
     if (S.phase !== 'result' && S.phase !== 'intro') return { error: 'Gerade keine Wertung' };
-    t = t === 0 || t === 1 ? t : null;
-    if (t !== null) S.scores[t] += S.g + 1;
-    S.gameWinners[S.g] = t;
-    if (S.g < this.games.length - 1) { S.g++; S.i = 0; S.itemWins = [0, 0]; S.phase = 'intro'; this.resetItem(); }
+    if (this.solo) {
+      // Einzelspieler: Punkte an einen oder mehrere Spieler (bei Gleichstand)
+      const ids = (Array.isArray(t) ? t : t ? [t] : []).filter(id => this.player(id));
+      ids.forEach(id => { S.pscores[id] = (S.pscores[id] || 0) + S.g + 1; });
+      S.gameWinners[S.g] = ids.length ? ids : null;
+    } else {
+      t = t === 0 || t === 1 ? t : null;
+      if (t !== null) S.scores[t] += S.g + 1;
+      S.gameWinners[S.g] = t;
+    }
+    if (S.g < this.games.length - 1) { S.g++; S.i = 0; S.itemWins = [0, 0]; S.pwins = {}; S.phase = 'intro'; this.resetItem(); }
     else S.phase = 'final';
   }
 
@@ -151,6 +161,12 @@ class Game {
       const ok = PLs.map(p => S.ans[p.id]).filter(v => typeof v === 'number' && v >= 0), best = ok.length ? Math.min(...ok) : null;
       PLs.forEach(p => { const v = S.ans[p.id];
         mark(p, best !== null && v === best, v === undefined ? 'nicht gedrückt' : v < 0 ? 'zu früh, verbrannt' : `${v} ms`); });
+    } else if (g.type === 'live' && this.solo) {
+      // Einzelspieler: der Spielleiter tippt an, wer die Live-Aufgabe gewonnen hat
+      const win = Array.isArray(S.live) ? S.live : [];
+      res.answer = win.length ? 'Gewonnen: ' + PLs.filter(p => win.includes(p.id)).map(p => p.name).join(', ') : 'Niemand gewinnt';
+      PLs.forEach(p => mark(p, win.includes(p.id), win.includes(p.id) ? 'gewonnen' : '–'));
+      res.live = true;
     } else if (g.type === 'live') {
       const v = S.live.map(num);
       res.answer = 'Gemessen: ' + [0, 1].map(t => `${this.teamName(t)} ${S.live[t] || '–'} ${it.unit}`).join(' · ');
@@ -201,7 +217,7 @@ class Game {
     const S = this.S;
     const players = S.players.map(({ id, name, team, joined, online }) => ({ id, name, team, joined, online: !!online }));
     const v = {
-      role, serverNow: this.now(), rev: S.rev,
+      role, serverNow: this.now(), rev: S.rev, mode: S.mode, pscores: S.pscores, pwins: S.pwins,
       show: { title: this.show.title, contentPack: this.show.contentPack, total: this.games.length },
       theme: S.theme, themes: this.themes,
       phase: S.phase, g: S.g, i: S.i, scores: S.scores, players, buzz: S.buzz, locked: S.locked,
@@ -307,22 +323,36 @@ const GM = {
     if (this.joined().every(p => S.locked.includes(p.id))) return this.reveal();
   },
   reveal() { return this.reveal(); },
-  liveEval(_, vals) { if (this.game.type !== 'live') return { error: 'Falsches Spiel' }; this.S.live = [0, 1].map(t => String((vals || [])[t] ?? '').slice(0, 12)); return this.reveal(); },
+  liveEval(_, vals) {
+    if (this.game.type !== 'live') return { error: 'Falsches Spiel' };
+    if (this.solo) this.S.live = (Array.isArray(vals) ? vals : []).filter(id => this.player(id));
+    else this.S.live = [0, 1].map(t => String((vals || [])[t] ?? '').slice(0, 12));
+    return this.reveal();
+  },
   next() {
     const S = this.S; if (S.phase !== 'reveal') return { error: 'Erst auflösen' };
     if (S.i < this.game.items.length - 1) { S.i++; S.phase = 'play'; this.resetItem(); } else S.phase = 'result';
   },
   award(_, t) { return this.award(t); },
   skip() { return this.award(null); },
-  fix(_, arg) { const { t, d } = arg || {}; if (t !== 0 && t !== 1) return { error: 'Team fehlt' }; this.S.scores[t] = Math.max(0, this.S.scores[t] + (Number(d) || 0)); },
+  fix(_, arg) {
+    const { t, d, pid } = arg || {};
+    if (pid) { if (!this.player(pid)) return { error: 'Unbekannter Spieler' }; this.S.pscores[pid] = Math.max(0, (this.S.pscores[pid] || 0) + (Number(d) || 0)); return; }
+    if (t !== 0 && t !== 1) return { error: 'Team fehlt' }; this.S.scores[t] = Math.max(0, this.S.scores[t] + (Number(d) || 0));
+  },
+  mode(_, m) {
+    if (this.S.phase !== 'lobby') return { error: 'Der Modus lässt sich nur vor dem Start ändern' };
+    if (m !== 'solo' && m !== 'teams') return { error: 'Unbekannter Modus' };
+    this.S.mode = m;
+  },
   theme(_, k) { if (!this.themes[k]) return { error: 'Unbekanntes Theme' }; this.S.theme = k; },
   swapTeam(_, pid) { const p = this.player(pid); if (!p) return { error: 'Unbekannter Spieler' }; p.team = 1 - p.team; },
-  kick(_, pid) { const k = this.S.players.findIndex(p => p.id === pid); if (k < 0) return { error: 'Unbekannter Spieler' }; this.S.players.splice(k, 1); delete this.S.ans[pid]; delete this.S.taps[pid]; return { ok: true, kicked: pid }; },
+  kick(_, pid) { const k = this.S.players.findIndex(p => p.id === pid); if (k < 0) return { error: 'Unbekannter Spieler' }; this.S.players.splice(k, 1); delete this.S.ans[pid]; delete this.S.taps[pid]; delete this.S.pscores[pid]; delete this.S.pwins[pid]; return { ok: true, kicked: pid }; },
   reset(_, arg) {
     const keep = arg && arg.keepPlayers;
     const players = keep ? this.S.players : [];
     const rev = this.S.rev;
-    this.S = { ...fresh(this.S.theme), players, rev, games: this.S.games };
+    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games: this.S.games };
   },
   // ---------- Show zusammenstellen (nur vor dem Start) ----------
   lineupAdd(_, id) {

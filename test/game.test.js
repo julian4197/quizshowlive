@@ -272,3 +272,32 @@ test('Schneekugel: Schütteln zählt wie Tippen, aber gedeckelt', () => {
   assert.equal(g.S.res.players[a.id].ok, true);
   assert.match(g.S.res.players[b.id].text, /geschüttelt/);
 });
+
+test('Jeder gegen jeden: Runden zählen pro Person, Punkte gehen an Spieler', () => {
+  const { g, a, b } = setup();
+  assert.ok(g.act('gm', null, 'mode', 'solo').ok);
+  g.act('gm', null, 'start');
+  assert.ok(g.act('gm', null, 'mode', 'teams').error, 'nur in der Lobby');
+  const k = g.games.findIndex(x => x.type === 'tf');
+  g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
+  const it = g.item;
+  g.act('player', a.id, 'tf', it.a); g.act('player', b.id, 'tf', !it.a);
+  g.act('gm', null, 'reveal');
+  assert.equal(g.S.pwins[a.id], 1);
+  assert.equal(g.S.pwins[b.id], undefined);
+  while (g.S.phase !== 'result') { g.act('gm', null, 'next'); if (g.S.phase === 'play') g.act('gm', null, 'reveal'); }
+  g.act('gm', null, 'award', [a.id]);
+  assert.equal(g.S.pscores[a.id], k + 1);
+  assert.deepEqual(g.S.scores, [0, 0], 'Teampunkte bleiben unberührt');
+  assert.deepEqual(g.S.pwins, {}, 'neues Spiel, neue Rundenzählung');
+  g.act('gm', null, 'fix', { pid: b.id, d: 2 });
+  assert.equal(g.view('tv').pscores[b.id], 2);
+  const live = g.games.findIndex(x => x.type === 'live');
+  g.act('gm', null, 'jump', live); g.act('gm', null, 'play');
+  g.act('gm', null, 'liveEval', [b.id, 'gibtsnicht']);
+  assert.equal(g.S.res.players[b.id].ok, true);
+  assert.equal(g.S.res.players[a.id].ok, false);
+  g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(g.S.mode, 'solo', 'Modus bleibt nach dem Zurücksetzen');
+  assert.deepEqual(g.S.pscores, {});
+});
