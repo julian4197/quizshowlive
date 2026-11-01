@@ -17,10 +17,10 @@ function setup() {
   const b = g.join(null, 'Ben', 1).player;
   return { g, a, b, clock };
 }
-const toGame = (g, type) => { const k = g.show.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.show.games[k]; };
+const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
 test('Inhalte sind vollständig', () => {
-  assert.equal(show.games.length, 10);
+  assert.equal(show.games.length, 12);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
   for (const it of show.games.find(g => g.type === 'music').items) assert.ok(MELODIES[it.melody], it.melody);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
@@ -75,7 +75,7 @@ test('Wertung: Spiel n bringt n Punkte, nach dem letzten Spiel kommt das Finale'
   assert.equal(g.S.phase, 'result');
   g.act('gm', null, 'award', 1);
   assert.deepEqual(g.S.scores, [0, 2]);
-  for (let k = 2; k < 10; k++) { g.act('gm', null, 'skip'); }
+  for (let k = 2; k < g.games.length; k++) { g.act('gm', null, 'skip'); }
   assert.equal(g.S.phase, 'final');
 });
 
@@ -190,4 +190,85 @@ test('Gespeicherter Zustand wird wieder geladen', () => {
   assert.equal(h.S.phase, 'intro');
   assert.equal(h.S.theme, 'winter');
   assert.equal(h.S.players.length, 2);
+});
+
+test('Ablauf: Spiele dazunehmen, sortieren, entfernen, nur vor dem Start', () => {
+  const { g } = setup();
+  const n = g.games.length;
+  assert.ok(g.library.length > n, 'Bibliothek hat mehr Spiele als der Standard-Ablauf');
+  assert.ok(g.act('gm', null, 'lineupAdd', 'schneekugel').ok);
+  assert.equal(g.games.length, n + 1);
+  assert.equal(g.games[n].type, 'shake');
+  g.act('gm', null, 'lineupMove', { k: n, d: -1 });
+  assert.equal(g.games[n - 1].type, 'shake');
+  g.act('gm', null, 'lineupRemove', n - 1);
+  assert.equal(g.games.length, n);
+  assert.ok(g.act('gm', null, 'lineupAdd', 'gibtsnicht').error);
+  assert.equal(g.view('gm').show.total, n);
+  g.act('gm', null, 'start');
+  assert.ok(g.act('gm', null, 'lineupAdd', 'filme').error);
+  g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(g.games.length, n, 'Zurücksetzen behält den Ablauf');
+});
+
+test('Eigene Fragen: werden geprüft und gespeichert, Lösungen bleiben geheim', () => {
+  const { g } = setup();
+  const k = g.games.findIndex(x => x.type === 'mc');
+  assert.ok(g.act('gm', null, 'gameSave', { k, items: [{ q: 'Frage?', o: ['Ja', ''], a: 0 }] }).error);
+  assert.ok(g.act('gm', null, 'gameSave', { k, items: [{ q: '', o: ['Ja', 'Nein'], a: 0 }] }).error);
+  assert.ok(g.act('gm', null, 'gameSave', { k, title: 'Unser Quiz', items: [{ q: 'Wer backt?', o: ['Oma', 'Opa', 'Tante'], a: 2 }, { q: 'Wie viele?', o: ['1', '2'], a: 1 }] }).ok);
+  assert.equal(g.games[k].title, 'Unser Quiz');
+  assert.equal(g.games[k].items.length, 2);
+  const s = g.games.findIndex(x => x.type === 'sort');
+  assert.ok(g.act('gm', null, 'gameSave', { k: s, items: [{ q: 'Alt nach neu', list: ['C', 'A', 'B'], years: ['2001', '1990', '1995'] }] }).ok);
+  assert.deepEqual(g.games[s].items[0].list, ['A', 'B', 'C']);
+  assert.ok(g.games[s].items[0].start.some((x, j) => x !== j));
+  const q = g.games.findIndex(x => x.type === 'quick');
+  g.act('gm', null, 'start'); g.act('gm', null, 'jump', q); g.act('gm', null, 'play');
+  const tv = JSON.stringify(g.view('tv').games[q].items);
+  assert.ok(!tv.includes('"a":'), 'Fernseher sieht keine Lösungen der Schnellrunde');
+  assert.ok(g.act('gm', null, 'gameSave', { k: q, items: [{}] }).error, 'laufendes Spiel ist gesperrt');
+});
+
+test('Die 5 Leichten: Antwort zählt nur im Zeitfenster, meiste richtige und schnellste gewinnt', () => {
+  const { g, a, b, clock } = setup();
+  const G = toGame(g, 'quick'), qs = G.items[0].qs;
+  clock.add(1000); assert.ok(g.act('player', a.id, 'quick', { k: 0, v: qs[0].a }).ok);
+  clock.add(1000); assert.ok(g.act('player', b.id, 'quick', { k: 0, v: qs[0].a }).ok);
+  assert.ok(g.act('player', a.id, 'quick', { k: 0, v: 0 }).error, 'nur einmal pro Frage');
+  assert.ok(g.act('player', a.id, 'quick', { k: 1, v: 0 }).error, 'nächste Frage noch nicht dran');
+  clock.add(6000); // Frage 2
+  g.act('player', a.id, 'quick', { k: 1, v: qs[1].a });
+  g.act('player', b.id, 'quick', { k: 1, v: (qs[1].a + 1) % qs[1].o.length });
+  g.act('gm', null, 'reveal');
+  assert.equal(g.S.res.players[a.id].ok, true);
+  assert.equal(g.S.res.players[b.id].ok, false);
+  assert.match(g.S.res.players[a.id].text, /^2 von 5 richtig/);
+});
+
+test('Plätzchen-Alarm: zu früh verbrennt, schnellste Reaktion gewinnt', () => {
+  const { g, a, b, clock } = setup();
+  toGame(g, 'react');
+  assert.ok(g.S.fireAt >= g.S.playStart + 2500);
+  g.act('player', a.id, 'react', -500);
+  assert.equal(g.S.ans[a.id], -1);
+  clock.add(g.S.fireAt - clock.now() + 300);
+  g.act('player', b.id, 'react', 280);
+  assert.equal(g.S.ans[b.id], 280);
+  g.act('gm', null, 'reveal');
+  assert.equal(g.S.res.players[b.id].ok, true);
+  assert.equal(g.S.res.players[a.id].text, 'zu früh, verbrannt');
+});
+
+test('Schneekugel: Schütteln zählt wie Tippen, aber gedeckelt', () => {
+  const { g, a, b, clock } = setup();
+  g.act('gm', null, 'lineupAdd', 'schneekugel');
+  toGame(g, 'shake');
+  clock.add(1000);
+  g.act('player', a.id, 'tap', 500);
+  assert.ok(g.S.taps[a.id] <= 14, 'mehr als 12 pro Sekunde geht nicht');
+  g.act('player', b.id, 'tap', 5);
+  g.act('gm', null, 'reveal');
+  assert.equal(g.S.res.players[a.id].ok, true);
+  assert.match(g.S.res.players[b.id].text, /geschüttelt/);
 });

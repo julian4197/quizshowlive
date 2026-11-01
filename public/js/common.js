@@ -30,7 +30,15 @@
     phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     gm:'<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
     eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
-    reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>'
+    reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>',
+    edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    quick:'<path class="f" d="M13.5 2.5L5 13.5h5.5l-1.5 8 8.5-11h-5.5z"/>',
+    shake:'<circle cx="12" cy="10" r="6.5"/><path d="M8 20.5h8M9.5 16.5l-1 4M14.5 16.5l1 4M9.5 8.5h.01M13 7h.01M14.5 11h.01M11 12h.01"/><path d="M2.5 7.5c-.8 1.6-.8 3.4 0 5M21.5 7.5c.8 1.6.8 3.4 0 5"/>',
+    react:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 9h.01M14.5 8h.01M15.5 13.5h.01M9.5 15h.01M12 11.5h.01"/>',
+    mc:'<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/>',
+    estimate:'<path d="M3 17h18M6 17v-3M10 17v-6M14 17v-4M18 17V8"/>',
+    sort:'<path d="M4 6h10M4 12h7M4 18h4M17 4v16M14 17l3 3 3-3"/>'
   };
   const ic = (n, cls = '') => { const p = P[n] || ''; const filled = p.includes('class="f"'); return `<svg class="ic ${filled ? 'fill' : ''} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${p.replace(/ class="f"/g, '')}</svg>`; };
 
