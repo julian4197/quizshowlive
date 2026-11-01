@@ -1,0 +1,133 @@
+{
+  "weihnachten": {
+    "name": "Kaminabend",
+    "label": "Weihnachten",
+    "bg": "#14110F",
+    "surface": "#241B16",
+    "surface2": "#30241D",
+    "text": "#F6EBDD",
+    "muted": "#B8A693",
+    "accent": "#E8B04B",
+    "onAccent": "#14110F",
+    "teamA": "#C8372D",
+    "teamB": "#2F5D46",
+    "onTeam": "#F6EBDD",
+    "ok": "#7BC77A",
+    "bad": "#E8664F",
+    "line": "rgba(246,235,221,.14)",
+    "display": "'Fraunces', Georgia, serif",
+    "body": "'Nunito Sans', system-ui, sans-serif",
+    "radius": "14px",
+    "teams": [
+      "Team Zimtstern",
+      "Team Tannenzapfen"
+    ],
+    "icons": [
+      "star",
+      "tree"
+    ],
+    "lobby": "Kommt rein, der Kamin brennt. Scannt den Code mit dem Handy.",
+    "fx": [
+      "embers",
+      "snow"
+    ],
+    "fxColors": [
+      "#E8B04B",
+      "#FF8A3D",
+      "#F6EBDD"
+    ],
+    "garland": true,
+    "img": {
+      "tv": "/assets/weihnachten/tv-bg.webp",
+      "phone": "/assets/weihnachten/tv-bg.webp",
+      "lobby": "/assets/weihnachten/tv-bg.webp"
+    },
+    "id": "weihnachten"
+  },
+  "silvester": {
+    "name": "Mitternacht",
+    "label": "Silvester",
+    "bg": "#0A0A0F",
+    "surface": "#17171F",
+    "surface2": "#22222C",
+    "text": "#F5F1E8",
+    "muted": "#A6A3AE",
+    "accent": "#D9B45A",
+    "onAccent": "#0A0A0F",
+    "teamA": "#D9B45A",
+    "teamB": "#E0457B",
+    "onTeam": "#0A0A0F",
+    "ok": "#8BE38B",
+    "bad": "#FF6B6B",
+    "line": "rgba(245,241,232,.14)",
+    "display": "'Bodoni Moda', Didot, Georgia, serif",
+    "body": "'Manrope', system-ui, sans-serif",
+    "radius": "6px",
+    "teams": [
+      "Team Champagner",
+      "Team Feuerwerk"
+    ],
+    "icons": [
+      "glass",
+      "spark"
+    ],
+    "lobby": "Noch ein paar Spiele bis Mitternacht. Scannt den Code mit dem Handy.",
+    "fx": [
+      "sparkle"
+    ],
+    "fxColors": [
+      "#D9B45A",
+      "#F5F1E8",
+      "#E0457B"
+    ],
+    "img": {
+      "tv": "/assets/silvester/tv-bg.webp",
+      "phone": "/assets/silvester/phone-bg.webp",
+      "lobby": "/assets/silvester/tv-bg.webp"
+    },
+    "id": "silvester"
+  },
+  "winter": {
+    "name": "Polarnacht",
+    "label": "Winter",
+    "bg": "#0B1622",
+    "surface": "#13283A",
+    "surface2": "#1A3349",
+    "text": "#EEF6FB",
+    "muted": "#9DB2C2",
+    "accent": "#6EE7B7",
+    "onAccent": "#0B1622",
+    "teamA": "#5BB8E8",
+    "teamB": "#8B8FE8",
+    "onTeam": "#0B1622",
+    "ok": "#6EE7B7",
+    "bad": "#FF7A7A",
+    "line": "rgba(238,246,251,.14)",
+    "display": "'Unbounded', system-ui, sans-serif",
+    "body": "'Inter Tight', system-ui, sans-serif",
+    "radius": "18px",
+    "teams": [
+      "Team Nordlicht",
+      "Team Eiskristall"
+    ],
+    "icons": [
+      "flake",
+      "peak"
+    ],
+    "lobby": "Mützen auf, Handys raus. Scannt den Code zum Mitspielen.",
+    "fx": [
+      "snow"
+    ],
+    "fxColors": [
+      "#EEF6FB",
+      "#BFE6FF",
+      "#6EE7B7"
+    ],
+    "img": {
+      "tv": "/assets/winter/tv-bg.webp",
+      "phone": "/assets/winter/phone-bg.webp",
+      "lobby": "/assets/winter/lobby.webp"
+    },
+    "id": "winter"
+  }
+}

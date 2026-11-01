@@ -1,0 +1,224 @@
+{
+  "id": "weihnachten",
+  "title": "Die große Weihnachtsshow",
+  "theme": "weihnachten",
+  "contentPack": "Weihnachten",
+  "scoring": "position",
+  "games": [
+    {
+      "type": "mc",
+      "title": "Weihnachten weltweit",
+      "cat": "Quiz",
+      "rules": "Vier Antworten, eine stimmt. Alle tippen gleichzeitig aufs Handy.",
+      "items": [
+        {
+          "q": "Aus welchem Land stammt der Adventskranz?",
+          "o": [
+            "Deutschland",
+            "Schweden",
+            "Österreich",
+            "England"
+          ],
+          "a": 0
+        },
+        {
+          "q": "In welchem Land ist Brathähnchen aus dem Fast-Food-Eimer ein beliebtes Weihnachtsessen?",
+          "o": [
+            "USA",
+            "Japan",
+            "Australien",
+            "Brasilien"
+          ],
+          "a": 1
+        }
+      ],
+      "img": "/assets/games/mc.webp"
+    },
+    {
+      "type": "music",
+      "title": "Lieder raten",
+      "cat": "Musik",
+      "rules": "Die Spieluhr spielt eine Melodie. Welches Lied ist das? Alle tippen gleichzeitig.",
+      "items": [
+        {
+          "melody": "jingle",
+          "o": [
+            "Stille Nacht",
+            "Jingle Bells",
+            "O Tannenbaum",
+            "Morgen kommt der Weihnachtsmann"
+          ],
+          "a": 1
+        },
+        {
+          "melody": "stille",
+          "o": [
+            "O Tannenbaum",
+            "Morgen kommt der Weihnachtsmann",
+            "Stille Nacht",
+            "Jingle Bells"
+          ],
+          "a": 2
+        },
+        {
+          "melody": "morgen",
+          "o": [
+            "Morgen kommt der Weihnachtsmann",
+            "Jingle Bells",
+            "Stille Nacht",
+            "O Tannenbaum"
+          ],
+          "a": 0
+        }
+      ]
+    },
+    {
+      "type": "tf",
+      "title": "Wahr oder gelogen",
+      "cat": "Quiz",
+      "rules": "Stimmt die Behauptung oder ist sie gelogen? Schnell entscheiden.",
+      "items": [
+        {
+          "q": "„Stille Nacht“ wurde 1818 in Österreich zum ersten Mal gesungen.",
+          "a": true
+        },
+        {
+          "q": "Der Weihnachtsmann trägt Rot, weil eine Limonaden-Werbung ihn erfunden hat.",
+          "a": false
+        },
+        {
+          "q": "Lametta wurde früher aus echtem Silber hergestellt.",
+          "a": true
+        }
+      ]
+    },
+    {
+      "type": "buzz",
+      "title": "Schnell gebuzzert",
+      "cat": "Quiz",
+      "rules": "Wer zuerst buzzert, antwortet laut. Ist es falsch, darf das andere Team.",
+      "items": [
+        {
+          "q": "In welcher finnischen Stadt hat der Weihnachtsmann sein offizielles Dorf?",
+          "a": "Rovaniemi"
+        },
+        {
+          "q": "Wer schrieb die Musik zum Ballett „Der Nussknacker“?",
+          "a": "Pjotr Tschaikowsky"
+        }
+      ]
+    },
+    {
+      "type": "reveal",
+      "title": "Wer steckt dahinter?",
+      "cat": "Bilderrätsel",
+      "rules": "Das Bild deckt sich Stück für Stück auf. Wer die Figur erkennt, buzzert und antwortet laut. Je früher, desto mutiger.",
+      "items": [
+        {
+          "img": "/assets/figures/schneemann.svg",
+          "a": "Der Schneemann",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/figures/nussknacker.svg",
+          "a": "Der Nussknacker",
+          "mode": "zoom",
+          "focus": "50% 38%"
+        },
+        {
+          "img": "/assets/figures/weihnachtsmann.svg",
+          "a": "Der Weihnachtsmann",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/figures/engel.svg",
+          "a": "Der Weihnachtsengel",
+          "mode": "zoom",
+          "focus": "50% 32%"
+        }
+      ]
+    },
+    {
+      "type": "estimate",
+      "title": "Schätzen",
+      "cat": "Schätzen",
+      "rules": "Gebt eine Zahl ein. Wer näher dran ist, gewinnt die Runde.",
+      "items": [
+        {
+          "q": "In welchem Jahr erschien „Last Christmas“?",
+          "a": 1984,
+          "unit": ""
+        },
+        {
+          "q": "Wie viele Rentiere ziehen den Schlitten, Rudolph mitgezählt?",
+          "a": 9,
+          "unit": "Rentiere"
+        }
+      ],
+      "img": "/assets/games/estimate.webp"
+    },
+    {
+      "type": "stop10",
+      "title": "Stopp bei 10",
+      "cat": "Handy-Geschick",
+      "rules": "Die Uhr läuft los und verschwindet nach 3 Sekunden. Tippt genau bei 10,00 Sekunden auf Stopp.",
+      "items": [
+        {}
+      ]
+    },
+    {
+      "type": "sort",
+      "title": "Zeitstrahl",
+      "cat": "Ordnen",
+      "rules": "Bringt die Lieder in die richtige Reihenfolge, das älteste nach oben.",
+      "items": [
+        {
+          "q": "Welches Lied ist am ältesten?",
+          "list": [
+            "Stille Nacht",
+            "O Tannenbaum",
+            "Jingle Bells",
+            "White Christmas",
+            "Last Christmas"
+          ],
+          "years": [
+            1818,
+            1824,
+            1857,
+            1942,
+            1984
+          ],
+          "start": [
+            3,
+            0,
+            4,
+            2,
+            1
+          ]
+        }
+      ],
+      "img": "/assets/games/sort.webp"
+    },
+    {
+      "type": "tap",
+      "title": "Schlitten anschieben",
+      "cat": "Handy-Geschick",
+      "rules": "10 Sekunden lang so oft tippen wie möglich. Euer Schlitten fährt auf dem Fernseher mit.",
+      "items": [
+        {}
+      ]
+    },
+    {
+      "type": "live",
+      "title": "Plätzchen-Turm",
+      "cat": "Live im Raum",
+      "rules": "60 Sekunden: Welches Team stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
+      "items": [
+        {
+          "unit": "cm",
+          "seconds": 60
+        }
+      ]
+    }
+  ]
+}

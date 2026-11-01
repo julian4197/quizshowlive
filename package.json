@@ -1,0 +1,23 @@
+{
+  "name": "quizshowlive",
+  "version": "1.0.0",
+  "description": "TV-Showquiz für Partys: Fernseher, Spielleiter und Handys im selben WLAN",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^4.22.3",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

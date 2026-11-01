@@ -1,1 +1,89 @@
-# quizshowlive
+# Showquiz
+
+Ein Partyspiel im Stil einer großen TV-Show: Zwei Teams spielen zehn Spiele gegeneinander, Spiel 1 bringt einen Punkt, Spiel 10 zehn Punkte. Der Fernseher oder Beamer zeigt die Show, der Spielleiter steuert sie vom Laptop oder Handy, und alle Mitspieler antworten, buzzern und tippen auf ihren eigenen Handys. Es gibt nichts zu installieren, die Handys öffnen einfach eine Webseite.
+
+## Starten
+
+Voraussetzung ist Node.js ab Version 20.
+
+```bash
+npm install
+npm start
+```
+
+Im Terminal erscheinen danach drei Adressen und die Spielleiter-PIN:
+
+```
+  Showquiz läuft: Die große Weihnachtsshow
+  Fernseher:   http://192.168.1.20:3000/tv
+  Spielleiter: http://192.168.1.20:3000/gm   PIN 4821
+  Handys:      http://192.168.1.20:3000/play
+```
+
+1. Öffne die Fernseher-Adresse auf dem Rechner am Beamer oder Fernseher. Einmal klicken schaltet den Ton frei, die Taste F schaltet auf Vollbild.
+2. Öffne die Spielleiter-Adresse auf deinem Laptop oder Handy und gib die PIN ein.
+3. Die Mitspieler scannen den QR-Code auf dem Fernseher. Alle Geräte müssen im selben WLAN sein.
+
+Die PIN bleibt gleich, bis du `data/gm-pin.txt` löschst. Der Spielstand wird laufend in `data/state.json` gespeichert, ein Neustart des Servers verliert also nichts. Handys, die kurz die Verbindung verlieren oder neu laden, landen automatisch wieder bei ihrem Namen und Team.
+
+### Einstellungen
+
+| Variable | Bedeutung | Standard |
+| --- | --- | --- |
+| `PORT` | Port des Servers | `3000` |
+| `GM_PIN` | Feste Spielleiter-PIN | zufällig, gespeichert in `data/gm-pin.txt` |
+| `SHOW` | Welche Show aus `content/shows/` geladen wird | `weihnachten` |
+| `PUBLIC_URL` | Adresse für QR-Code und Links, falls die automatisch erkannte nicht passt | `http://<LAN-IP>:<PORT>` |
+| `DATA_DIR` | Ordner für Spielstand und PIN | `data/` |
+
+Beispiel: `GM_PIN=2412 PORT=8080 npm start`
+
+## Die Spiele
+
+| Typ | Was passiert |
+| --- | --- |
+| `mc` | Multiple Choice, alle antworten gleichzeitig |
+| `music` | Die Spieluhr auf dem Fernseher spielt eine Melodie, welches Lied ist es? |
+| `tf` | Wahr oder gelogen |
+| `buzz` | Buzzer-Frage, wer zuerst drückt, antwortet laut, der Spielleiter bewertet |
+| `reveal` | Bilderrätsel: ein Bild deckt sich Stück für Stück auf (Kacheln oder Zoom), Buzzer pausiert |
+| `estimate` | Schätzfrage, wer näher dran ist, gewinnt |
+| `stop10` | Stopp bei 10: die Uhr verschwindet nach 3 Sekunden, wer stoppt am genauesten bei 10,00? |
+| `sort` | Zeitstrahl: Einträge in die richtige Reihenfolge bringen |
+| `tap` | 10 Sekunden so oft wie möglich tippen, die Schlitten fahren auf dem Fernseher mit |
+| `live` | Aufgabe im Raum, der Spielleiter trägt das Ergebnis ein |
+
+Innerhalb eines Spiels sammeln die Teams Rundensiege. Am Ende schlägt die App den Sieger vor, der Spielleiter vergibt die Punkte und kann jederzeit korrigieren, Spiele überspringen oder zu einem Spiel springen.
+
+## Eigene Inhalte
+
+Inhalte und Aussehen sind reine Daten, dafür muss kein Code angepasst werden.
+
+- **Themes** stehen in `content/themes.json`: Farben, Schriften, Teamnamen, Icons, Hintergrundbilder und Effekte (Schnee, Glut, Funken). Mitgeliefert sind Weihnachten (Kaminabend), Silvester (Mitternacht) und Winter (Polarnacht). Der Spielleiter wechselt das Theme live.
+- **Shows** liegen in `content/shows/`. Eine Show ist eine Liste von Spielen mit Titel, Regeln und Runden (`items`). Kopiere `weihnachten.json`, passe die Fragen an und starte mit `SHOW=meineshow npm start`.
+- **Bilder** gehören nach `public/assets/` und werden mit `/assets/...` eingebunden.
+
+Ein Beispiel für eine Runde je Spieltyp:
+
+```json
+{ "q": "Aus welchem Land stammt der Adventskranz?", "o": ["Deutschland", "Schweden", "Österreich", "England"], "a": 0 }
+{ "q": "Lametta wurde früher aus echtem Silber hergestellt.", "a": true }
+{ "q": "In welchem Jahr erschien „Last Christmas“?", "a": 1984, "unit": "" }
+{ "img": "/assets/figures/schneemann.svg", "a": "Der Schneemann", "mode": "tiles" }
+{ "q": "Welches Lied ist am ältesten?", "list": ["Stille Nacht", "Jingle Bells"], "years": [1818, 1857], "start": [1, 0] }
+```
+
+## Aufbau
+
+- `server/game.js`: die Spiellogik als reine Zustandsmaschine. Lösungen bleiben auf dem Server, bis aufgelöst wird; Fernseher und Handys bekommen nur, was sie anzeigen dürfen.
+- `server/index.js`: Express und Socket.IO, Rollen (Fernseher, Spielleiter mit PIN, Spieler mit Geräte-Schlüssel), QR-Code.
+- `server/store.js`: speichert den Spielstand.
+- `public/`: die drei Oberflächen (`tv.html`, `gm.html`, `play.html`) mit gemeinsamem Stylesheet und Darstellung in `public/js/views.js`.
+
+## Tests
+
+```bash
+npm test
+```
+
+Die Tests prüfen jede Spielart, die Wertung, dass Lösungen und Schlüssel nicht vorzeitig bei Fernseher oder Handys landen, und spielen über echte Verbindungen mit zwölf Handys gleichzeitig (genau ein Buzzer gewinnt, Handys kommen nach einem Abbruch zurück).
