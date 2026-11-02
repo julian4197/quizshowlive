@@ -137,9 +137,39 @@
   const tpl = document.createElement('template');
   const cache = new WeakMap();
   function setHTML(el, html) {
-    if (!el || cache.get(el) === html) return;
+    if (!el || cache.get(el) === html) return false;
     if (!cache.has(el)) el.innerHTML = html; else { tpl.innerHTML = html; morph(el, tpl.content); }
     cache.set(el, html);
+    return true;
+  }
+  /* Fernseher: Passt der Inhalt nicht zwischen Kopfzeile und Punktestand (viele Spieler, lange Fragen),
+     wird die Mitte als Ganzes verkleinert (--fit, CSS zoom), statt unten abgeschnitten zu werden.
+     Innerhalb eines Bildschirms (gleiches data-k) wird nur verkleinert, nie wieder vergrößert, damit nichts springt. */
+  function fitTV(region, force) {
+    const m = region && region.querySelector(':scope > .tv-main'); if (!m) return;
+    if (!region.__fitRO && 'ResizeObserver' in window) {
+      let w = 0; region.__fitRO = new ResizeObserver(() => { if (region.clientWidth !== w) { w = region.clientWidth; fitTV(region, true); } });
+      region.__fitRO.observe(region);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTV(region, true));
+    }
+    const key = m.getAttribute('data-k');
+    let z = !force && region.__fitKey === key ? region.__fit : 1;
+    if (z === 1) region.style.removeProperty('--fit');
+    // benötigte Höhe in den Einheiten der Mitte: Summe der Kinder plus Abstände (ohne Einblend-Verschiebung)
+    const need = () => { const cs = getComputedStyle(m), gap = parseFloat(cs.rowGap) || 0; let h = 0, n = 0;
+      for (const c of m.children) { if (!c.getClientRects().length) continue; const s = getComputedStyle(c); h += c.offsetHeight + (parseFloat(s.marginTop) || 0) + (parseFloat(s.marginBottom) || 0); n++; }
+      return h + gap * Math.max(0, n - 1) + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0); };
+    const set = v => { z = v; if (v >= 1) region.style.removeProperty('--fit'); else region.style.setProperty('--fit', v); };
+    const fits = () => { const avail = m.clientHeight; return !avail || need() <= avail + 1; };
+    if (!fits()) {
+      // Schätzung aus dem Verhältnis, dann per Halbierung so groß wie möglich (Text bricht beim Verkleinern anders um)
+      let hi = z, lo = Math.max(0.6, Math.floor(z * m.clientHeight / need() * 100) / 100);
+      set(lo);
+      if (!fits()) lo = 0.6, set(0.6);
+      for (let k = 0; k < 4 && hi - lo > 0.015; k++) { const mid = Math.round((lo + hi) * 50) / 100; set(mid); if (fits()) lo = mid; else hi = mid; }
+      set(lo);
+    }
+    region.__fitKey = key; region.__fit = z;
   }
 
   /* ---------- Effekte: Glut, Funken, Schnee ---------- */
@@ -211,5 +241,5 @@
     return out;
   }
 
-  W.SQ = { resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, GARLAND, tvBox, cues };
+  W.SQ = { resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, fitTV, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, GARLAND, tvBox, cues };
 })(window);

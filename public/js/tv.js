@@ -13,7 +13,7 @@
   function render() {
     if (!V) return;
     applyTheme(V, { fx: true });
-    setHTML(region, SQV.tvHTML(V, { joinHost }));
+    if (setHTML(region, SQV.tvHTML(V, { joinHost }))) SQ.fitTV(region);
   }
   connect({ role: 'tv' }, {
     state(v) {
@@ -38,4 +38,8 @@
   fsBtn.addEventListener('click', full);
   document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') full(); });
   paint();
+  // Die Knöpfe erscheinen nur, solange sich die Maus bewegt, und verschwinden mit dem Zeiger nach 2,5 s
+  let toolsT = 0;
+  const poke = () => { document.body.classList.add('show-tools'); clearTimeout(toolsT); toolsT = setTimeout(() => document.body.classList.remove('show-tools'), 2500); };
+  for (const ev of ['mousemove', 'pointerdown', 'keydown']) document.addEventListener(ev, poke, { passive: true });
 })();

@@ -233,7 +233,8 @@
           "a": true
         }
       ],
-      "id": "wahr"
+      "id": "wahr",
+      "img": "/assets/games/tf.webp"
     },
     {
       "id": "plaetzchen",
@@ -262,7 +263,8 @@
           "a": "Pjotr Tschaikowsky"
         }
       ],
-      "id": "buzzer"
+      "id": "buzzer",
+      "img": "/assets/games/buzz.webp"
     },
     {
       "type": "reveal",
@@ -271,7 +273,7 @@
       "rules": "Das Bild deckt sich Stück für Stück auf. Wer die Figur erkennt, buzzert und antwortet laut. Je früher, desto mutiger.",
       "items": [
         {
-          "img": "/assets/figures/schneemann.svg",
+          "img": "/assets/figures/schneemann.webp",
           "a": "Der Schneemann",
           "mode": "tiles"
         },
@@ -323,7 +325,8 @@
       "items": [
         {}
       ],
-      "id": "stopp10"
+      "id": "stopp10",
+      "img": "/assets/games/stop10.webp"
     },
     {
       "type": "sort",
@@ -367,7 +370,8 @@
       "items": [
         {}
       ],
-      "id": "schlitten"
+      "id": "schlitten",
+      "img": "/assets/games/tap.webp"
     },
     {
       "type": "live",
@@ -380,7 +384,8 @@
           "seconds": 60
         }
       ],
-      "id": "turm"
+      "id": "turm",
+      "img": "/assets/games/live.webp"
     }
   ],
   "extra": [
@@ -452,7 +457,8 @@
           "q": "In Australien fällt Weihnachten in den Sommer.",
           "a": true
         }
-      ]
+      ],
+      "img": "/assets/games/tf.webp"
     },
     {
       "id": "wer-bin-ich",
@@ -473,7 +479,8 @@
           "q": "Ich komme am 6. Dezember und fülle die Stiefel. Wer bin ich?",
           "a": "Der Nikolaus"
         }
-      ]
+      ],
+      "img": "/assets/games/buzz.webp"
     },
     {
       "id": "kugeln",
@@ -486,7 +493,8 @@
           "unit": "Kugeln",
           "seconds": 60
         }
-      ]
+      ],
+      "img": "/assets/games/live.webp"
     },
     {
       "id": "einpacken",
@@ -499,7 +507,8 @@
           "unit": "Geschenke",
           "seconds": 90
         }
-      ]
+      ],
+      "img": "/assets/games/live.webp"
     }
   ]
 }

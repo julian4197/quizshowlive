@@ -225,7 +225,7 @@ class Game {
         mark(p, best !== null && sc[k] === best, text);
       });
       res.answer = g.type === 'estimate' ? `${fmt(it.a)} ${it.unit || ''}`.trim() : g.type === 'stop10' ? '10,00 Sekunden'
-        : g.type === 'tap' ? 'Wer öfter tippt, schiebt weiter' : g.type === 'shake' ? 'Wer kräftiger schüttelt, hat mehr Schnee' : it.list.map((s, k) => `${it.years[k]} ${s}`).join(' · ');
+        : g.type === 'tap' ? 'Wer öfter tippt, schiebt weiter' : g.type === 'shake' ? 'Wer kräftiger schüttelt, hat mehr Schnee' : it.list.map((s, k) => `${it.years[k]}\u00a0${s}`).join('\u00a0· ');
     }
     return res;
   }

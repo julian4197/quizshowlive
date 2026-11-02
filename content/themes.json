@@ -9,7 +9,7 @@
     "muted": "#B8A693",
     "accent": "#E8B04B",
     "onAccent": "#14110F",
-    "teamA": "#C8372D",
+    "teamA": "#C2342A",
     "teamB": "#2F5D46",
     "onTeam": "#F6EBDD",
     "ok": "#7BC77A",
@@ -39,8 +39,8 @@
     "garland": true,
     "img": {
       "tv": "/assets/weihnachten/tv-bg.webp",
-      "phone": "/assets/weihnachten/tv-bg.webp",
-      "lobby": "/assets/weihnachten/tv-bg.webp"
+      "phone": "/assets/weihnachten/phone-bg.webp",
+      "lobby": "/assets/weihnachten/lobby.webp"
     },
     "id": "weihnachten"
   },
@@ -83,7 +83,7 @@
     "img": {
       "tv": "/assets/silvester/tv-bg.webp",
       "phone": "/assets/silvester/phone-bg.webp",
-      "lobby": "/assets/silvester/tv-bg.webp"
+      "lobby": "/assets/silvester/lobby.webp"
     },
     "id": "silvester"
   },
