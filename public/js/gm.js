@@ -118,16 +118,21 @@
       return x;
     });
   }
+  // Textfelder im Editor wachsen mit dem Text (CSS field-sizing, sonst per Hand für Safari & Co.)
+  const AUTO_FIT = !(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+  const fitArea = ta => { if (!AUTO_FIT) return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + ta.offsetHeight - ta.clientHeight + 'px'; };
+  const fitAll = () => document.querySelectorAll('#ed textarea').forEach(fitArea);
   function renderItems() {
     const box = document.querySelector('#ed .eitems'), many = ED.items.length > 1;
     box.innerHTML = ED.items.map((x, i) => `<fieldset class="eitem"><legend>Runde ${i + 1}</legend>${itemFields(ED.type, x) || `<p class="small muted" style="margin:0">${esc(NO_FIELDS[ED.type])}</p>`}
       <div class="row">${i > 0 ? `<button type="button" class="btn sm ghost" data-ed="up" data-i="${i}">${ic('up')} Früher</button>` : ''}${many ? `<button type="button" class="btn sm ghost" data-ed="del" data-i="${i}">${ic('cross')} Runde löschen</button>` : ''}</div></fieldset>`).join('');
+    fitAll();
   }
   function openEditor(k) {
     const g = V && V.games[k]; if (!g) return;
     Object.assign(ED, { k, type: g.type, items: JSON.parse(JSON.stringify(g.items)) });
     let dlg = document.getElementById('ed');
-    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); }
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); dlg.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') fitArea(e.target); }); }
     const imgs = [...new Set(V.games.flatMap(x => x.type === 'reveal' ? x.items.map(y => y.img) : x.type === 'quick' ? x.items.flatMap(y => (y.qs || []).map(z => z.img)) : []).filter(Boolean))];
     dlg.innerHTML = `<form method="dialog" class="stack" id="ed-form"><div class="row ehead"><h2>${esc(g.title)}</h2><span class="small muted">${esc(SQV.TYPE_NAMES[g.type])} · Spiel ${k + 1}</span></div>
       <label class="ef"><span>Titel auf dem Fernseher</span><input name="title" maxlength="40" value="${esc(g.title)}"></label>
@@ -137,8 +142,8 @@
       <button type="button" class="btn" data-ed="add">${ic('plus')} ${NO_FIELDS[g.type] ? 'Runde' : 'Frage'} hinzufügen</button>
       <p class="err" role="alert" id="ed-err"></p>
       <div class="row efoot"><button type="button" class="btn ghost" data-ed="close">Abbrechen</button><button type="button" class="btn primary" data-ed="save">Speichern</button></div></form>`;
-    renderItems();
     dlg.showModal();
+    renderItems();
   }
   async function onEditorClick(e) {
     const b = e.target.closest('[data-ed]'), dlg = document.getElementById('ed'); if (!b) return;
