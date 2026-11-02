@@ -39,8 +39,8 @@
     "garland": true,
     "img": {
       "tv": "/assets/weihnachten/tv-bg.webp",
-      "phone": "/assets/weihnachten/tv-bg.webp",
-      "lobby": "/assets/weihnachten/tv-bg.webp"
+      "phone": "/assets/weihnachten/phone-bg.webp",
+      "lobby": "/assets/weihnachten/lobby.webp"
     },
     "id": "weihnachten"
   },
@@ -83,7 +83,7 @@
     "img": {
       "tv": "/assets/silvester/tv-bg.webp",
       "phone": "/assets/silvester/phone-bg.webp",
-      "lobby": "/assets/silvester/tv-bg.webp"
+      "lobby": "/assets/silvester/lobby.webp"
     },
     "id": "silvester"
   },
