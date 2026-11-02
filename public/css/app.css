@@ -348,3 +348,35 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .podium li:first-child{border-color:var(--c);font-size:2.8cqw}
 .podium .rk{display:inline-grid;place-items:center;width:3cqw;height:3cqw;border-radius:50%;background:var(--c);color:#14110F;font-weight:800;font-size:1.6cqw}
 .podium li:nth-child(2){animation-delay:.1s} .podium li:nth-child(3){animation-delay:.2s} .podium li:nth-child(4){animation-delay:.3s} .podium li:nth-child(5){animation-delay:.4s}
+
+/* ---------- Die 5 Leichten: Bilder, Zeichnen ---------- */
+.qimg{height:22cqw;max-width:60cqw;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:0 1.4cqw 3cqw -1cqw rgba(0,0,0,.6);animation:pop .5s var(--ease) both}
+.qimg img{height:100%;width:auto;display:block}
+.drawhint{display:flex;align-items:center;gap:1.4cqw;font-family:var(--font-display);font-weight:800;font-size:3cqw;color:var(--accent)}
+.drawhint .ic{width:5cqw;height:5cqw}
+.pad{border-radius:calc(var(--radius) * .8);overflow:hidden;border:2px solid var(--line);aspect-ratio:1;width:100%;max-width:420px;align-self:center;background:#FFFDF8}
+.pad canvas{display:block;width:100%;height:100%;touch-action:none}
+.padbtns{flex-wrap:nowrap}
+.padbtns .pbtn{flex:1;justify-content:center}
+.drw{display:block;width:100%;height:100%;background:#FFFDF8}
+.drw polyline{fill:none;stroke:#1B1410;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:1cqw;width:min(86cqw,100%)}
+.gallery figure{margin:0;width:9cqw;display:flex;flex-direction:column;gap:.4cqw;animation:pop .5s var(--ease) both}
+.gallery .drw{border-radius:.8cqw;border:.25cqw solid var(--line)}
+.gallery figure.ok .drw{border-color:var(--ok)}
+.gallery figcaption{font-size:1.2cqw;font-weight:800;display:flex;align-items:center;justify-content:center;gap:.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gallery figcaption .ic{color:var(--ok)}
+.tv-main.done .qlist li{padding:.5cqw 1.4cqw;font-size:1.6cqw}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.btn.no{opacity:.75}
+.drawj{flex-direction:column;align-items:stretch;padding:6px;width:110px;min-height:auto}
+.drawj .drw{border-radius:8px;aspect-ratio:1;height:auto}
+.drawj span{display:flex;align-items:center;gap:4px;font-size:13px;justify-content:center}
+.qrev{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2cqw;width:min(90cqw,100%);align-items:start}
+.qrev .qlist{width:100%}
+.qrev .gallery{width:100%;justify-content:flex-start}
+.qrev .gallery figure{width:8cqw}
+.qrev .qlist{gap:.4cqw}
+.qrev .qlist li{font-size:1.35cqw;padding:.35cqw 1.2cqw}
+.qrev .qlist b{font-size:1.5cqw}
+.tv-main.done .qrev ~ .cards{margin-top:-.6cqw}

@@ -230,20 +230,57 @@ test('Eigene Fragen: werden geprüft und gespeichert, Lösungen bleiben geheim',
   assert.ok(g.act('gm', null, 'gameSave', { k: q, items: [{}] }).error, 'laufendes Spiel ist gesperrt');
 });
 
-test('Die 5 Leichten: Antwort zählt nur im Zeitfenster, meiste richtige und schnellste gewinnt', () => {
+test('Die 5 Leichten: offene Antworten, Zeichnen, Zeitfenster und Nachwerten', () => {
   const { g, a, b, clock } = setup();
-  const G = toGame(g, 'quick'), qs = G.items[0].qs;
-  clock.add(1000); assert.ok(g.act('player', a.id, 'quick', { k: 0, v: qs[0].a }).ok);
-  clock.add(1000); assert.ok(g.act('player', b.id, 'quick', { k: 0, v: qs[0].a }).ok);
-  assert.ok(g.act('player', a.id, 'quick', { k: 0, v: 0 }).error, 'nur einmal pro Frage');
-  assert.ok(g.act('player', a.id, 'quick', { k: 1, v: 0 }).error, 'nächste Frage noch nicht dran');
-  clock.add(6000); // Frage 2
-  g.act('player', a.id, 'quick', { k: 1, v: qs[1].a });
-  g.act('player', b.id, 'quick', { k: 1, v: (qs[1].a + 1) % qs[1].o.length });
+  const G = toGame(g, 'quick'), it = G.items[0], qs = it.qs;
+  assert.ok(qs[0].img && qs[0].acc, 'Bildfrage mit offener Antwort');
+  assert.ok(qs[1].draw, 'Zeichenaufgabe');
+  assert.ok(qs[4].o, 'schwere Frage mit Auswahl');
+  const tv = JSON.stringify(g.view('tv').games[g.S.g].items);
+  assert.ok(!tv.includes('Nordmann') && !tv.includes('"acc"'), 'Lösungen bleiben geheim');
+  clock.add(2000);
+  assert.ok(g.act('player', a.id, 'quick', { k: 0, v: 'nordmantanne' }).ok, 'Tippfehler zählt trotzdem');
+  assert.ok(g.act('player', b.id, 'quick', { k: 0, v: 'Tanne' }).ok);
+  assert.ok(g.act('player', a.id, 'quick', { k: 0, v: 'x' }).error, 'nur einmal pro Frage');
+  assert.ok(g.act('player', a.id, 'quick', { k: 1, v: [[1, 2, 3, 4]] }).error, 'nächste Frage noch nicht dran');
+  clock.add(20000); // Zeichnen, 45 Sekunden
+  assert.ok(g.act('player', a.id, 'quick', { k: 1, v: 'kein Bild' }).error);
+  assert.ok(g.act('player', a.id, 'quick', { k: 1, v: [[10, 10, 50, 50, 90, 10]] }).ok);
+  assert.ok(g.act('player', b.id, 'quick', { k: 1, v: [[10, 10, 300, -5]] }).ok);
+  assert.deepEqual(g.S.ans[b.id][1][0], [[10, 10, 200, 0]], 'Striche werden ins Raster gezwungen');
+  clock.add(44000); // Wortsalat, b antwortet nach 1 Sekunde
+  g.act('player', b.id, 'quick', { k: 2, v: 'Lebkuchen' });
   g.act('gm', null, 'reveal');
+  assert.equal(g.S.res.quick[a.id][0].ok, true);
+  assert.equal(g.S.res.quick[b.id][0].ok, false);
+  assert.equal(g.S.res.quick[a.id][1].ok, false, 'Zeichnung zählt erst, wenn der Spielleiter sie gut findet');
+  assert.equal(g.S.res.players[a.id].ok, false, 'Gleichstand 1:1, b war schneller (1 s gegen 2 s)');
+  assert.ok(g.act('gm', null, 'quickJudge', { pid: a.id, k: 1, ok: true }).ok);
+  assert.match(g.S.res.players[a.id].text, /^2 von 5 richtig/);
   assert.equal(g.S.res.players[a.id].ok, true);
   assert.equal(g.S.res.players[b.id].ok, false);
-  assert.match(g.S.res.players[a.id].text, /^2 von 5 richtig/);
+  assert.equal(g.S.pwins[a.id], 1); assert.ok(!g.S.pwins[b.id], 'Rundensiege werden mit umgerechnet');
+});
+
+test('Offene Antworten: Vergleich ist nachsichtig, aber nicht beliebig', () => {
+  const { matches } = require('../server/game');
+  assert.ok(matches('die Fichte', ['Fichte']));
+  assert.ok(matches('Oesterreich', ['Österreich']));
+  assert.ok(matches('boxingday', ['Boxing Day']));
+  assert.ok(!matches('Tanne', ['Fichte']));
+  assert.ok(!matches('8', ['9', 'neun']));
+  assert.ok(matches('neun', ['9', 'neun']));
+});
+
+test('Eigene Fragen für die 5 Leichten: offen, Auswahl, Zeichnen', () => {
+  const { g } = setup();
+  const k = g.games.findIndex(x => x.type === 'quick');
+  assert.ok(g.act('gm', null, 'gameSave', { k, items: [{ secs: 15, qs: [{ q: 'Hauptstadt?', acc: 'Berlin, berlin' }, { q: 'Male einen Stern', draw: 'true' }, { q: 'Schwer', o: ['a', 'b', '', ''], a: 1 }] }] }).ok);
+  const qs = g.games[k].items[0].qs;
+  assert.deepEqual(qs[0].acc, ['Berlin', 'berlin']);
+  assert.equal(qs[1].draw, true); assert.equal(qs[1].secs, 45);
+  assert.deepEqual(qs[2].o, ['a', 'b']);
+  assert.ok(g.act('gm', null, 'gameSave', { k, items: [{ qs: [{ q: 'Ohne Lösung' }] }] }).error);
 });
 
 test('Plätzchen-Alarm: zu früh verbrennt, schnellste Reaktion gewinnt', () => {
