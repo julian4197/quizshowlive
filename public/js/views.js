@@ -55,10 +55,11 @@
   function tvHTML(V, opts = {}) {
     const c = ctx(V), g = c.game, it = c.item, t = c.T, title = V.show.title;
     if (V.phase === 'lobby') {
-      const J = c.joined;
-      return `<div></div><div class="tv-main enter" data-k="lobby"><div class="lobby"><div class="left">
-        <h1 class="disp h-xl">${esc(title)}</h1><p class="sub" style="text-align:left">${esc(t.lobby)}</p>
-        <div class="joined">${J.length ? J.map(p => `<span data-k="j-${p.id}" style="background:${c.pc(p)}">${c.pi(p)} ${esc(p.name)}</span>`).join('') : '<span style="background:var(--surface);color:var(--muted)">Noch niemand da</span>'}</div></div>
+      // Viele Spieler: Chips werden kompakter (many), ab 17 ein Raster (lots); was dann nicht mehr passt, zählt "+N"
+      const J = c.joined, dense = J.length > 16 ? ' lots' : J.length > 8 ? ' many' : '', cap = 24, shownJ = J.length > cap ? J.slice(0, cap - 1) : J;
+      return `<div></div><div class="tv-main enter" data-k="lobby"><div class="lobby${dense}"><div class="left">
+        <h1 class="disp h-xl" lang="de" style="--len:${Math.max(12, String(title).length)}">${esc(title)}</h1><p class="sub" style="text-align:left">${esc(t.lobby)}</p>
+        <div class="joined">${J.length ? shownJ.map(p => `<span data-k="j-${p.id}" style="background:${c.pc(p)}">${c.pi(p)} ${esc(p.name)}</span>`).join('') + (J.length > shownJ.length ? `<span class="more">+${J.length - shownJ.length} weitere</span>` : '') : '<span style="background:var(--surface);color:var(--muted)">Noch niemand da</span>'}</div></div>
         <div class="qrbox"><img class="qr" src="/qr.svg" alt="QR-Code zum Beitreten"><span class="url">${esc(opts.joinHost || '')}</span><span class="muted">Mit dem Handy scannen oder Adresse eingeben</span></div></div></div><div></div>`;
     }
     const roundTxt = (V.phase === 'play' || V.phase === 'reveal') && g.n > 1 ? ` · Runde ${V.i + 1} von ${g.n}` : '';

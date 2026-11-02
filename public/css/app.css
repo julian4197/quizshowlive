@@ -79,14 +79,27 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .intro .txt{display:flex;flex-direction:column;gap:2cqw;align-items:flex-start}
 .intro .meta{font-size:1.7cqw;color:var(--muted);font-weight:700}
 .lobby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4cqw;align-items:center;width:100%;padding-inline:1.4cqw}
-.lobby .left{display:flex;flex-direction:column;gap:2.2cqw;text-align:left;align-items:flex-start}
+.lobby .left{display:flex;flex-direction:column;gap:2.2cqw;text-align:left;align-items:flex-start;min-width:0}
+.lobby .left>*{max-width:100%}
 .joined{display:flex;flex-wrap:wrap;gap:1cqw}
 .joined span{display:inline-flex;align-items:center;gap:.7cqw;padding:.6cqw 1.6cqw;border-radius:999px;font-size:1.9cqw;font-weight:800;color:var(--onTeam);animation:pop .6s var(--ease) both}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;background:color-mix(in srgb, var(--surface) 90%, transparent);border:1px solid var(--line);padding:2.2cqw;border-radius:calc(var(--radius) * 1.3)}
 .qr{width:21cqw;height:21cqw;border-radius:1cqw}
 .code{font-size:2.8cqw;font-weight:800;letter-spacing:.08em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.qrbox .muted{font-size:1.5cqw;white-space:nowrap}
-.lobby .disp{font-size:5.6cqw}
+.qrbox .muted{font-size:1.5cqw;max-width:21cqw;text-align:center;text-wrap:balance}
+/* Titel: Größe nach Länge (--len kommt aus views.js), nie breiter als die Spalte; lange Wörter werden getrennt statt unter die QR-Box zu laufen */
+.lobby .disp{font-size:min(var(--tmax), max(3.4cqw, calc(140cqw / var(--len, 24))));overflow-wrap:break-word;hyphens:auto}
+.lobby{--tmax:5.6cqw}
+/* Viele Spieler: kleinere Chips und Titel, damit alle sichtbar bleiben */
+.lobby.many{--tmax:4.4cqw}
+.lobby.many .left{gap:1.5cqw}
+.lobby.many .joined{gap:.7cqw}
+.lobby.many .joined span{font-size:1.45cqw;padding:.4cqw 1.1cqw;gap:.5cqw}
+.joined span.more{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.lobby.lots{--tmax:3.6cqw}
+.lobby.lots .left{gap:1.2cqw}
+.lobby.lots .joined{display:grid;grid-template-columns:repeat(auto-fill,minmax(17cqw,1fr));gap:.5cqw;width:100%}
+.lobby.lots .joined span{font-size:1.2cqw;padding:.35cqw .9cqw;gap:.4cqw;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 
 .screen{position:absolute;inset:0;overflow:auto;padding:38px 16px 14px;display:flex;flex-direction:column;gap:12px}
 .ph-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
