@@ -24,8 +24,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tv{position:relative;aspect-ratio:16/9;max-width:100%;container-type:inline-size;border-radius:10px;overflow:hidden;background:var(--bg);box-shadow:0 24px 60px -20px rgba(0,0,0,.7),0 0 0 1px var(--line)}
 .tv:fullscreen{width:100vw;border-radius:0}
 .tv-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .6s}
-.tv-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 52%, color-mix(in srgb, var(--bg) 70%, transparent), color-mix(in srgb, var(--bg) 25%, transparent))}
-.tv.lobbymode .tv-bg::after{background:linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 55%, color-mix(in srgb, var(--bg) 20%, transparent))}
+/* Oben ein Schleier hinter der Kopfzeile, damit sie auf jedem Hintergrundbild lesbar bleibt (AA) */
+.tv-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 80%, transparent) 0, color-mix(in srgb, var(--bg) 76%, transparent) 17%, transparent 28%),radial-gradient(70% 70% at 50% 52%, color-mix(in srgb, var(--bg) 70%, transparent), color-mix(in srgb, var(--bg) 25%, transparent))}
+.tv.lobbymode .tv-bg::after{background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 80%, transparent) 0, color-mix(in srgb, var(--bg) 76%, transparent) 17%, transparent 28%),linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 55%, color-mix(in srgb, var(--bg) 20%, transparent))}
 .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tv-content{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:2.4cqw 3.2cqw;gap:1.2cqw}
 .tv-top{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw;font-size:1.5cqw;color:var(--muted);font-weight:700;text-shadow:0 .1cqw .5cqw color-mix(in srgb, var(--bg) 85%, transparent)}
@@ -43,7 +44,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .opt .L{display:inline-grid;place-items:center;width:3.6cqw;height:3.6cqw;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font-size:1.7cqw;flex:none}
 .opt.right{background:var(--ok);color:#0E140D;border-color:transparent;animation:win .9s var(--ease) both}
 .opt.right .L{border-color:#0E140D;color:#0E140D}
-.opt.dim{opacity:.28;transform:scale(.97)}
+/* Falsche Antworten treten zurück, bleiben aber lesbar: gedämpfte Schrift statt fast unsichtbarer Kachel */
+.opt.dim{transform:scale(.97);color:var(--muted);background:color-mix(in srgb, var(--surface) 55%, transparent);border-color:transparent}
+.opt.dim .L{border-color:color-mix(in srgb, var(--muted) 60%, transparent);color:var(--muted)}
 @keyframes win{0%{transform:scale(.94);box-shadow:0 0 0 0 color-mix(in srgb, var(--ok) 70%, transparent)}60%{transform:scale(1.04)}100%{transform:scale(1);box-shadow:0 1.2cqw 3cqw -1cqw color-mix(in srgb, var(--ok) 60%, transparent)}}
 .tf{display:flex;gap:2.4cqw}
 .tf .opt{font-size:3.2cqw;padding:1.6cqw 4.2cqw;justify-content:center}
@@ -72,6 +75,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .sortlist{display:grid;gap:.8cqw;width:46cqw;counter-reset:s}
 .sortlist div{background:color-mix(in srgb, var(--surface) 88%, transparent);border:1px solid var(--line);border-radius:calc(var(--radius) * .7);padding:.8cqw 1.8cqw;font-size:2.2cqw;font-weight:800;text-align:left}
 .scorebar{display:flex;justify-content:center;gap:2cqw}
+/* Spielstand auf dem Ergebnis-Bildschirm (Teams) */
+.rscore{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1.4cqw 2.4cqw;margin:0;font-size:2.2cqw;font-weight:800}
+.rscore .tm{display:inline-flex;align-items:center;gap:.8cqw}
+.rscore .tm .ic{color:var(--c)}
+.rscore b{font-size:5.4cqw;font-weight:800;line-height:1;letter-spacing:-.02em}
 .sb{display:flex;align-items:center;gap:1.2cqw;padding:.6cqw .7cqw .6cqw 1.8cqw;border-radius:999px;background:color-mix(in srgb, var(--surface) 88%, transparent);border:1px solid var(--line);font-size:1.8cqw;font-weight:800}
 .sb .ic{color:var(--c)}
 .sb .n{min-width:5cqw;text-align:center;padding:.3cqw 1.3cqw;border-radius:999px;background:var(--c);color:var(--onTeam);font-size:2.4cqw;font-variant-numeric:tabular-nums}
@@ -208,7 +216,9 @@ body{margin:0;padding:0}
 body.page-tv{height:100vh;overflow:hidden;display:grid;place-items:center;background:#000}
 .page-tv .tv{width:min(100vw, calc(100vh * 16 / 9));border-radius:0;box-shadow:none}
 .tv-tools{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;opacity:0;transition:opacity .4s;z-index:5}
-body.page-tv:hover .tv-tools,.tv-tools:focus-within{opacity:1}
+/* Nur kurz nach einer Mausbewegung sichtbar (tv.js), sonst liegt nichts über dem Bild */
+body.page-tv.show-tools .tv-tools,.tv-tools:hover,.tv-tools:has(:focus-visible){opacity:1}
+body.page-tv:not(.show-tools){cursor:none}
 .unlock{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:color-mix(in srgb, var(--bg) 82%, transparent);border:0;width:100%;color:var(--text)}
 .unlock .box{display:flex;flex-direction:column;align-items:center;gap:14px;padding:32px 40px;border-radius:calc(var(--radius) * 1.4);background:var(--surface);border:1px solid var(--line);max-width:min(520px, calc(100vw - 32px));text-align:center}
 .unlock .box b{font-family:var(--font-display);font-size:28px;line-height:1.1}

@@ -31,9 +31,13 @@
     const fired = () => V.fireAt && now() >= V.fireAt;
     // Einzelspieler-Modus: jede Person hat eigene Farbe und eigene Punkte
     const solo = V.mode === 'solo';
-    const PAL = ['#E4572E', '#3D8BD4', '#F2C14E', '#5DB85C', '#B370C9', '#F08CAE', '#3FC1C9', '#E8913D', '#9BC53D', '#D96C9F'];
-    const pc = p => !p ? 'var(--muted)' : solo ? PAL[Math.max(0, V.players.findIndex(x => x.id === p.id)) % PAL.length] : tcol(p.team);
-    const pi = p => !p ? '' : solo ? ic('star') : tic(p.team);
+    // 16 gut unterscheidbare Farben (hell genug für dunkle Schrift auf dunklem Grund). Ab Spieler 17 wiederholt sich
+    // die Farbe, dafür wechselt das Zeichen im Punkt (Stern, Schneeflocke, Funke), so bleibt jede Person eindeutig.
+    const PAL = ['#E4572E', '#3D8BD4', '#F2C14E', '#5DB85C', '#B370C9', '#F08CAE', '#3FC1C9', '#E8913D', '#9BC53D', '#8C7CF0', '#C9A27E', '#4FD1A5', '#D9489B', '#8EC5F5', '#B8B8B8', '#E8E07A'];
+    const PIC = ['star', 'flake', 'spark'];
+    const pidx = p => Math.max(0, V.players.findIndex(x => x.id === p.id));
+    const pc = p => !p ? 'var(--muted)' : solo ? PAL[pidx(p) % PAL.length] : tcol(p.team);
+    const pi = p => !p ? '' : solo ? ic(PIC[Math.floor(pidx(p) / PAL.length) % PIC.length]) : tic(p.team);
     const ps = p => (V.pscores || {})[p.id] || 0;
     const ranking = () => joined.slice().sort((a, b) => ps(b) - ps(a) || a.name.localeCompare(b.name));
     const top = (val, list = joined) => { const best = Math.max(0, ...list.map(val)); return best > 0 ? list.filter(p => val(p) === best) : []; };
@@ -113,7 +117,11 @@
       }
     } else if (V.phase === 'result') {
       if (c.solo) { const L = c.gameLeaders(); main = `<h1 class="disp h-l">${esc(g.title)}</h1><p class="sub">${L.length ? `Die meisten Runden: <b>${esc(c.names(L))}</b> (${(V.pwins || {})[L[0].id]}).` : 'Diesmal hat niemand eine Runde gewonnen.'} Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.</p>`; }
-      else main = `<h1 class="disp h-l">${esc(g.title)}: <span class="num">${V.itemWins[0]} : ${V.itemWins[1]}</span></h1><p class="sub">Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.</p>`;
+      else { const [a, b] = V.itemWins;
+        // Titel und Spielstand getrennt, sonst liest sich „Stopp bei 10: 0 : 0“ wie eine Uhrzeit
+        main = `<h1 class="disp h-l">${esc(g.title)}</h1>` + (a + b
+          ? `<p class="rscore">${[0,1].map(t => `<span class="tm" style="--c:${c.tcol(t)}">${c.tic(t)}${esc(c.teamName(t))}</span>`).join(`<b class="disp num" aria-label="${a} zu ${b} Runden">${a} : ${b}</b>`)}</p><p class="sub">Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.</p>`
+          : `<p class="sub">Diesmal hat kein Team eine Runde gewonnen. Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.</p>`); }
     } else if (V.phase === 'final') {
       if (c.solo) { const W = c.soloWinners(), R = c.ranking().slice(0, 5);
         main = `<h1 class="disp h-xl">${W.length ? esc(c.names(W)) + (W.length > 1 ? ' gewinnen!' : ' gewinnt!') : 'Unentschieden!'}</h1><ol class="podium">${R.map((p, k) => `<li style="--c:${c.pc(p)}"><span class="rk num">${k + 1}</span><b>${esc(p.name)}</b><span class="num">${pts(c.ps(p))}</span></li>`).join('')}</ol>`; }
