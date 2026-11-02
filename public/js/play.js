@@ -20,8 +20,17 @@
     if (L.sortKey !== k) { L.sortKey = k; L.sort = (it.start || []).slice(); }
     if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; }
     setHTML(app, SQV.phoneHTML(V, L));
-    paintPad();
+    paintPad(); fitPad();
   }
+  // Zeichenfläche so weit verkleinern, dass „Abschicken“ ohne Scrollen sichtbar bleibt (auf der Fläche selbst kann man nicht scrollen)
+  function fitPad() {
+    const cv = document.getElementById('drawpad'); if (!cv) return;
+    const box = cv.parentElement, de = document.documentElement;
+    box.style.width = '';
+    const over = de.scrollHeight - de.clientHeight;
+    if (over > 0) box.style.width = Math.max(140, box.getBoundingClientRect().width - over) + 'px';
+  }
+  addEventListener('resize', fitPad);
 
   let fireTimer = null;
   const conn = connect({ role: 'player', token }, {
