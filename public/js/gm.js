@@ -24,7 +24,7 @@
     if (!V || !rGm) return;
     applyTheme(V, { fx: true });
     setHTML(rGm, SQV.gmHTML(V, L));
-    setHTML(rTv, SQV.tvHTML(V, { joinHost: L.joinUrl.replace(/^https?:\/\//, '') }));
+    if (setHTML(rTv, SQV.tvHTML(V, { joinHost: L.joinUrl.replace(/^https?:\/\//, '') }))) SQ.fitTV(rTv);
   }
   function showError(msg) { L.error = msg || ''; render(); clearTimeout(errTimer); if (msg) errTimer = setTimeout(() => { L.error = ''; render(); }, 4000); }
 
@@ -78,23 +78,24 @@
     quick: () => ({ secs: 20, qs: Array.from({ length: 5 }, () => ({ q: '', acc: '' })) })
   };
   const inp = (f, v, lbl, attrs = '') => `<label class="ef"><span>${lbl}</span><input data-f="${f}" value="${esc(v ?? '')}" ${attrs}></label>`;
-  const area = (f, v, lbl) => `<label class="ef"><span>${lbl}</span><textarea data-f="${f}" rows="2">${esc(v ?? '')}</textarea></label>`;
+  // maxlength wie die Grenzen im Server (cleanItem), damit nichts still abgeschnitten wird
+  const area = (f, v, lbl, max = 200) => `<label class="ef"><span>${lbl}</span><textarea data-f="${f}" rows="2" maxlength="${max}">${esc(v ?? '')}</textarea></label>`;
   const sel = (f, v, lbl, list) => `<label class="ef"><span>${lbl}</span><select data-f="${f}">${list.map(([val, t]) => `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
-  const optBlock = (pre, x) => `<div class="eopts">${[0, 1, 2, 3].map(k => inp(`${pre}o.${k}`, (x.o || [])[k], 'Antwort ' + 'ABCD'[k], k < 2 ? 'required' : 'placeholder="optional"')).join('')}</div>`
+  const optBlock = (pre, x) => `<div class="eopts">${[0, 1, 2, 3].map(k => inp(`${pre}o.${k}`, (x.o || [])[k], 'Antwort ' + 'ABCD'[k], (k < 2 ? 'required' : 'placeholder="optional"') + ' maxlength="80"')).join('')}</div>`
     + sel(`${pre}a`, x.a, 'Richtig ist', [0, 1, 2, 3].map(k => [k, 'Antwort ' + 'ABCD'[k]]));
   function itemFields(type, x) {
     if (NO_FIELDS[type]) return '';
     if (type === 'mc') return area('q', x.q, 'Frage') + optBlock('', x) + (x.img ? `<input type="hidden" data-f="img" value="${esc(x.img)}">` : '');
     if (type === 'music') return sel('melody', x.melody, 'Melodie der Spieluhr', (V.melodies || []).map(m => [m, MELODY_NAMES[m] || m])) + optBlock('', x);
     if (type === 'tf') return area('q', x.q, 'Behauptung') + sel('a', String(!!x.a), 'Stimmt das?', [['true', 'Wahr'], ['false', 'Gelogen']]);
-    if (type === 'buzz') return area('q', x.q, 'Frage') + inp('a', x.a, 'Lösung (nur du siehst sie)');
-    if (type === 'reveal') return inp('img', x.img, 'Bild', 'list="ed-imgs" placeholder="/assets/figures/… oder https://…"') + inp('a', x.a, 'Lösung') + sel('mode', x.mode, 'Aufdecken', [['tiles', 'Kacheln verschwinden'], ['zoom', 'Bild zoomt heraus']]) + (x.focus ? `<input type="hidden" data-f="focus" value="${esc(x.focus)}">` : '');
-    if (type === 'estimate') return area('q', x.q, 'Frage') + `<div class="eopts">${inp('a', x.a, 'Richtige Zahl', 'inputmode="decimal"')}${inp('unit', x.unit, 'Einheit', 'placeholder="optional"')}</div>`;
+    if (type === 'buzz') return area('q', x.q, 'Frage') + inp('a', x.a, 'Lösung (nur du siehst sie)', 'maxlength="80"');
+    if (type === 'reveal') return inp('img', x.img, 'Bild', 'list="ed-imgs" placeholder="/assets/figures/… oder https://…"') + inp('a', x.a, 'Lösung', 'maxlength="80"') + sel('mode', x.mode, 'Aufdecken', [['tiles', 'Kacheln verschwinden'], ['zoom', 'Bild zoomt heraus']]) + (x.focus ? `<input type="hidden" data-f="focus" value="${esc(x.focus)}">` : '');
+    if (type === 'estimate') return area('q', x.q, 'Frage') + `<div class="eopts">${inp('a', x.a, 'Richtige Zahl', 'inputmode="decimal"')}${inp('unit', x.unit, 'Einheit', 'placeholder="optional" maxlength="16"')}</div>`;
     if (type === 'sort') { const n = Math.max(5, (x.list || []).length);
       return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`
-        + Array.from({ length: Math.min(6, n + ((x.list || []).length >= 6 ? 0 : 1)) }, (_, k) => `<div class="eopts erow">${inp(`list.${k}`, (x.list || [])[k], 'Eintrag ' + (k + 1), k < 3 ? '' : 'placeholder="optional"')}${inp(`years.${k}`, (x.years || [])[k], 'Jahr', 'inputmode="numeric"')}</div>`).join(''); }
-    if (type === 'live') return `<div class="eopts">${inp('unit', x.unit, 'Gemessen in')}${inp('seconds', x.seconds, 'Sekunden', 'inputmode="numeric"')}</div>`;
-    if (type === 'quick') return inp('secs', x.secs || 20, 'Sekunden pro Frage', 'inputmode="numeric"') + (x.qs || []).map((y, j) => `<div class="esub"><b class="small">Frage ${j + 1}</b>${inp(`qs.${j}.q`, y.q, 'Frage oder Aufgabe')}
+        + Array.from({ length: Math.min(6, n + ((x.list || []).length >= 6 ? 0 : 1)) }, (_, k) => `<div class="eopts erow">${inp(`list.${k}`, (x.list || [])[k], 'Eintrag ' + (k + 1), (k < 3 ? '' : 'placeholder="optional"') + ' maxlength="60"')}${inp(`years.${k}`, (x.years || [])[k], 'Jahr', 'inputmode="numeric"')}</div>`).join(''); }
+    if (type === 'live') return `<div class="eopts">${inp('unit', x.unit, 'Gemessen in', 'maxlength="16"')}${inp('seconds', x.seconds, 'Sekunden', 'inputmode="numeric"')}</div>`;
+    if (type === 'quick') return inp('secs', x.secs || 20, 'Sekunden pro Frage', 'inputmode="numeric"') + (x.qs || []).map((y, j) => `<div class="esub"><b class="small">Frage ${j + 1}</b>${inp(`qs.${j}.q`, y.q, 'Frage oder Aufgabe', 'maxlength="160"')}
       <div class="eopts">${sel(`qs.${j}.draw`, y.draw ? 'true' : '', 'Art', [['', 'Antworten (tippen oder auswählen)'], ['true', 'Zeichnen aus dem Kopf']])}${inp(`qs.${j}.secs`, y.secs, 'Eigene Sekunden', 'inputmode="numeric" placeholder="optional"')}</div>
       ${inp(`qs.${j}.img`, y.img, 'Bild (optional)', 'list="ed-imgs" placeholder="/assets/… oder https://…"')}
       ${inp(`qs.${j}.acc`, Array.isArray(y.acc) ? y.acc.join(', ') : y.acc, 'Richtige Antwort (offen, mehrere mit Komma)', 'placeholder="z. B. Fichte, Rotfichte"')}

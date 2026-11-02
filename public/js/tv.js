@@ -13,7 +13,7 @@
   function render() {
     if (!V) return;
     applyTheme(V, { fx: true });
-    setHTML(region, SQV.tvHTML(V, { joinHost }));
+    if (setHTML(region, SQV.tvHTML(V, { joinHost }))) SQ.fitTV(region);
   }
   connect({ role: 'tv' }, {
     state(v) {

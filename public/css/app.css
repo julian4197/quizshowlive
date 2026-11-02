@@ -27,10 +27,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tv-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 52%, color-mix(in srgb, var(--bg) 70%, transparent), color-mix(in srgb, var(--bg) 25%, transparent))}
 .tv.lobbymode .tv-bg::after{background:linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 55%, color-mix(in srgb, var(--bg) 20%, transparent))}
 .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.tv-content{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:2.4cqw 3.2cqw;gap:1.2cqw}
-.tv-top{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw;font-size:1.5cqw;color:var(--muted);font-weight:700}
+.tv-content{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:2.4cqw 3.2cqw;gap:1.2cqw}
+.tv-top{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw;font-size:1.5cqw;color:var(--muted);font-weight:700;text-shadow:0 .1cqw .5cqw color-mix(in srgb, var(--bg) 85%, transparent)}
 .tv-top .show{font-family:var(--font-display);font-size:1.9cqw;color:var(--text);font-weight:800}
-.tv-main{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:2.2cqw;text-align:center;min-height:0;overflow:hidden}
+.tv-main{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:2.2cqw;text-align:center;min-height:0;overflow:hidden;zoom:var(--fit,1)}
+/* Nichts in der Mitte wird gestaucht: was nicht passt, verkleinert fitTV (common.js) als Ganzes */
+.tv-main>*{flex-shrink:0}
 .tv .disp{font-family:var(--font-display);font-weight:800;line-height:1;margin:0;text-wrap:balance;letter-spacing:-.02em}
 .tv .h-xl{font-size:6.4cqw} .tv .h-l{font-size:4.6cqw}
 .tv .q{font-family:var(--font-display);font-size:3.7cqw;font-weight:800;line-height:1.12;max-width:80cqw;text-wrap:balance;margin:0;letter-spacing:-.01em}
@@ -55,9 +57,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .pcard .t{color:var(--muted)}
 .pcard .res{display:inline-flex;align-items:center;gap:.4cqw;font-weight:800}
 .pcard .res.y{color:var(--ok)} .pcard .res.n{color:var(--bad)}
+.sol .nw{white-space:nowrap}
 .sol{font-size:2.3cqw;font-weight:800;background:color-mix(in srgb, var(--surface) 92%, transparent);padding:.9cqw 2.4cqw;border-radius:999px;border:1px solid var(--accent);max-width:86cqw;text-wrap:balance;animation:pop .6s var(--ease) both}
 .lanes{display:flex;flex-direction:column;gap:1.6cqw;width:78cqw}
-.lane{display:grid;grid-template-columns:16cqw 1fr;align-items:center;gap:1.4cqw;height:6.4cqw}
+.lane{display:grid;grid-template-columns:18cqw 1fr;align-items:center;gap:1.4cqw;height:6.4cqw}
 .lane .track{position:relative;height:100%;border-radius:999px;background:color-mix(in srgb, var(--surface) 85%, transparent);border:1px solid var(--line)}
 .lane.win .track{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb, var(--ok) 45%, transparent)}
 .lane .sled{position:absolute;top:50%;transform:translate(-50%,-50%);width:5.2cqw;height:5.2cqw;border-radius:50%;display:grid;place-items:center;font-size:2.6cqw;color:var(--onTeam);transition:left .18s var(--ease)}
@@ -258,7 +261,8 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .home a.card span{color:var(--muted);font-size:15px}
 
 /* Auflösung kompakter, damit Karten und Punktestand nicht kollidieren */
-.tv-main.rev.done .puzzle{width:min(44cqw,100%)}
+.tv-main.rev .puzzle{width:auto;height:36.25cqw;max-width:100%;flex:0 1 auto;min-height:18cqw}
+.tv-main.rev.done .puzzle{height:27.5cqw;min-height:12cqw}
 .tv-main.many{gap:1.4cqw}
 .tv-main.many .cards{gap:.8cqw}
 .tv-main.many .pcard{font-size:1.4cqw;padding:.5cqw 1.2cqw .5cqw .6cqw;gap:.8cqw}
@@ -269,12 +273,22 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .tv-main.many .lane{height:2.9cqw}
 .tv-main.many .lane .sled{width:2.5cqw;height:2.5cqw;font-size:1.3cqw}
 .tv-main.many .lane .nm{font-size:1.3cqw}
-.tv-main.many .lane{grid-template-columns:13cqw 1fr}
+.tv-main.many .lane{grid-template-columns:15.5cqw 1fr}
+.lane .nm .num{flex:none}
+.tv-main.crowd .lanes{gap:.3cqw}
+.tv-main.crowd .lane{height:2.55cqw}
+.tv-main.crowd .lane .sled{width:2.2cqw;height:2.2cqw;font-size:1.15cqw}
+.tv-main.crowd .h-l{font-size:3cqw}
 .tv-main.many .lane .goal{font-size:1.6cqw}
 .tv-main.many .h-l{font-size:3.4cqw}
+.tv-main.long{gap:1.4cqw}
+.tv-main.long .q{font-size:2.8cqw;max-width:86cqw}
+.tv-main.long .opts{gap:.9cqw;width:min(86cqw,100%)}
+.tv-main.long .opt{font-size:1.9cqw;padding:.9cqw 1.6cqw;gap:1.1cqw}
+.tv-main.long .opt .L{width:2.8cqw;height:2.8cqw;font-size:1.4cqw}
 /* Viele Mitspieler: Auflösung zusammenrücken, damit Frage, Antworten und Karten zwischen Kopf und Punktestand passen */
-.tv-main.done.many{gap:1cqw}
-.tv-main.done.many .q{font-size:2.5cqw;max-width:86cqw}
+.tv-main.done.many,.tv-main.done.long{gap:1cqw}
+.tv-main.done.many .q,.tv-main.done.long .q{font-size:2.5cqw;max-width:86cqw}
 .tv-main.done.many .opts{gap:.8cqw}
 .tv-main.done.many .opt{padding:.7cqw 1.4cqw;font-size:1.8cqw;gap:1cqw}
 .tv-main.done.many .opt .L{width:2.6cqw;height:2.6cqw;font-size:1.3cqw}
@@ -285,7 +299,10 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .tv-main.done:not(.many) .lane .sled{width:3.4cqw;height:3.4cqw;font-size:1.7cqw}
 .answers li>span:first-child{min-width:0;overflow-wrap:anywhere}
 .answers li .row{flex-wrap:nowrap;gap:6px;margin-left:auto}
-.tv-main.done.many .lanes~.sol{display:none}
+.tv-main.done.many .lanes~.sol,.tv-main.done.many .opts~.sol,.tv-main.done.many .tf~.sol{display:none}
+.tv-main.done.many .pcard .rl{display:none}
+.tv-main.done.many .pcard .res .ic{width:1.6cqw;height:1.6cqw}
+.tv-main.done.many .pcard{padding-right:1cqw}
 
 /* ---------- Neue Spiele ---------- */
 .quickbar{width:min(80cqw,100%)}
@@ -351,7 +368,14 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 
 /* ---------- Jeder gegen jeden ---------- */
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.scorebar.solo{gap:.8cqw;flex-wrap:wrap;justify-content:center}
+.scorebar.solo{gap:.8cqw;flex-wrap:nowrap;justify-content:center;min-width:0}
+.scorebar.solo .sb{min-width:0;flex:0 1 auto}
+.scorebar.solo .sb>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scorebar.solo .sb .rk,.scorebar.solo .sb .n{flex:none}
+.scorebar.solo.many{gap:.6cqw}
+.scorebar.solo.many .sb{font-size:1.35cqw;gap:.5cqw;padding:.45cqw .9cqw .45cqw .5cqw}
+.scorebar.solo.many .sb .rk{width:2cqw;height:2cqw;font-size:1.1cqw}
+.scorebar.solo.many .sb .n{font-size:1.5cqw;padding:0 .3cqw}
 .scorebar.solo .sb{padding:.5cqw 1.2cqw .5cqw .6cqw;font-size:1.5cqw;gap:.7cqw;border-color:var(--c)}
 .scorebar.solo .sb .rk{display:inline-grid;place-items:center;width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--c);color:#14110F;font-weight:800;font-size:1.2cqw}
 .scorebar.solo .sb .n{font-size:1.7cqw;min-width:auto;padding:0 .6cqw;background:transparent;color:var(--text)}
@@ -360,6 +384,11 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .podium li{display:grid;grid-template-columns:3.4cqw minmax(0,1fr) auto;gap:1.4cqw;align-items:center;padding:.8cqw 1.8cqw;border-radius:999px;background:color-mix(in srgb, var(--surface) 90%, transparent);border:1px solid var(--line);font-size:2.2cqw;text-align:left;animation:pop .6s var(--ease) both}
 .podium li:first-child{border-color:var(--c);font-size:2.8cqw}
 .podium .rk{display:inline-grid;place-items:center;width:3cqw;height:3cqw;border-radius:50%;background:var(--c);color:#14110F;font-weight:800;font-size:1.6cqw}
+.tv-main.many .h-xl{font-size:4.8cqw;max-width:86cqw}
+.tv-main.many .podium{gap:.55cqw}
+.tv-main.many .podium li{padding:.55cqw 1.6cqw;font-size:2cqw}
+.tv-main.many .podium li:first-child{font-size:2.4cqw}
+.podium b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .podium li:nth-child(2){animation-delay:.1s} .podium li:nth-child(3){animation-delay:.2s} .podium li:nth-child(4){animation-delay:.3s} .podium li:nth-child(5){animation-delay:.4s}
 
 /* ---------- Die 5 Leichten: Bilder, Zeichnen ---------- */
@@ -377,8 +406,11 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .gallery figure{margin:0;width:9cqw;display:flex;flex-direction:column;gap:.4cqw;animation:pop .5s var(--ease) both}
 .gallery .drw{border-radius:.8cqw;border:.25cqw solid var(--line)}
 .gallery figure.ok .drw{border-color:var(--ok)}
-.gallery figcaption{font-size:1.2cqw;font-weight:800;display:flex;align-items:center;justify-content:center;gap:.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gallery figcaption .ic{color:var(--ok)}
+.gallery figure{position:relative}
+.gallery .okb{position:absolute;top:-.5cqw;right:-.5cqw;display:grid;place-items:center;width:2cqw;height:2cqw;border-radius:50%;background:var(--ok);color:#0E140D;font-size:1.2cqw;box-shadow:0 .2cqw .6cqw rgba(0,0,0,.5)}
+.gallery .okb .ic{stroke-width:3}
+/* Name unter der Zeichnung: bis zu zwei Zeilen, Auslassungspunkte erst danach */
+.gallery figcaption{flex:none;font-size:1.2cqw;font-weight:800;line-height:1.15;text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
 .tv-main.done .qlist li{padding:.5cqw 1.4cqw;font-size:1.6cqw}
 .btn.ok{border-color:var(--ok);color:var(--ok)}
 .btn.no{opacity:.75}
@@ -389,7 +421,11 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .qrev .qlist{width:100%}
 .qrev .gallery{width:100%;justify-content:flex-start}
 .qrev .gallery figure{width:8cqw}
-.qrev .qlist{gap:.4cqw}
-.qrev .qlist li{font-size:1.35cqw;padding:.35cqw 1.2cqw}
-.qrev .qlist b{font-size:1.5cqw}
+.tv-main .qrev .qlist{gap:.4cqw}
+.tv-main .qrev .qlist li{font-size:1.35cqw;padding:.35cqw 1.2cqw}
+.tv-main .qrev .qlist b{font-size:1.5cqw}
+.tv-main.many .qrev{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.tv-main.many .qrev .gallery{gap:.6cqw}
+.tv-main.many .qrev .gallery figure{width:7.2cqw}
+.tv-main.many .qrev .gallery figcaption{font-size:1.05cqw}
 .tv-main.done .qrev ~ .cards{margin-top:-.6cqw}

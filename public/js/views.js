@@ -46,8 +46,8 @@
   // Zeichnung aus Strichen (Raster 0 bis 200) als SVG
   const drawSVG = st => `<svg class="drw" viewBox="0 0 200 200" aria-hidden="true">${(st || []).map(x => `<polyline points="${x.map(Number).join(' ')}"/>`).join('')}</svg>`;
   function scorebar(V, c) {
-    if (c.solo) { const R = c.ranking(), shown = R.slice(0, R.length > 8 ? 6 : 8);
-      return `<div class="scorebar solo">${shown.map((p, k) => `<div class="sb" style="--c:${c.pc(p)}"><span class="rk num">${k + 1}</span><span>${esc(p.name)}</span><span class="n ${c.ps(p) ? 'bump' : ''}" data-k="s-${p.id}-${c.ps(p)}">${c.ps(p)}</span></div>`).join('')}${R.length > shown.length ? `<div class="sb more">+${R.length - shown.length}</div>` : ''}</div>`; }
+    if (c.solo) { const R = c.ranking(), shown = R.slice(0, R.length > 6 ? 5 : 6);
+      return `<div class="scorebar solo${R.length > 6 ? ' many' : ''}">${shown.map((p, k) => `<div class="sb" style="--c:${c.pc(p)}"><span class="rk num">${k + 1}</span><span>${esc(p.name)}</span><span class="n ${c.ps(p) ? 'bump' : ''}" data-k="s-${p.id}-${c.ps(p)}">${c.ps(p)}</span></div>`).join('')}${R.length > shown.length ? `<div class="sb more">+${R.length - shown.length}</div>` : ''}</div>`; }
     return `<div class="scorebar">${[0,1].map(t => `<div class="sb" style="--c:${c.tcol(t)}">${c.tic(t)}<span>${esc(c.teamName(t))}</span><span class="n ${V.scores[t] ? 'bump' : ''}" data-k="s${t}-${V.scores[t]}">${V.scores[t]}</span></div>`).join('')}</div>`;
   }
 
@@ -86,7 +86,7 @@
       else if (g.type === 'sort') main = `<p class="q">${esc(it.q)}</p>` + (rev ? '' : `<div class="sortlist">${it.start.map(k => `<div>${esc(it.list[k])}</div>`).join('')}</div>`);
       else if (g.type === 'quick') { const q = c.quickAt(), qs = it.qs || [];
         if (rev) { const Q = (V.res && V.res.quick) || {}, dk = qs.findIndex(x => x.draw);
-          const gal = dk < 0 ? '' : `<div class="gallery">${c.joined.filter(p => (Q[p.id] || {})[dk]).map(p => { const r = Q[p.id][dk]; return `<figure class="${r.ok ? 'ok' : ''}" style="--c:${c.pc(p)}">${drawSVG(r.v)}<figcaption>${r.ok ? ic('check') : ''}${esc(p.name)}</figcaption></figure>`; }).join('')}</div>`;
+          const gal = dk < 0 ? '' : `<div class="gallery">${c.joined.filter(p => (Q[p.id] || {})[dk]).map(p => { const r = Q[p.id][dk]; return `<figure class="${r.ok ? 'ok' : ''}" style="--c:${c.pc(p)}">${drawSVG(r.v)}${r.ok ? `<span class="okb">${ic('check')}</span>` : ''}<figcaption><span>${esc(p.name)}</span></figcaption></figure>`; }).join('')}</div>`;
           const list = `<ol class="qlist">${qs.map(x => `<li><span>${esc(x.q)}</span><b>${x.draw ? 'siehe Bilder' : esc(x.o ? x.o[x.a] : (x.acc || [])[0])}</b></li>`).join('')}</ol>`;
           main = `<h1 class="disp h-l">${esc(g.title)}</h1>` + (gal ? `<div class="qrev">${list}${gal}</div>` : list); }
         else if (q.over) main = `<h1 class="disp h-l">Geschafft!</h1><p class="sub">Alle ${q.n} Fragen sind durch. Gleich kommt die Auflösung.</p>`;
@@ -104,11 +104,11 @@
         main = rev ? `<h1 class="disp h-l">${esc(g.title)}</h1>` : `<div class="clock">${left > 0 ? `${m}:${String(s).padStart(2, '0')}` : 'Zeit!'}</div><p class="sub">${esc(g.rules)}</p>`; }
       if (!rev && ANSWER_TYPES.includes(g.type) && g.type !== 'react') main += `<p class="sub num">${c.answeredCount()}</p>`;
       if (rev && R) {
-        if (g.type !== 'quick') main += `<div class="sol">${g.type === 'live' ? '' : g.type === 'react' ? 'Gewonnen hat: ' : 'Lösung: '}${esc(R.answer)}</div>`;
+        if (g.type !== 'quick') main += `<div class="sol">${g.type === 'live' ? '' : g.type === 'react' ? 'Gewonnen hat: ' : 'Lösung: '}${g.type === 'sort' ? String(R.answer).split(/\s*·\s*/).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ') : esc(R.answer)}</div>`;
         if (!R.live && !PUSH_TYPES.includes(g.type)) {
           const winLbl = ['estimate','stop10','tap','shake','sort','quick','react'].includes(g.type) ? 'Rundensieg' : 'Richtig';
           main += `<div class="cards">${c.joined.filter(p => R.players[p.id]).map(p => { const r = R.players[p.id];
-            return `<div class="pcard"><span class="dot" style="background:${c.pc(p)}">${c.pi(p)}</span><b>${esc(p.name)}</b><span class="t">${esc(r.text)}</span><span class="res ${r.ok ? 'y' : 'n'}">${ic(r.ok ? 'check' : 'cross')} ${r.ok ? winLbl : 'Daneben'}</span></div>`; }).join('')}</div>`;
+            return `<div class="pcard"><span class="dot" style="background:${c.pc(p)}">${c.pi(p)}</span><b>${esc(p.name)}</b><span class="t">${esc(r.text)}</span><span class="res ${r.ok ? 'y' : 'n'}">${ic(r.ok ? 'check' : 'cross')} <span class="rl">${r.ok ? winLbl : 'Daneben'}</span></span></div>`; }).join('')}</div>`;
         }
       }
     } else if (V.phase === 'result') {
@@ -122,7 +122,11 @@
     }
     if (V.phase === 'reveal') cls += ' done';
     if (c.joined.length > 6) cls += ' many';
-    return top + `<div class="tv-main enter ${cls}" data-k="${V.phase}-${V.g}-${V.i}">${main}</div>` + scorebar(V, c);
+    if (c.joined.length > 9) cls += ' crowd';
+    // Lange Frage oder lange Antworten: Schrift kleiner, damit alles ohne starkes Verkleinern passt
+    if ((V.phase === 'play' || V.phase === 'reveal') && g.type !== 'quick' && (String(it.q || '').length > 110 || (it.o || []).some(o => String(o).length > 28))) cls += ' long';
+    // Finale im Einzelmodus: das Podest zeigt die Rangliste schon, die Punkteleiste darunter entfällt
+    return top + `<div class="tv-main enter ${cls}" data-k="${V.phase}-${V.g}-${V.i}">${main}</div>` + (V.phase === 'final' && c.solo ? '<div></div>' : scorebar(V, c));
   }
 
   /* ---------- Handy ---------- */
