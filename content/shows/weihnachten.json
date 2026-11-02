@@ -278,18 +278,18 @@
           "mode": "tiles"
         },
         {
-          "img": "/assets/figures/nussknacker.svg",
+          "img": "/assets/figures/nussknacker.webp",
           "a": "Der Nussknacker",
           "mode": "zoom",
           "focus": "50% 38%"
         },
         {
-          "img": "/assets/figures/weihnachtsmann.svg",
+          "img": "/assets/figures/weihnachtsmann.webp",
           "a": "Der Weihnachtsmann",
           "mode": "tiles"
         },
         {
-          "img": "/assets/figures/engel.svg",
+          "img": "/assets/figures/engel.webp",
           "a": "Der Weihnachtsengel",
           "mode": "zoom",
           "focus": "50% 32%"
