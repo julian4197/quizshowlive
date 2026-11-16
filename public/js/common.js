@@ -39,6 +39,7 @@
     mc:'<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/>',
     estimate:'<path d="M3 17h18M6 17v-3M10 17v-6M14 17v-4M18 17V8"/>',
     sort:'<path d="M4 6h10M4 12h7M4 18h4M17 4v16M14 17l3 3 3-3"/>',
+    film:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9h19M7 5l-2 4M12 5l-2 4M17 5l-2 4M10 12.5v4l3.5-2z"/>',
     gift:'<rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19v-3.5h-19zM12 5.5v15"/><path d="M12 5.5C10.5 2.5 7 2.5 7 4.3S10 5.5 12 5.5zM12 5.5c1.5-3 5-3 5-1.2S14 5.5 12 5.5z"/>',
     ornament:'<circle cx="12" cy="14" r="7"/><path d="M10 4.5h4v2.6h-4zM12 2.5v2M5.3 12.5c3.2 1.6 10.2 1.6 13.4 0M6 17.2c3 1.4 9 1.4 12 0"/>'
   };

@@ -20,9 +20,9 @@ function setup() {
 const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
 test('Inhalte sind vollständig', () => {
-  assert.equal(show.games.length, 12);
+  assert.equal(show.games.length, 13);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
-  for (const it of show.games.find(g => g.type === 'music').items) assert.ok(MELODIES[it.melody], it.melody);
+  for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
   for (const g of show.games) if (g.img) assert.ok(fs.existsSync(path.join(ROOT, 'public', g.img)), g.img);
 });
@@ -158,10 +158,51 @@ test('Live-Aufgabe: Spielleiter trägt Werte ein, Gleichstand gibt beiden', () =
 
 test('Musik: Melodie setzt Spieldauer für die Anzeige', () => {
   const { g, clock } = setup();
-  toGame(g, 'music');
+  // Spieluhr (Zusatzspiel aus der Bibliothek)
+  g.act('gm', null, 'lineupAdd', 'spieluhr');
+  g.act('gm', null, 'jump', g.games.length - 1); g.act('gm', null, 'play');
   const r = g.act('gm', null, 'melody');
   assert.equal(r.melody, 'jingle');
   assert.ok(g.S.musicUntil > clock.now() + 5000);
+});
+
+test('YouTube: Lieder raten spielt echte Songs, Spieler sehen die Video-ID nicht', () => {
+  const { g, a, clock } = setup();
+  const game = toGame(g, 'music');
+  assert.equal(game.id, 'lieder');
+  const r = g.act('gm', null, 'melody');
+  assert.equal(r.media.yt, game.items[0].yt);
+  assert.equal(r.media.video, false);
+  assert.ok(g.S.musicUntil >= clock.now() + 20000);
+  const pv = g.view('player', a.id).games[g.S.g].items[0];
+  assert.equal(pv.yt, undefined); assert.equal(pv.start, undefined);
+  assert.equal(g.view('tv').games[g.S.g].items[0].yt, game.items[0].yt);
+  // Filme raten: Filmszene mit Bild, Zitat ohne Video
+  const k = g.games.findIndex(x => x.id === 'filme-raten'); g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
+  assert.equal(g.act('gm', null, 'melody').media.video, true);
+  g.S.i = 2; assert.match(g.act('gm', null, 'melody').error, /Melodie/);
+});
+
+test('YouTube-Links im Editor: Link-Formen, Zeiten und Fehler', () => {
+  const { ytId, secs, cleanItems } = require('../server/game');
+  for (const u of ['dQw4w9WgXcQ', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10', 'https://youtu.be/dQw4w9WgXcQ?si=x', 'https://m.youtube.com/watch?feature=x&v=dQw4w9WgXcQ', 'https://www.youtube.com/shorts/dQw4w9WgXcQ']) assert.equal(ytId(u), 'dQw4w9WgXcQ', u);
+  assert.equal(ytId('https://example.com/x'), '');
+  assert.equal(secs('1:05'), 65); assert.equal(secs('42'), 42); assert.ok(isNaN(secs('abc')));
+  const o = ['A', 'B'];
+  const ok = cleanItems('music', [{ yt: 'https://youtu.be/dQw4w9WgXcQ', start: '0:10', end: '0:30', video: 'true', o, a: 0 }]);
+  assert.deepEqual(ok[0], { yt: 'dQw4w9WgXcQ', start: 10, end: 30, video: true, o, a: 0 });
+  assert.match(cleanItems('music', [{ o, a: 0 }]).error, /YouTube-Link eintragen/);
+  assert.match(cleanItems('music', [{ yt: 'quatsch link', o, a: 0 }]).error, /nicht erkannt/);
+  assert.match(cleanItems('mc', [{ q: 'Film?', yt: 'dQw4w9WgXcQ', start: 30, end: 10, o, a: 0 }]).error, /Ende/);
+  assert.equal(cleanItems('music', [{ melody: 'stille', o, a: 1 }])[0].melody, 'stille');
+});
+
+test('Gespeicherter alter Ablauf bekommt echte Songs und Filme raten', () => {
+  const oldGames = JSON.parse(JSON.stringify(show.games.filter(x => x.id !== 'filme-raten')));
+  oldGames.find(x => x.id === 'lieder').items = show.extra.find(x => x.id === 'spieluhr').items;
+  const g = new Game({ show, themes, state: { players: [], games: oldGames, phase: 'lobby' } });
+  assert.ok(g.games.find(x => x.id === 'lieder').items[0].yt);
+  assert.equal(g.games[g.games.findIndex(x => x.id === 'lieder') + 1].id, 'filme-raten');
 });
 
 test('Spieler können keine Spielleiter-Aktionen auslösen', () => {

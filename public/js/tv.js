@@ -15,9 +15,48 @@
     applyTheme(V, { fx: true });
     if (setHTML(region, SQV.tvHTML(V, { joinHost }))) SQ.fitTV(region);
   }
-  connect({ role: 'tv' }, {
+  /* ---------- YouTube: Songs und Filmausschnitte ----------
+     Der Player liegt außerhalb der Live-Ansicht im Fernseher-Rahmen, damit Updates ihn nicht neu aufbauen.
+     Nur Ton: unsichtbar hinter der Anzeige. Mit Bild: groß über der Frage, danach verschwindet er wieder. */
+  const box = document.getElementById('tvbox');
+  const yt = { el: null, player: null, ready: null, key: '', stopT: 0 };
+  function ytApi() {
+    if (yt.ready) return yt.ready;
+    yt.ready = new Promise((res, rej) => {
+      if (window.YT && YT.Player) return res();
+      window.onYouTubeIframeAPIReady = res;
+      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { yt.ready = null; rej(new Error('YouTube nicht erreichbar')); };
+      document.head.appendChild(s);
+    });
+    return yt.ready;
+  }
+  function stopMedia() { clearTimeout(yt.stopT); yt.key = ''; if (yt.el) yt.el.className = 'ytwrap'; try { yt.player && yt.player.pauseVideo(); } catch {} }
+  const ERR = { 2: 'Ungültige Video-ID', 5: 'Video lässt sich hier nicht abspielen', 100: 'Video gibt es nicht mehr oder es ist privat', 101: 'Der Rechteinhaber erlaubt kein Einbetten', 150: 'Der Rechteinhaber erlaubt kein Einbetten' };
+  async function playMedia(m) {
+    try { await ytApi(); } catch (e) { conn.emit('tvError', { text: 'YouTube ist am Fernseher nicht erreichbar. Läuft der Fernseher-Browser mit Internet?' }); return; }
+    if (!yt.el) { yt.el = document.createElement('div'); yt.el.className = 'ytwrap'; yt.el.innerHTML = '<div class="ytbox"><div id="ytp"></div></div>'; box.appendChild(yt.el); }
+    clearTimeout(yt.stopT); yt.key = m.key;
+    yt.el.className = 'ytwrap on ' + (m.video ? 'video' : 'audio');
+    const opts = { videoId: m.yt, startSeconds: m.start || 0, endSeconds: m.end || undefined };
+    if (!yt.player) {
+      await new Promise(res => { yt.player = new YT.Player('ytp', { width: '100%', height: '100%', videoId: m.yt,
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, start: m.start || 0, end: m.end || undefined },
+        events: { onReady: e => { try { e.target.unMute(); e.target.setVolume(100); e.target.loadVideoById(opts); } catch {} res(); },
+          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) stopMedia(); },
+          onError: e => { stopMedia(); conn.emit('tvError', { text: 'YouTube: ' + (ERR[e.data] || 'Fehler ' + e.data) + '. Bitte im Editor einen anderen Link eintragen.' }); } } }); });
+    } else { try { yt.player.unMute(); yt.player.loadVideoById(opts); } catch {} }
+    const ms = ((m.end || (m.start || 0) + 20) - (m.start || 0)) * 1000 + 2500;
+    yt.stopT = setTimeout(stopMedia, ms);
+  }
+
+  const conn = connect({ role: 'tv' }, {
     state(v) {
       V = v; render();
+      // Neue Runde oder Spiel vorbei: laufenden Ausschnitt anhalten
+      if (yt.key && (yt.key !== `${v.g}-${v.i}` || (v.phase !== 'play' && v.phase !== 'reveal'))) stopMedia();
+      // Bei der Auflösung den Filmausschnitt wegnehmen, damit die Lösung sichtbar ist (Ton läuft bei Songs weiter)
+      else if (yt.key && v.phase === 'reveal' && yt.phase === 'play' && yt.el && yt.el.classList.contains('video')) stopMedia();
+      yt.phase = v.phase;
       for (const c of cues(V)) {
         if (c === 'buzz') SFX.buzz();
         else if (c === 'reveal') SFX.reveal();
@@ -25,7 +64,8 @@
         else if (c === 'final') { SFX.win(); const t = V.themes[V.theme], w = V.scores[0] === V.scores[1] ? null : (V.scores[0] > V.scores[1] ? 0 : 1); fx.celebrate(w === null ? [t.teamA, t.teamB, t.accent] : [w ? t.teamB : t.teamA, t.accent, t.text]); }
       }
     },
-    melody(m) { playMelody(m); }
+    melody(m) { playMelody(m); },
+    media(m) { playMedia(m); }
   });
   setInterval(() => { if (V && V.phase === 'play') render(); }, 50);
 

@@ -48,6 +48,13 @@ function createHub({ game, pin, joinUrl, save }) {
   function handle(c, e, d) {
     if (e === 'hello') { hello(c, d); return null; }
     if (!c.role) return { error: 'Nicht angemeldet' };
+    // Der Fernseher meldet, wenn ein Video nicht abgespielt werden kann; der Spielleiter sieht den Hinweis
+    if (e === 'tvError') {
+      if (c.role !== 'tv') return { error: 'Nur der Fernseher' };
+      const text = String((d && d.text) || '').slice(0, 200);
+      for (const x of conns) if (x.role === 'gm') send(x, 'notice', { text });
+      return { ok: true };
+    }
     if (e === 'join') {
       if (c.role !== 'player') return { error: 'Nur Handys treten bei' };
       const r = game.join(d && d.token, d && d.name, d && d.team);
@@ -63,6 +70,7 @@ function createHub({ game, pin, joinUrl, save }) {
       const r = game.act(c.role, c.pid, d.type, d.arg);
       if (r.error) return r;
       if (r.melody) for (const x of conns) if (x.role === 'tv') send(x, 'melody', { key: r.melody, ...MELODIES[r.melody] });
+      if (r.media) for (const x of conns) if (x.role === 'tv') send(x, 'media', r.media);
       for (const id of r.kickedMany || (r.kicked ? [r.kicked] : [])) for (const x of conns) if (x.pid === id) { send(x, 'kicked'); x.pid = null; }
       setTimeout(() => broadcast(!!r.quiet), 0);
       return r;

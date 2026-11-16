@@ -35,6 +35,7 @@
         store.set('sq-pin', pin); L.joinUrl = a.joinUrl || '';
         if (!rGm || !document.body.contains(rGm)) layout();
       },
+      notice(n) { if (n && n.text) showError(n.text); },
       state(v) { const k = `${v.g}-${v.i}-${v.playStart}`; if (L.liveKey !== k) { L.liveKey = k; L.liveWin = []; } V = v; render(); }
     });
   }
@@ -76,7 +77,7 @@
   const NO_FIELDS = { stop10: 'Stopp bei 10 braucht keine Fragen. Jede Runde ist ein neuer Versuch.', tap: 'Schnell-Tippen braucht keine Fragen. Jede Runde ist ein neues Rennen.', shake: 'Schütteln braucht keine Fragen. Jede Runde ist ein neuer Durchgang.', react: 'Der Plätzchen-Alarm braucht keine Fragen. Jede Runde kommt das Signal zu einem neuen, zufälligen Zeitpunkt.' };
   const ED = { k: -1, type: '', items: [] };
   const blank = {
-    mc: () => ({ q: '', o: ['', '', '', ''], a: 0 }), music: () => ({ melody: 'jingle', o: ['', '', '', ''], a: 0 }), tf: () => ({ q: '', a: true }),
+    mc: () => ({ q: '', o: ['', '', '', ''], a: 0 }), music: () => ({ yt: '', start: 0, end: 20, o: ['', '', '', ''], a: 0 }), tf: () => ({ q: '', a: true }),
     buzz: () => ({ q: '', a: '' }), reveal: () => ({ img: '', a: '', mode: 'tiles' }), estimate: () => ({ q: '', a: '', unit: '' }),
     sort: () => ({ q: '', list: ['', '', '', '', ''], years: ['', '', '', '', ''] }), live: () => ({ unit: 'Punkte', seconds: 60 }),
     quick: () => ({ secs: 20, qs: Array.from({ length: 5 }, () => ({ q: '', acc: '' })) })
@@ -87,10 +88,14 @@
   const sel = (f, v, lbl, list) => `<label class="ef"><span>${lbl}</span><select data-f="${f}">${list.map(([val, t]) => `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
   const optBlock = (pre, x) => `<div class="eopts">${[0, 1, 2, 3].map(k => inp(`${pre}o.${k}`, (x.o || [])[k], 'Antwort ' + 'ABCD'[k], (k < 2 ? 'required' : 'placeholder="optional"') + ' maxlength="80"')).join('')}</div>`
     + sel(`${pre}a`, x.a, 'Richtig ist', [0, 1, 2, 3].map(k => [k, 'Antwort ' + 'ABCD'[k]]));
+  // YouTube-Ausschnitt: Link, Start, Ende, nur Ton oder mit Bild
+  const t2s = v => v === undefined || v === '' ? '' : typeof v === 'number' ? `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}` : v;
+  const media = (x, hint) => `<div class="esub"><b class="small">YouTube</b>${inp('yt', x.yt ? 'https://youtu.be/' + x.yt : '', 'Link (' + hint + ')', 'placeholder="https://www.youtube.com/watch?v=…" inputmode="url"')}
+      <div class="eopts">${inp('start', t2s(x.start), 'Start', 'placeholder="0:00" inputmode="numeric"')}${inp('end', t2s(x.end), 'Ende', 'placeholder="z. B. 0:20"')}${sel('video', x.video ? 'true' : '', 'Auf dem Fernseher', [['', 'Nur Ton'], ['true', 'Mit Bild']])}</div></div>`;
   function itemFields(type, x) {
     if (NO_FIELDS[type]) return '';
-    if (type === 'mc') return area('q', x.q, 'Frage') + optBlock('', x) + (x.img ? `<input type="hidden" data-f="img" value="${esc(x.img)}">` : '');
-    if (type === 'music') return sel('melody', x.melody, 'Melodie der Spieluhr', (V.melodies || []).map(m => [m, MELODY_NAMES[m] || m])) + optBlock('', x);
+    if (type === 'mc') return area('q', x.q, 'Frage oder Filmzitat') + media(x, 'optional, z. B. Filmausschnitt oder Filmmusik') + optBlock('', x) + (x.img ? `<input type="hidden" data-f="img" value="${esc(x.img)}">` : '');
+    if (type === 'music') return media(x, 'der Song, der gespielt wird') + sel('melody', x.yt ? '' : x.melody, 'Oder Spieluhr-Melodie (ohne YouTube)', [['', '– keine –'], ...(V.melodies || []).map(m => [m, MELODY_NAMES[m] || m])]) + optBlock('', x);
     if (type === 'tf') return area('q', x.q, 'Behauptung') + sel('a', String(!!x.a), 'Stimmt das?', [['true', 'Wahr'], ['false', 'Gelogen']]);
     if (type === 'buzz') return area('q', x.q, 'Frage') + inp('a', x.a, 'Lösung (nur du siehst sie)', 'maxlength="80"');
     if (type === 'reveal') return inp('img', x.img, 'Bild', 'list="ed-imgs" placeholder="/assets/figures/… oder https://…"') + inp('a', x.a, 'Lösung', 'maxlength="80"') + sel('mode', x.mode, 'Aufdecken', [['tiles', 'Kacheln verschwinden'], ['zoom', 'Bild zoomt heraus']]) + (x.focus ? `<input type="hidden" data-f="focus" value="${esc(x.focus)}">` : '');
