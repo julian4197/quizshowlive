@@ -38,7 +38,9 @@
     react:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 9h.01M14.5 8h.01M15.5 13.5h.01M9.5 15h.01M12 11.5h.01"/>',
     mc:'<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/>',
     estimate:'<path d="M3 17h18M6 17v-3M10 17v-6M14 17v-4M18 17V8"/>',
-    sort:'<path d="M4 6h10M4 12h7M4 18h4M17 4v16M14 17l3 3 3-3"/>'
+    sort:'<path d="M4 6h10M4 12h7M4 18h4M17 4v16M14 17l3 3 3-3"/>',
+    gift:'<rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19v-3.5h-19zM12 5.5v15"/><path d="M12 5.5C10.5 2.5 7 2.5 7 4.3S10 5.5 12 5.5zM12 5.5c1.5-3 5-3 5-1.2S14 5.5 12 5.5z"/>',
+    ornament:'<circle cx="12" cy="14" r="7"/><path d="M10 4.5h4v2.6h-4zM12 2.5v2M5.3 12.5c3.2 1.6 10.2 1.6 13.4 0M6 17.2c3 1.4 9 1.4 12 0"/>'
   };
   const ic = (n, cls = '') => { const p = P[n] || ''; const filled = p.includes('class="f"'); return `<svg class="ic ${filled ? 'fill' : ''} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${p.replace(/ class="f"/g, '')}</svg>`; };
 

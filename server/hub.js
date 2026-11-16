@@ -63,7 +63,7 @@ function createHub({ game, pin, joinUrl, save }) {
       const r = game.act(c.role, c.pid, d.type, d.arg);
       if (r.error) return r;
       if (r.melody) for (const x of conns) if (x.role === 'tv') send(x, 'melody', { key: r.melody, ...MELODIES[r.melody] });
-      if (r.kicked) for (const x of conns) if (x.pid === r.kicked) { send(x, 'kicked'); x.pid = null; }
+      for (const id of r.kickedMany || (r.kicked ? [r.kicked] : [])) for (const x of conns) if (x.pid === id) { send(x, 'kicked'); x.pid = null; }
       setTimeout(() => broadcast(!!r.quiet), 0);
       return r;
     }

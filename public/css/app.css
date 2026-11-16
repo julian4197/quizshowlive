@@ -263,6 +263,8 @@ body.page-play{min-height:100dvh;padding:0}
 }
 .teampick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .teampick button{min-height:54px;border-radius:var(--radius);border:2px solid transparent;background:color-mix(in srgb, var(--c) 30%, var(--surface));color:var(--text);font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;text-align:center;line-height:1.15}
+/* Teamnamen nur an Silbengrenzen trennen (Tannen-zapfen), nie mitten im Wort */
+.page-play .teampick button{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;font-size:clamp(13px,4vw,16px);padding:6px 8px;gap:6px}
 .teampick button[aria-pressed="true"]{background:var(--c);color:var(--onTeam);border-color:var(--text)}
 .err{color:var(--bad);font-weight:700;margin:0;min-height:1.5em}
 .gm>.err:empty,.editor .err:empty{display:none}
@@ -370,6 +372,7 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .shaker .ic{width:96px;height:96px;color:var(--text);animation:wobble .5s ease-in-out infinite}
 .shaker b{font-family:var(--font-display);font-size:52px;line-height:1}
 .shaker span{font-weight:800}
+button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 @keyframes wobble{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 .okt{color:var(--ok);display:flex;align-items:center;gap:6px}
 @media (prefers-reduced-motion: reduce){.shaker .ic,.react.wait .ic{animation:none}}

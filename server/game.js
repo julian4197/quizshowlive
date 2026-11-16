@@ -95,9 +95,19 @@ class Game {
   }
 
   // ---------- Spieler ----------
+  // Gleicher Name? Groß/klein und Leerzeichen zählen nicht
+  sameName(name, except) { const k = norm(name); return this.S.players.find(p => p !== except && norm(p.name) === k); }
+
   join(token, name, team) {
     let p = token && this.S.players.find(p => p.token === token);
     name = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+    if (!p && name) {
+      // Gleicher Name wie ein Spieler, der gerade offline ist: Das ist vermutlich dieselbe Person auf neuem Handy oder nach gelöschtem Browser. Sie bekommt ihren Platz samt Punkten zurück.
+      const twin = this.sameName(name);
+      if (twin && twin.online) return { error: `„${twin.name}“ spielt schon mit. Bitte nimm einen anderen Namen, zum Beispiel mit Initiale.` };
+      if (twin) { twin.token = crypto.randomBytes(16).toString('hex'); p = twin; }
+    }
+    if (p && name && name !== p.name) { const twin = this.sameName(name, p); if (twin) return { error: `„${twin.name}“ gibt es schon. Bitte nimm einen anderen Namen.` }; }
     if (!p) {
       if (!name) return { error: 'Bitte gib einen Namen ein.' };
       if (this.S.players.length >= MAX_PLAYERS) return { error: 'Die Show ist voll.' };
@@ -232,9 +242,19 @@ class Game {
 
   // ---------- Sichten je Rolle ----------
   // Lösungen bleiben auf dem Server, bis aufgelöst wird. Fernseher und Handys sehen nur, was sie anzeigen.
+  // Angaben aus der Bibliothek ergänzen (Regeln für Einzelspieler, Symbol statt Bild), auch für Abläufe, die vor dieser Fassung gespeichert wurden
+  look(g) {
+    const lib = this.library.find(x => g.id === x.id || String(g.id || '').startsWith(x.id + '-')) || {};
+    const same = lib.rules === g.rules;
+    const rulesSolo = g.rulesSolo || (same ? lib.rulesSolo : '') || '';
+    // Früher teilten sich alle Live-Spiele das Turm-Bild; jetzt haben sie eigene Symbole
+    const oldImg = lib.icon && g.img === '/assets/games/live.webp';
+    return { shownRules: this.solo && rulesSolo ? rulesSolo : g.rules, icon: g.icon || (oldImg ? lib.icon : null), img: oldImg ? null : g.img || null };
+  }
+
   publicGame(g, k, role) {
     const cur = k === this.S.g;
-    const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, img: g.img || null, n: g.items.length };
+    const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, ...this.look(g) };
     if (cur) out.items = g.items.map(it => {
       const c = { ...it }; delete c.a; delete c.years;
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
@@ -258,8 +278,8 @@ class Game {
       consts: { REVEAL_MS, TAP_MS, QUICK_SECS }
     };
     if (role === 'gm') {
-      v.games = this.games.map(g => ({ ...g, n: g.items.length }));
-      v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, img: g.img || null, n: g.items.length }));
+      v.games = this.games.map(g => ({ ...g, n: g.items.length, ...this.look(g) }));
+      v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, ...this.look(g) }));
       v.melodies = Object.keys(MELODIES);
       v.ans = S.ans;
       v.live = S.live;
@@ -335,7 +355,7 @@ const PL = {
     else if (isNaN(v) || Math.abs(v - server) > 1500) v = server;
     S.ans[pid] = v < 0 ? -1 : Math.round(v);
   },
-  rename(pid, name) { const p = this.player(pid); name = String(name || '').trim().slice(0, 16); if (!name) return { error: 'Name fehlt' }; p.name = name; }
+  rename(pid, name) { const p = this.player(pid); name = String(name || '').trim().slice(0, 16); if (!name) return { error: 'Name fehlt' }; if (this.sameName(name, p)) return { error: 'Den Namen gibt es schon' }; p.name = name; }
 };
 
 // ---------- Spielleiter-Aktionen ----------
@@ -396,6 +416,14 @@ const GM = {
   theme(_, k) { if (!this.themes[k]) return { error: 'Unbekanntes Theme' }; this.S.theme = k; },
   swapTeam(_, pid) { const p = this.player(pid); if (!p) return { error: 'Unbekannter Spieler' }; p.team = 1 - p.team; },
   kick(_, pid) { const k = this.S.players.findIndex(p => p.id === pid); if (k < 0) return { error: 'Unbekannter Spieler' }; this.S.players.splice(k, 1); delete this.S.ans[pid]; delete this.S.taps[pid]; delete this.S.pscores[pid]; delete this.S.pwins[pid]; return { ok: true, kicked: pid }; },
+  // Lobby aufräumen: alle entfernen, die gerade nicht verbunden sind (alte Test-Handys, Gäste von gestern)
+  kickOffline() {
+    if (this.S.phase !== 'lobby') return { error: 'Nur vor dem Start möglich' };
+    const gone = this.S.players.filter(p => !p.online).map(p => p.id);
+    if (!gone.length) return { error: 'Alle sind verbunden' };
+    gone.forEach(id => GM.kick.call(this, null, id));
+    return { ok: true, kickedMany: gone };
+  },
   reset(_, arg) {
     const keep = arg && arg.keepPlayers;
     const players = keep ? this.S.players : [];
@@ -434,6 +462,8 @@ const GM = {
     if (items.error) return items;
     const title = str(arg.title, 40) || g.title, rules = str(arg.rules, 240) || g.rules;
     this.games[k] = { ...g, title, rules, items };
+    // Eigene Regeln gelten für beide Modi
+    if (rules !== g.rules) delete this.games[k].rulesSolo;
   },
   jump(_, g) { g = Number(g); if (!Number.isInteger(g) || g < 0 || g >= this.games.length) return { error: 'Unbekanntes Spiel' }; Object.assign(this.S, { g, i: 0, itemWins: [0, 0], phase: 'intro' }); this.resetItem(); }
 };
