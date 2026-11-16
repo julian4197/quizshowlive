@@ -176,43 +176,122 @@
       ]
     },
     {
+      "id": "lieder",
       "type": "music",
       "title": "Lieder raten",
       "cat": "Musik",
-      "rules": "Die Spieluhr spielt eine Melodie. Welches Lied ist das? Alle tippen gleichzeitig.",
+      "rules": "Ein echter Weihnachtssong läuft an. Welcher ist es? Alle tippen gleichzeitig aufs Handy.",
       "items": [
         {
-          "melody": "jingle",
+          "yt": "-YUH8Xfz-jg",
+          "start": 0,
+          "end": 20,
           "o": [
-            "Stille Nacht",
-            "Jingle Bells",
-            "O Tannenbaum",
-            "Morgen kommt der Weihnachtsmann"
+            "Driving Home for Christmas",
+            "Last Christmas",
+            "Jingle Bell Rock",
+            "Do They Know It’s Christmas?"
           ],
           "a": 1
         },
         {
-          "melody": "stille",
+          "yt": "uSjq7x67kzM",
+          "start": 0,
+          "end": 20,
           "o": [
-            "O Tannenbaum",
-            "Morgen kommt der Weihnachtsmann",
-            "Stille Nacht",
-            "Jingle Bells"
+            "Driving Home for Christmas",
+            "Merry Christmas Everyone",
+            "Wonderful Christmastime",
+            "Step into Christmas"
+          ],
+          "a": 0
+        },
+        {
+          "yt": "yXQViqx6GMY",
+          "start": 0,
+          "end": 20,
+          "o": [
+            "Santa Tell Me",
+            "Underneath the Tree",
+            "Last Christmas",
+            "All I Want for Christmas Is You"
+          ],
+          "a": 3
+        },
+        {
+          "yt": "N8NcQzMQN_U",
+          "start": 0,
+          "end": 15,
+          "o": [
+            "Mary’s Boy Child",
+            "Feliz Navidad",
+            "Little Drummer Boy",
+            "Rockin’ Around the Christmas Tree"
+          ],
+          "a": 1
+        }
+      ]
+    },
+    {
+      "id": "filme-raten",
+      "type": "mc",
+      "title": "Weihnachtsfilme raten",
+      "cat": "Film & Musik",
+      "rules": "Filmszene, Filmmusik oder ein Zitat: Aus welchem Weihnachtsfilm ist das? Alle tippen gleichzeitig aufs Handy.",
+      "icon": "film",
+      "items": [
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "silVywNy5qI",
+          "start": 20,
+          "end": 35,
+          "video": true,
+          "o": [
+            "Schöne Bescherung",
+            "Der Grinch",
+            "Arthur Weihnachtsmann",
+            "Klaus"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Zu welchem Film gehört diese Musik?",
+          "yt": "4WIHLpQkl3E",
+          "start": 0,
+          "end": 25,
+          "o": [
+            "Drei Haselnüsse für Aschenbrödel",
+            "Der kleine Lord",
+            "Sissi",
+            "Die Schneekönigin"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film stammt dieser Satz? „Frohe Weihnachten, du dreckiges Tier!“",
+          "o": [
+            "Stirb langsam",
+            "Tatsächlich… Liebe",
+            "Kevin – Allein zu Haus",
+            "Schöne Bescherung"
           ],
           "a": 2
         },
         {
-          "melody": "morgen",
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "F4kWdrhrRU8",
+          "start": 15,
+          "end": 30,
+          "video": true,
           "o": [
-            "Morgen kommt der Weihnachtsmann",
-            "Jingle Bells",
-            "Stille Nacht",
-            "O Tannenbaum"
+            "Arthur Weihnachtsmann",
+            "Die Weihnachtsgeschichte",
+            "Klaus",
+            "Der Polarexpress"
           ],
-          "a": 0
+          "a": 3
         }
-      ],
-      "id": "lieder"
+      ]
     },
     {
       "type": "tf",
@@ -391,6 +470,45 @@
     }
   ],
   "extra": [
+    {
+      "type": "music",
+      "title": "Spieluhr-Lieder",
+      "cat": "Musik",
+      "rules": "Die Spieluhr spielt eine Melodie. Welches Lied ist das? Alle tippen gleichzeitig.",
+      "items": [
+        {
+          "melody": "jingle",
+          "o": [
+            "Stille Nacht",
+            "Jingle Bells",
+            "O Tannenbaum",
+            "Morgen kommt der Weihnachtsmann"
+          ],
+          "a": 1
+        },
+        {
+          "melody": "stille",
+          "o": [
+            "O Tannenbaum",
+            "Morgen kommt der Weihnachtsmann",
+            "Stille Nacht",
+            "Jingle Bells"
+          ],
+          "a": 2
+        },
+        {
+          "melody": "morgen",
+          "o": [
+            "Morgen kommt der Weihnachtsmann",
+            "Jingle Bells",
+            "Stille Nacht",
+            "O Tannenbaum"
+          ],
+          "a": 0
+        }
+      ],
+      "id": "spieluhr"
+    },
     {
       "id": "schneekugel",
       "type": "shake",

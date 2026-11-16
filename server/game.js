@@ -73,6 +73,16 @@ class Game {
     // Alte Fassung der 5 Leichten (Multiple Choice ohne Zeitangabe) durch die neue ersetzen
     const q5 = this.library.find(g => g.id === 'leichte5');
     if (q5) this.S.games.forEach((g, k) => { if (g.type === 'quick' && /^leichte5/.test(g.id || '') && g.items.every(it => !it.secs)) this.S.games[k] = { ...clone(q5), id: g.id }; });
+    // Lieder raten lief früher nur mit der Spieluhr: Ablauf auf echte Songs umstellen, solange nichts selbst eingetragen wurde.
+    // Ein unveränderter Standard-Ablauf bekommt außerdem „Weihnachtsfilme raten“ dahinter.
+    const songs = this.library.find(g => g.id === 'lieder'), films = this.library.find(g => g.id === 'filme-raten');
+    if (songs && songs.items.some(it => it.yt)) {
+      const OLD_MELODIES = ['jingle', 'stille', 'morgen'];
+      this.S.games.forEach((g, k) => { if (g.id === 'lieder' && g.items.every(it => !it.yt && OLD_MELODIES.includes(it.melody))) this.S.games[k] = clone(songs); });
+      const OLD_DEFAULT = 'welt leichte5 lieder wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm';
+      const at = this.S.games.findIndex(g => g.id === 'lieder');
+      if (films && this.S.phase === 'lobby' && this.S.games.map(g => g.id).join(' ') === OLD_DEFAULT) this.S.games.splice(at + 1, 0, clone(films));
+    }
     if (this.S.g >= this.S.games.length) this.S.g = 0;
   }
 
@@ -258,7 +268,7 @@ class Game {
     if (cur) out.items = g.items.map(it => {
       const c = { ...it }; delete c.a; delete c.years;
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
-      if (role === 'player') { delete c.img; delete c.melody; }
+      if (role === 'player') { delete c.img; delete c.melody; delete c.yt; delete c.start; delete c.end; }
       return c;
     });
     return out;
@@ -362,10 +372,18 @@ const PL = {
 const GM = {
   start() { if (this.S.phase !== 'lobby') return { error: 'Läuft schon' }; Object.assign(this.S, { phase: 'intro', g: 0, i: 0, itemWins: [0, 0] }); },
   play() { if (this.S.phase !== 'intro') return { error: 'Erst die Spielkarte zeigen' }; this.S.i = 0; this.S.phase = 'play'; this.resetItem(); },
+  // Abspielen auf dem Fernseher: YouTube-Ausschnitt (Song, Filmszene, Filmmusik) oder die Spieluhr-Melodie
   melody() {
-    if (this.S.phase !== 'play' || this.game.type !== 'music') return { error: 'Keine Melodie' };
-    this.S.musicUntil = this.now() + melodyMs(this.item.melody);
-    return { ok: true, melody: this.item.melody };
+    const it = this.item, type = this.game.type;
+    if (this.S.phase !== 'play' && this.S.phase !== 'reveal') return { error: 'Gerade nichts abzuspielen' };
+    if (it.yt && (type === 'music' || type === 'mc')) {
+      const start = Number(it.start) || 0, end = Number(it.end) > start ? Number(it.end) : start + 20;
+      this.S.musicUntil = this.now() + (end - start) * 1000 + 1500;
+      return { ok: true, media: { yt: it.yt, start, end, video: !!it.video, key: `${this.S.g}-${this.S.i}` } };
+    }
+    if (type !== 'music' || !MELODIES[it.melody]) return { error: 'Keine Melodie' };
+    this.S.musicUntil = this.now() + melodyMs(it.melody);
+    return { ok: true, melody: it.melody };
   },
   judge(_, ok) {
     const S = this.S, pid = S.buzz; if (!pid) return { error: 'Niemand hat gebuzzert' };
@@ -475,14 +493,29 @@ const opts = (o, need) => {
   if (list.length < 2 || list.length > 4 || list.some(x => !x)) return { error: need + ': 2 bis 4 Antworten ausfüllen' };
   return list;
 };
+// YouTube: Link oder ID annehmen (watch?v=, youtu.be/, embed/, shorts/), Zeiten als Sekunden oder m:ss
+const ytId = v => { v = str(v, 300); if (/^[\w-]{11}$/.test(v)) return v;
+  const m = v.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : ''; };
+const secs = v => { if (typeof v === 'number') return Math.max(0, Math.round(v)); v = str(v, 12); if (!v) return NaN;
+  const m = v.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/); if (m) return (Number(m[1]) || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+  const n = Number(v.replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n) : NaN; };
+function cleanMedia(it, out, need) {
+  const yt = ytId(it.yt); if (!yt) { if (str(it.yt, 300)) return need(false, 'YouTube-Link nicht erkannt'); return null; }
+  out.yt = yt; const st = secs(it.start), en = secs(it.end);
+  out.start = isNaN(st) ? 0 : st;
+  if (!isNaN(en)) { const e = need(en > out.start, 'Ende muss nach dem Start liegen') || need(en - out.start <= 600, 'Ausschnitt höchstens 10 Minuten'); if (e) return e; out.end = en; }
+  if (it.video === true || it.video === 'true' || it.video === '1') out.video = true;
+  return null;
+}
 const imgPath = v => { v = str(v, 300); return /^\/assets\/[\w\-/.]+$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; };
 function cleanItem(type, it, n) {
   it = it && typeof it === 'object' ? it : {};
   const lbl = `Runde ${n}`, out = {};
   const need = (cond, msg) => cond ? null : { error: `${lbl}: ${msg}` };
   if (type === 'mc' || type === 'music') {
+    const me = cleanMedia(it, out, need); if (me) return me;
     if (type === 'mc') { out.q = str(it.q, 200); const e = need(out.q, 'Frage fehlt'); if (e) return e; const img = imgPath(it.img); if (img) out.img = img; }
-    else { out.melody = String(it.melody); const e = need(MELODIES[out.melody], 'Melodie auswählen'); if (e) return e; }
+    else if (!out.yt) { out.melody = String(it.melody || ''); const e = need(MELODIES[out.melody], 'YouTube-Link eintragen oder Spieluhr-Melodie auswählen'); if (e) return e; }
     const o = opts(it.o, lbl); if (o.error) return o; out.o = o;
     out.a = Number(it.a); const e = need(Number.isInteger(out.a) && out.a >= 0 && out.a < o.length, 'richtige Antwort wählen'); if (e) return e;
   } else if (type === 'tf') {
@@ -544,4 +577,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { Game, MELODIES, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, melodyMs, cleanItems, matches };
+module.exports = { Game, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, melodyMs, cleanItems, matches };
