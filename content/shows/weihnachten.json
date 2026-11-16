@@ -253,6 +253,7 @@
       "title": "Schnell gebuzzert",
       "cat": "Quiz",
       "rules": "Wer zuerst buzzert, antwortet laut. Ist es falsch, darf das andere Team.",
+      "rulesSolo": "Wer zuerst buzzert, antwortet laut. Ist es falsch, dürfen die anderen.",
       "items": [
         {
           "q": "In welcher finnischen Stadt hat der Weihnachtsmann sein offizielles Dorf?",
@@ -378,6 +379,7 @@
       "title": "Plätzchen-Turm",
       "cat": "Live im Raum",
       "rules": "60 Sekunden: Welches Team stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
+      "rulesSolo": "60 Sekunden: Wer stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
       "items": [
         {
           "unit": "cm",
@@ -488,13 +490,14 @@
       "title": "Kugel-Staffel",
       "cat": "Live im Raum",
       "rules": "60 Sekunden: Christbaumkugeln mit einem Löffel quer durch den Raum tragen. Welches Team schafft mehr? Der Spielleiter zählt.",
+      "rulesSolo": "60 Sekunden: Christbaumkugeln mit einem Löffel quer durch den Raum tragen. Wer schafft die meisten? Der Spielleiter zählt.",
       "items": [
         {
           "unit": "Kugeln",
           "seconds": 60
         }
       ],
-      "img": "/assets/games/live.webp"
+      "icon": "ornament"
     },
     {
       "id": "einpacken",
@@ -502,13 +505,14 @@
       "title": "Geschenk-Wettpacken",
       "cat": "Live im Raum",
       "rules": "90 Sekunden: Jedes Team packt so viele Geschenke wie möglich ein. Nur ordentlich verpackte zählen.",
+      "rulesSolo": "90 Sekunden: Alle packen so viele Geschenke wie möglich ein. Nur ordentlich verpackte zählen.",
       "items": [
         {
           "unit": "Geschenke",
           "seconds": 90
         }
       ],
-      "img": "/assets/games/live.webp"
+      "icon": "gift"
     }
   ]
 }

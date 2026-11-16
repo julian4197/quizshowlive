@@ -54,6 +54,7 @@
     const type = b.dataset.act; let arg = b.dataset.arg;
     if (type === 'reset' && !confirm(arg === 'keep' ? 'Show zurücksetzen? Punkte und Fortschritt gehen verloren, die Spieler bleiben.' : 'Neue Show? Alle Spieler müssen neu beitreten.')) return;
     if (type === 'kick' && !confirm('Diesen Spieler entfernen?')) return;
+    if (type === 'kickOffline' && !confirm('Alle Spieler entfernen, die gerade nicht verbunden sind?')) return;
     if (type === 'edit') { openEditor(Number(arg)); return; }
     if (type === 'liveToggle') { const w = L.liveWin || (L.liveWin = []), k = w.indexOf(arg); if (k < 0) w.push(arg); else w.splice(k, 1); render(); return; }
     if (type === 'lineupDefault' && !confirm('Ablauf auf die Standard-Show zurücksetzen? Eigene Änderungen am Ablauf und an Fragen gehen verloren.')) return;
@@ -65,6 +66,9 @@
     if (r && r.error) showError(r.error);
   });
   setInterval(() => { if (V && V.phase === 'play') render(); }, 100);
+  // Auf- und Zuklappen merken, damit Bereiche wie „Spiel hinzufügen“ nach einer Aktion offen bleiben
+  L.open = {};
+  app.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.dataset.k) L.open[d.dataset.k] = d.open; }, true);
 
   /* ---------- Fragen-Editor ----------
      Eigenes Fenster außerhalb der Live-Ansicht, damit Server-Updates beim Tippen nichts überschreiben. */

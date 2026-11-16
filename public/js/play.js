@@ -107,11 +107,11 @@
 
   /* ---------- Schütteln ---------- */
   async function askMotion() {
-    try { const r = await DeviceMotionEvent.requestPermission(); L.motion = r === 'granted' ? 'ok' : 'off'; }
+    try { const r = await DeviceMotionEvent.requestPermission(); L.motion = r === 'granted' ? 'ok' : 'off'; grantedAt = performance.now(); }
     catch { L.motion = 'off'; }
     render();
   }
-  let lastShake = 0, lastMag = 0, sawMotion = false;
+  let lastShake = 0, lastMag = 0, sawMotion = false, grantedAt = 0;
   window.addEventListener('devicemotion', e => {
     const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x === null) return;
     if (!sawMotion) { sawMotion = true; if (L.motion !== 'ask') L.motion = 'ok'; }
@@ -122,7 +122,8 @@
     lastMag = m;
   });
   // Kein Sensor nach dem Start? Dann darf getippt werden.
-  setInterval(() => { if (V && V.phase === 'play' && V.games[V.g].type === 'shake' && !sawMotion && L.motion !== 'ok' && now() - V.playStart > 1500 && L.motion === '') { L.motion = 'off'; render(); } }, 500);
+  // Auch wenn der Sensor erlaubt ist, aber keine Messwerte kommen (manche Handys und Browser), wird auf Tippen umgeschaltet.
+  setInterval(() => { if (V && V.phase === 'play' && V.games[V.g].type === 'shake' && !sawMotion && (L.motion === '' || L.motion === 'ok') && now() - V.playStart > 1500 && performance.now() - grantedAt > 1500) { L.motion = 'off'; render(); } }, 500);
   // Tipp-Zähler gebündelt senden, damit das WLAN nicht überläuft
   setInterval(() => { if (V && V.phase === 'play' && L.taps > L.sentTaps) { L.sentTaps = L.taps; act('tap', L.taps); } }, 150);
 

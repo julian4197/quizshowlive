@@ -338,3 +338,43 @@ test('Jeder gegen jeden: Runden zählen pro Person, Punkte gehen an Spieler', ()
   assert.equal(g.S.mode, 'solo', 'Modus bleibt nach dem Zurücksetzen');
   assert.deepEqual(g.S.pscores, {});
 });
+
+test('Doppelte Namen: online gesperrt, offline übernimmt den alten Platz samt Punkten', () => {
+  const { g, a } = setup();
+  a.online = true;
+  assert.match(g.join(null, ' mia ', 1).error, /spielt schon mit/);
+  a.online = false; g.S.pscores[a.id] = 7;
+  const r = g.join(null, 'MIA');
+  assert.equal(r.player.id, a.id);
+  assert.notEqual(r.player.token, undefined);
+  assert.equal(g.S.players.length, 2);
+  assert.equal(g.S.pscores[a.id], 7);
+  assert.match(g.act('player', a.id, 'rename', 'ben').error, /gibt es schon/);
+});
+
+test('Offline-Spieler in der Lobby auf einmal entfernen', () => {
+  const { g, a, b } = setup();
+  a.online = true; b.online = false;
+  const r = g.act('gm', null, 'kickOffline');
+  assert.deepEqual(r.kickedMany, [b.id]);
+  assert.deepEqual(g.S.players.map(p => p.id), [a.id]);
+  assert.match(g.act('gm', null, 'kickOffline').error, /verbunden/);
+  g.act('gm', null, 'start');
+  assert.match(g.act('gm', null, 'kickOffline').error, /vor dem Start/);
+});
+
+test('Einzelspieler sehen Regeln ohne Teams, Live-Spiele haben eigene Symbole', () => {
+  const { g } = setup();
+  const k = g.games.findIndex(x => x.id === 'buzzer');
+  assert.match(g.view('tv').games[k].shownRules, /andere Team/);
+  g.act('gm', null, 'mode', 'solo');
+  for (const v of [g.view('tv'), g.view('player', null), g.view('gm')]) assert.doesNotMatch(v.games[k].shownRules, /Team/);
+  // alter gespeicherter Ablauf ohne rulesSolo und mit Turm-Bild für alle Live-Spiele
+  g.S.games.push({ ...JSON.parse(JSON.stringify(show.extra.find(x => x.id === 'einpacken'))), id: 'einpacken-abc', img: '/assets/games/live.webp', icon: undefined, rulesSolo: undefined });
+  const v = g.view('tv').games.at(-1);
+  assert.equal(v.img, null); assert.equal(v.icon, 'gift'); assert.doesNotMatch(v.shownRules, /Team/);
+  // eigene Regeln gelten in beiden Modi
+  g.act('gm', null, 'gameSave', { k, title: 'X', rules: 'Meine Regeln', items: g.games[k].items });
+  assert.equal(g.view('tv').games[k].shownRules, 'Meine Regeln');
+  for (const x of [...show.games, ...show.extra]) assert.doesNotMatch(x.rulesSolo || '', /Team/);
+});
