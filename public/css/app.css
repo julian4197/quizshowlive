@@ -484,3 +484,37 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .ytwrap.on.video .ytbox{width:78cqw;aspect-ratio:16/9;height:auto;border-radius:1.2cqw;overflow:hidden;box-shadow:0 2cqw 6cqw -1cqw rgba(0,0,0,.8),0 0 0 .25cqw var(--accent)}
 .ytwrap iframe{width:100%;height:100%;border:0;display:block}
 @keyframes ytin{from{opacity:0}to{opacity:1}}
+
+/* Baum-Jagd */
+.treeno{font-size:14cqw;line-height:.9;color:var(--accent);text-shadow:0 .6cqw 2.4cqw rgba(0,0,0,.5)}
+.hunt{display:flex;flex-wrap:wrap;justify-content:center;gap:.8cqw 1.2cqw;max-width:80cqw}
+.hrow{display:flex;align-items:center;gap:.8cqw;padding:.5cqw 1.2cqw .5cqw .5cqw;border-radius:99px;background:var(--surface);border:.2cqw solid var(--line);font-size:1.7cqw}
+.hrow .dot{display:grid;place-items:center;width:2.6cqw;height:2.6cqw;border-radius:50%;background:var(--c);color:var(--onTeam, #fff)}
+.hrow .dot .ic{width:1.6cqw;height:1.6cqw}
+.hrow.go{border-color:var(--c);background:color-mix(in srgb, var(--c) 25%, var(--surface))}
+.hrow.wait{opacity:.7}
+.hrow .num{color:var(--muted)} .hrow.go .num{color:var(--text);font-weight:800}
+.page-play .huntno{font-size:84px;line-height:1;color:var(--accent)}
+.page-play .huntcd{font-size:64px}
+/* Pause zwischen den Blöcken: Programm, Zwischenstand, nächste Spiele */
+.prog{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.8cqw}
+.prog li{display:inline-flex;align-items:center;gap:.7cqw;padding:.6cqw 1.5cqw;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb, var(--surface) 88%, transparent);font-size:1.7cqw;font-weight:800;color:var(--muted)}
+.prog li .num{display:inline-grid;place-items:center;width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--surface2);color:var(--text);font-size:1.2cqw}
+.prog li.done{opacity:.55;text-decoration:line-through}
+.prog li.now{color:var(--text);border-color:var(--accent);box-shadow:0 0 0 .2cqw var(--accent)}
+.prog li.now .num{background:var(--accent);color:var(--onAccent)}
+.blkgames{display:flex;flex-wrap:wrap;justify-content:center;gap:1cqw;max-width:86cqw}
+.blkgames .bg{display:inline-flex;align-items:center;gap:1cqw;padding:.6cqw 1.6cqw .6cqw .6cqw;border-radius:calc(var(--radius) * .7);background:color-mix(in srgb, var(--surface) 92%, transparent);border:1px solid var(--line);font-size:2cqw;font-weight:800;animation:pop .6s var(--ease) both}
+.blkgames .th{width:4.4cqw;height:4.4cqw;border-radius:.7cqw;overflow:hidden;display:grid;place-items:center;background:#11141c;color:var(--accent);font-size:2.4cqw}
+.blkgames .th img{width:100%;height:100%;object-fit:cover}
+.blkgames .bg:nth-child(2){animation-delay:.1s} .blkgames .bg:nth-child(3){animation-delay:.2s} .blkgames .bg:nth-child(4){animation-delay:.3s}
+/* Montagsmaler: Zeichnung live auf dem Fernseher */
+.easel{width:min(30cqw, 52cqh);aspect-ratio:1;border-radius:1.2cqw;overflow:hidden;border:.3cqw solid var(--line);box-shadow:0 1cqw 3cqw rgba(0,0,0,.35)}
+.easel .drw polyline{stroke-width:2}
+/* Wer war's?: die anonyme Antwort */
+.whotext{max-width:70cqw;font-size:4.2cqw;font-weight:800;line-height:1.2;text-wrap:balance;padding:2cqw 3cqw;border-radius:var(--radius);background:color-mix(in srgb, var(--surface) 92%, transparent);border:1px solid var(--line)}
+.page-play textarea.wa{min-height:96px;resize:none;font-size:18px;line-height:1.3}
+/* Spielleiter: Blocküberschrift im Ablauf */
+.agenda li.blk{display:flex;justify-content:space-between;align-items:center;padding:10px 8px 2px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border-top:1px solid var(--line);border-radius:0;margin-top:4px}
+.agenda li.blk:first-child{border-top:0;margin-top:0}
+.agenda li.blk .btn.sm{min-height:28px;width:28px;padding:0;justify-content:center}

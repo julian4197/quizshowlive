@@ -78,9 +78,15 @@
       if (!v) { L.error = 'Bitte eine Antwort eintippen.'; render(); return; }
       if (L.quick[k] !== undefined) return; L.quick[k] = v; L.error = ''; haptic(20); render();
       const r = await send('quick', { k, v }); if (r && r.error && r.error !== 'Schon geantwortet') { delete L.quick[k]; render(); } },
+    async huntCode() { const el = document.getElementById('hc'), v = el ? el.value.replace(/\D/g, '') : '';
+      if (v.length !== 3) { L.error = 'Der Code hat 3 Ziffern.'; render(); return; }
+      L.error = ''; haptic(30); const r = await send('hunt', v); if (r && r.error) { const k = document.getElementById('hc'); if (k) { k.value = ''; k.focus(); } } },
     react() { const ms = Math.round(now() - V.fireAt); haptic(ms < 0 ? 200 : 40); send('react', ms); },
     motion() { askMotion(); },
-    drawClear() { pad.strokes = []; paintPad(); },
+    drawClear() { pad.strokes = []; paintPad(); if (isPainter()) { pad.dirty = false; act('strokes', []); } },
+    async whoWrite() { const el = document.getElementById('wa'), v = el ? el.value.trim() : '';
+      if (!v) { L.error = 'Bitte etwas schreiben.'; render(); return; } L.error = ''; haptic(20); send('whoWrite', v); },
+    whoPick(arg) { haptic(20); send('whoPick', arg); },
     async drawSend(arg) { const k = Number(arg);
       if (!pad.strokes.some(x => x.length >= 4)) { L.error = 'Erst etwas malen.'; render(); return; }
       if (L.quick[k] !== undefined) return; L.quick[k] = 'draw'; L.error = ''; haptic(20); render();
@@ -88,11 +94,13 @@
   };
 
   /* ---------- Zeichnen: Striche im Raster 0 bis 200, Canvas zeigt sie dreifach so groß ---------- */
-  const pad = { key: '', strokes: [], cur: null };
+  const pad = { key: '', strokes: [], cur: null, dirty: false };
+  const isPainter = () => V && V.phase === 'play' && V.draw && V.draw.painter === V.me && V.games[V.g].type === 'draw';
   function paintPad() {
     const cv = document.getElementById('drawpad'); if (!cv) return;
-    const k = itemKey() + '-' + (SQV.ctx(V).quickAt().k);
-    if (pad.key !== k) { pad.key = k; pad.strokes = []; }
+    // Montagsmaler: nach dem Neuladen die bisherigen Striche vom Server übernehmen
+    const k = isPainter() ? itemKey() + '-d-' + V.draw.painter : itemKey() + '-' + (SQV.ctx(V).quickAt().k);
+    if (pad.key !== k) { pad.key = k; pad.strokes = isPainter() ? JSON.parse(JSON.stringify(V.draw.st || [])) : []; }
     const g = cv.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0);
     g.fillStyle = '#FFFDF8'; g.fillRect(0, 0, 200, 200);
     g.strokeStyle = '#1B1410'; g.lineWidth = 2.4; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -101,8 +109,12 @@
   const padPt = (cv, e) => { const r = cv.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(200, (e.clientX - r.left) / r.width * 200))), Math.round(Math.max(0, Math.min(200, (e.clientY - r.top) / r.height * 200)))]; };
   app.addEventListener('pointerdown', e => { if (e.target.id !== 'drawpad') return; e.preventDefault(); e.target.setPointerCapture(e.pointerId); pad.cur = padPt(e.target, e); pad.strokes.push(pad.cur); paintPad(); });
   app.addEventListener('pointermove', e => { if (!pad.cur || e.target.id !== 'drawpad') return; const [x, y] = padPt(e.target, e), n = pad.cur.length;
-    if (Math.abs(x - pad.cur[n - 2]) + Math.abs(y - pad.cur[n - 1]) < 2) return; pad.cur.push(x, y); paintPad(); });
-  const endStroke = () => { pad.cur = null; };
+    if (Math.abs(x - pad.cur[n - 2]) + Math.abs(y - pad.cur[n - 1]) < 2) return; pad.cur.push(x, y); pad.dirty = true; paintPad(); });
+  const endStroke = () => { if (pad.cur) pad.dirty = true; pad.cur = null; flushStrokes(); };
+  // Montagsmaler: Striche laufend an den Fernseher schicken, höchstens alle 250 ms
+  let lastSend = 0;
+  function flushStrokes() { if (!isPainter() || !pad.dirty) return; const t = performance.now(); if (t - lastSend < 250 && pad.cur) return; lastSend = t; pad.dirty = false; act('strokes', pad.strokes.slice(-300)); }
+  setInterval(flushStrokes, 250);
   app.addEventListener('pointerup', endStroke); app.addEventListener('pointercancel', endStroke);
 
   /* ---------- Schütteln ---------- */
@@ -132,6 +144,6 @@
   app.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || !fast.has(b.dataset.act)) return; e.preventDefault(); A[b.dataset.act](b.dataset.arg); });
   app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || fast.has(b.dataset.act)) return; const f = A[b.dataset.act]; if (f) f(b.dataset.arg); });
   app.addEventListener('input', e => { if (e.target.id === 'name') L.name = e.target.value; });
-  app.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'name') A.join(); if (e.target.id === 'est') A.est(); if (e.target.id.startsWith('qa-')) A.quickText(e.target.id.slice(3)); });
+  app.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'name') A.join(); if (e.target.id === 'est') A.est(); if (e.target.id.startsWith('qa-')) A.quickText(e.target.id.slice(3)); if (e.target.id === 'hc') A.huntCode(); });
   setInterval(() => { if (V && V.phase === 'play') render(); }, 200);
 })();

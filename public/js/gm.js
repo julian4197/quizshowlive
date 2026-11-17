@@ -57,6 +57,10 @@
     if (type === 'kick' && !confirm('Diesen Spieler entfernen?')) return;
     if (type === 'kickOffline' && !confirm('Alle Spieler entfernen, die gerade nicht verbunden sind?')) return;
     if (type === 'edit') { openEditor(Number(arg)); return; }
+    if (type === 'huntPrint') { huntPrint(); return; }
+    if (type === 'blockSet') { const k = Number(arg), cur = (V.games[k] || {}).block || '';
+      const name = prompt(cur ? 'Name des Blocks (leer lassen nimmt den Block weg):' : 'Ab diesem Spiel beginnt ein neuer Block. Davor zeigt der Fernseher den Zwischenstand. Name des Blocks:', cur || 'Neuer Block');
+      if (name === null) return; const r = await conn.act('lineupBlock', { k, name }); if (r && r.error) showError(r.error); return; }
     if (type === 'liveToggle') { const w = L.liveWin || (L.liveWin = []), k = w.indexOf(arg); if (k < 0) w.push(arg); else w.splice(k, 1); render(); return; }
     if (type === 'lineupDefault' && !confirm('Ablauf auf die Standard-Show zurücksetzen? Eigene Änderungen am Ablauf und an Fragen gehen verloren.')) return;
     if (type === 'lineupRemove' && !confirm('Dieses Spiel aus dem Ablauf nehmen?')) return;
@@ -71,6 +75,20 @@
   L.open = {};
   app.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.dataset.k) L.open[d.dataset.k] = d.open; }, true);
 
+  /* ---------- Baum-Jagd: Druckliste ----------
+     Nummer groß für den Baum, Code klein für die Unterseite. Die Codes bleiben gleich, auch nach „Neue Show“. */
+  function huntPrint() {
+    const list = (V && V.huntList) || []; if (!list.length) return;
+    const w = window.open('', '_blank'); if (!w) { showError('Bitte Pop-ups für diese Seite erlauben.'); return; }
+    w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Baum-Jagd Druckliste</title><style>
+      body{font:14px system-ui,sans-serif;margin:24px;color:#111} h1{font-size:20px;margin:0 0 4px} p{margin:0 0 16px;color:#555}
+      .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px} .c{border:1px solid #bbb;border-radius:8px;padding:8px;text-align:center;break-inside:avoid}
+      .c b{display:block;font-size:28px} .c span{font-size:12px;color:#444} @media print{button{display:none}}
+    </style></head><body><h1>Baum-Jagd: Nummern und Codes</h1><p>Nummer groß auf den Baum drucken, den Code klein unter den Fuß. Diese Liste nicht herumliegen lassen.</p>
+    <button onclick="print()">Drucken</button><div class="grid" style="margin-top:12px">${list.map(([n, code]) => `<div class="c"><b>${n}</b><span>Code ${code}</span></div>`).join('')}</div></body></html>`);
+    w.document.close();
+  }
+
   /* ---------- Fragen-Editor ----------
      Eigenes Fenster außerhalb der Live-Ansicht, damit Server-Updates beim Tippen nichts überschreiben. */
   const MELODY_NAMES = { jingle: 'Jingle Bells', stille: 'Stille Nacht', morgen: 'Morgen kommt der Weihnachtsmann' };
@@ -80,6 +98,7 @@
     mc: () => ({ q: '', o: ['', '', '', ''], a: 0 }), music: () => ({ yt: '', start: 0, end: 20, o: ['', '', '', ''], a: 0 }), tf: () => ({ q: '', a: true }),
     buzz: () => ({ q: '', a: '' }), reveal: () => ({ img: '', a: '', mode: 'tiles' }), estimate: () => ({ q: '', a: '', unit: '' }),
     sort: () => ({ q: '', list: ['', '', '', '', ''], years: ['', '', '', '', ''] }), live: () => ({ unit: 'Punkte', seconds: 60 }),
+    hunt: () => ({ trees: 60, perPoint: 3, max: 60 }), draw: () => ({ a: '', secs: 60 }), who: () => ({ q: '' }),
     quick: () => ({ secs: 20, qs: Array.from({ length: 5 }, () => ({ q: '', acc: '' })) })
   };
   const inp = (f, v, lbl, attrs = '') => `<label class="ef"><span>${lbl}</span><input data-f="${f}" value="${esc(v ?? '')}" ${attrs}></label>`;
@@ -103,6 +122,9 @@
     if (type === 'sort') { const n = Math.max(5, (x.list || []).length);
       return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`
         + Array.from({ length: Math.min(6, n + ((x.list || []).length >= 6 ? 0 : 1)) }, (_, k) => `<div class="eopts erow">${inp(`list.${k}`, (x.list || [])[k], 'Eintrag ' + (k + 1), (k < 3 ? '' : 'placeholder="optional"') + ' maxlength="60"')}${inp(`years.${k}`, (x.years || [])[k], 'Jahr', 'inputmode="numeric"')}</div>`).join(''); }
+    if (type === 'hunt') return `<div class="eopts">${inp('trees', x.trees, 'Anzahl Bäume im Haus', 'inputmode="numeric"')}${inp('perPoint', x.perPoint, 'Sekunden Wartezeit pro Punkt Rückstand', 'inputmode="decimal"')}${inp('max', x.max, 'Höchstens warten (Sekunden)', 'inputmode="numeric"')}</div><p class="small muted" style="margin:0">Jede Runde ist ein Durchgang mit einer neuen Nummer. Die Anzahl Bäume gilt aus der ersten Runde.</p>`;
+    if (type === 'draw') return `<div class="eopts">${inp('a', x.a, 'Begriff zum Malen (nur Maler und du sehen ihn)', 'maxlength="40"')}${inp('secs', x.secs || 60, 'Sekunden zum Malen', 'inputmode="numeric"')}</div>`;
+    if (type === 'who') return area('q', x.q, 'Frage an alle (jeder antwortet heimlich)', 160);
     if (type === 'live') return `<div class="eopts">${inp('unit', x.unit, 'Gemessen in', 'maxlength="16"')}${inp('seconds', x.seconds, 'Sekunden', 'inputmode="numeric"')}</div>`;
     if (type === 'quick') return inp('secs', x.secs || 20, 'Sekunden pro Frage', 'inputmode="numeric"') + (x.qs || []).map((y, j) => `<div class="esub"><b class="small">Frage ${j + 1}</b>${inp(`qs.${j}.q`, y.q, 'Frage oder Aufgabe', 'maxlength="160"')}
       <div class="eopts">${sel(`qs.${j}.draw`, y.draw ? 'true' : '', 'Art', [['', 'Antworten (tippen oder auswählen)'], ['true', 'Zeichnen aus dem Kopf']])}${inp(`qs.${j}.secs`, y.secs, 'Eigene Sekunden', 'inputmode="numeric" placeholder="optional"')}</div>
