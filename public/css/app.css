@@ -484,3 +484,15 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .ytwrap.on.video .ytbox{width:78cqw;aspect-ratio:16/9;height:auto;border-radius:1.2cqw;overflow:hidden;box-shadow:0 2cqw 6cqw -1cqw rgba(0,0,0,.8),0 0 0 .25cqw var(--accent)}
 .ytwrap iframe{width:100%;height:100%;border:0;display:block}
 @keyframes ytin{from{opacity:0}to{opacity:1}}
+
+/* Baum-Jagd */
+.treeno{font-size:14cqw;line-height:.9;color:var(--accent);text-shadow:0 .6cqw 2.4cqw rgba(0,0,0,.5)}
+.hunt{display:flex;flex-wrap:wrap;justify-content:center;gap:.8cqw 1.2cqw;max-width:80cqw}
+.hrow{display:flex;align-items:center;gap:.8cqw;padding:.5cqw 1.2cqw .5cqw .5cqw;border-radius:99px;background:var(--surface);border:.2cqw solid var(--line);font-size:1.7cqw}
+.hrow .dot{display:grid;place-items:center;width:2.6cqw;height:2.6cqw;border-radius:50%;background:var(--c);color:var(--onTeam, #fff)}
+.hrow .dot .ic{width:1.6cqw;height:1.6cqw}
+.hrow.go{border-color:var(--c);background:color-mix(in srgb, var(--c) 25%, var(--surface))}
+.hrow.wait{opacity:.7}
+.hrow .num{color:var(--muted)} .hrow.go .num{color:var(--text);font-weight:800}
+.page-play .huntno{font-size:84px;line-height:1;color:var(--accent)}
+.page-play .huntcd{font-size:64px}

@@ -5,7 +5,7 @@
   const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react'];
   const PUSH_TYPES = ['tap', 'shake'];
   const BUZZ_TYPES = ['buzz', 'reveal'];
-  const TYPE_NAMES = {music:'Musik erraten',reveal:'Bilderrätsel',mc:'Multiple Choice',tf:'Wahr oder gelogen',buzz:'Buzzer-Frage',estimate:'Schätzfrage',stop10:'Stopp bei 10',sort:'Zeitstrahl',tap:'Schnell-Tippen',live:'Live-Aufgabe',quick:'Schnellrunde',react:'Reaktion',shake:'Schütteln'};
+  const TYPE_NAMES = {hunt:'Baum-Jagd',music:'Musik erraten',reveal:'Bilderrätsel',mc:'Multiple Choice',tf:'Wahr oder gelogen',buzz:'Buzzer-Frage',estimate:'Schätzfrage',stop10:'Stopp bei 10',sort:'Zeitstrahl',tap:'Schnell-Tippen',live:'Live-Aufgabe',quick:'Schnellrunde',react:'Reaktion',shake:'Schütteln'};
   const PHASES = {lobby:'Lobby',intro:'Spielkarte',play:'Spielphase',reveal:'Auflösung',result:'Wertung',final:'Finale'};
 
   function ctx(V) {
@@ -45,7 +45,11 @@
     const names = list => list.map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' und $1');
     const gameLeaders = () => top(p => (V.pwins || {})[p.id] || 0);
     const soloWinners = () => top(ps);
-    return { T, game, item, player, joined, teamName, tic, tcol, elapsed, revealProgress, answered, art, thumb, answeredCount, winner, quickAt, fired, solo, pc, pi, ps, ranking, names, gameLeaders, soloWinners };
+    // Baum-Jagd: Wartezeit (s) für ein Team oder einen Spieler und wie lange es noch dauert
+    const huntWait = key => (V.hunt && V.hunt.delays && V.hunt.delays[key]) || 0;
+    const huntLeft = key => Math.max(0, huntWait(key) * 1000 - elapsed());
+    const huntKey = p => solo ? p.id : p.team;
+    return { huntWait, huntLeft, huntKey, T, game, item, player, joined, teamName, tic, tcol, elapsed, revealProgress, answered, art, thumb, answeredCount, winner, quickAt, fired, solo, pc, pi, ps, ranking, names, gameLeaders, soloWinners };
   }
 
   // Zeichnung aus Strichen (Raster 0 bis 200) als SVG
@@ -106,13 +110,20 @@
         else main = `<div class="react wait" data-k="wait">${ic('react')}<span class="disp">Die Plätzchen backen …</span></div><p class="sub">Erst drücken, wenn es „Jetzt!“ heißt. Wer zu früh drückt, verbrennt sie.</p><p class="sub num">${c.answeredCount().replace('geantwortet', 'gedrückt')}</p>`; }
       else if (PUSH_TYPES.includes(g.type)) { const left = Math.max(0, V.consts.TAP_MS - c.elapsed()), max = Math.max(g.type === 'shake' ? 30 : 60, ...c.joined.map(p => V.taps[p.id] || 0));
         main = `<h1 class="disp h-l">${rev ? (g.type === 'shake' ? 'Wer hat geschüttelt?' : 'Wer hat geschoben?') : left > 0 ? (g.type === 'shake' ? 'Schüttelt! Noch ' : 'Noch ') + Math.ceil(left / 1000) + ' Sekunden' : 'Zeit um!'}</h1><div class="lanes">${c.joined.map(p => { const n = V.taps[p.id] || 0, pct = 5 + 82 * n / max, win = rev && R && R.players[p.id] && R.players[p.id].ok; return `<div class="lane${win ? ' win' : ''}" data-k="ln-${p.id}"><span class="nm"><span class="nmt">${esc(p.name)}</span><span class="num">${n}</span></span><span class="track"><span class="goal">${ic(g.type === 'shake' ? 'flake' : 'flag')}</span><span class="sled" style="left:${pct}%;background:${c.pc(p)}">${c.pi(p)}</span></span></div>`; }).join('')}</div>`; }
+      else if (g.type === 'hunt') { const H = V.hunt || {}, e = Math.max(0, c.elapsed()), mm = `${Math.floor(e / 60000)}:${String(Math.floor(e / 1000) % 60).padStart(2, '0')}`;
+        const who = c.solo ? c.joined.map(p => ({ k: p.id, name: p.name, col: c.pc(p), icon: c.pi(p) })) : [0, 1].map(t => ({ k: t, name: c.teamName(t), col: c.tcol(t), icon: c.tic(t) }));
+        const rows = who.slice().sort((a, b) => c.huntWait(a.k) - c.huntWait(b.k)).slice(0, 10).map(x => { const l = c.huntLeft(x.k);
+          return `<div class="hrow ${l > 0 ? 'wait' : 'go'}" style="--c:${x.col}"><span class="dot">${x.icon}</span><b>${esc(x.name)}</b><span class="num">${l > 0 ? 'startet in ' + Math.ceil(l / 1000) + ' s' : 'sucht!'}</span></div>`; }).join('');
+        const W = H.winner && c.player(H.winner);
+        main = rev ? `<p class="sub">Baum</p><div class="treeno disp">${H.target || '?'}</div>${W ? `<div class="who" style="background:${c.pc(W)}">${c.pi(W)} ${esc(W.name)} hat ihn gefunden!</div>` : ''}`
+          : `<p class="sub">Sucht den Baum mit der Nummer</p><div class="treeno disp" data-k="tn-${H.target}">${H.target || '?'}</div><div class="hunt">${rows}</div><p class="sub num">Läuft seit ${mm}</p>`; }
       else if (g.type === 'live') { const left = Math.max(0, (it.seconds || 60) * 1000 - c.elapsed()), secs = Math.ceil(left / 1000), m = Math.floor(secs / 60), s = secs % 60;
         main = rev ? `<h1 class="disp h-l">${esc(g.title)}</h1>` : `<div class="clock">${left > 0 ? `${m}:${String(s).padStart(2, '0')}` : 'Zeit!'}</div><p class="sub">${esc(g.shownRules || g.rules)}</p>`; }
       if (!rev && ANSWER_TYPES.includes(g.type) && g.type !== 'react') main += `<p class="sub num">${c.answeredCount()}</p>`;
       if (rev && R) {
         if (g.type !== 'quick') main += `<div class="sol">${g.type === 'live' ? '' : g.type === 'react' ? 'Gewonnen hat: ' : 'Lösung: '}${g.type === 'sort' ? String(R.answer).split(/\s*·\s*/).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ') : esc(R.answer)}</div>`;
         if (!R.live && !PUSH_TYPES.includes(g.type)) {
-          const winLbl = ['estimate','stop10','tap','shake','sort','quick','react'].includes(g.type) ? 'Rundensieg' : 'Richtig';
+          const winLbl = ['hunt','estimate','stop10','tap','shake','sort','quick','react'].includes(g.type) ? 'Rundensieg' : 'Richtig';
           main += `<div class="cards">${c.joined.filter(p => R.players[p.id]).map(p => { const r = R.players[p.id];
             return `<div class="pcard"><span class="dot" style="background:${c.pc(p)}">${c.pi(p)}</span><b>${esc(p.name)}</b><span class="t">${esc(r.text)}</span><span class="res ${r.ok ? 'y' : 'n'}">${ic(r.ok ? 'check' : 'cross')} <span class="rl">${r.ok ? winLbl : 'Daneben'}</span></span></div>`; }).join('')}</div>`;
         }
@@ -201,6 +212,9 @@
       else if (g.type === 'tap') { const left = V.consts.TAP_MS - c.elapsed(), n = Math.max(L.taps || 0, V.taps[p.id] || 0);
         b = left > 0 ? `<p class="ph-q center num">Noch ${Math.ceil(left / 1000)} Sekunden</p><button class="tapper" style="--c:${col}" data-act="tap">Schieben!<span class="num">${n}</span></button>`
           : `<div class="center"><div class="ph-title num">${n}×</div><p class="ph-q">Zeit um!</p><p class="muted small">Gleich seht ihr, wer gewonnen hat.</p></div>`; }
+      else if (g.type === 'hunt') { const H = V.hunt || {}, l = c.huntLeft(c.huntKey(p));
+        b = l > 0 ? `<div class="center"><p class="ph-q">Baum <b class="num">${H.target}</b></p><p class="muted">Du darfst gleich los. Noch</p><div class="ph-title num huntcd">${Math.ceil(l / 1000)} s</div><p class="muted small">Die anderen haben sich Vorsprung erspielt.</p></div>`
+          : `<div class="center"><p class="muted" style="margin:0">Los, such Baum</p><div class="ph-title num huntno">${H.target}</div></div><label class="small muted" for="hc">Code unter dem Baum</label><input id="hc" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="z. B. 482"><p class="err" role="alert">${esc(L.error || '')}</p><button class="pbtn primary" data-act="huntCode">Gefunden!</button>`; }
       else if (g.type === 'live') b = `<div class="center"><h2 class="ph-title">Live-Aufgabe!</h2><p>${esc(g.shownRules || g.rules)}</p><p class="muted small">Leg das Handy weg und schau auf den Fernseher.</p></div>`;
     }
     else if (V.phase === 'reveal' && V.res) {
@@ -259,6 +273,10 @@
           : `<p class="muted" style="margin:0">Warte auf den ersten Buzzer …</p><button class="btn" data-act="reveal">Niemand weiß es: auflösen</button>`) + ansList();
       else if (g.type === 'live' && c.solo) act = solution() + `<p class="small" style="margin:0">Tippe nach der Aufgabe an, wer gewonnen hat. Mehrere sind möglich.</p><div class="row">${J.map(p => `<button class="btn sm ${(L.liveWin || []).includes(p.id) ? 'primary' : ''}" aria-pressed="${(L.liveWin || []).includes(p.id)}" data-act="liveToggle" data-arg="${p.id}"><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}</button>`).join('')}</div><button class="btn primary" data-act="liveEval">Auswerten</button>`;
       else if (g.type === 'live') act = solution() + `<p class="small" style="margin:0">Trage nach der Aufgabe den Wert in ${esc(it.unit)} ein.</p>${[0,1].map(t => `<div class="lv"><label for="live-${t}"><i class="dot" style="background:${c.tcol(t)}"></i>${esc(c.teamName(t))}</label><input id="live-${t}" inputmode="decimal" autocomplete="off" placeholder="${esc(it.unit)}"></div>`).join('')}<button class="btn primary" data-act="liveEval">Auswerten</button>`;
+      else if (g.type === 'hunt') { const H = V.hunt || {};
+        act = `<div class="solution"><span class="muted small">Gesucht, nur für dich</span><br><b>Baum ${H.target} · Code ${esc(H.code || '')}</b></div>`
+          + `<p class="small" style="margin:0">Wer findet ihn zuerst? Kinder ohne Handy: tippe hier an, wer ihn gebracht hat.</p><div class="row">${J.map(p => { const l = c.huntLeft(c.huntKey(p)); return `<button class="btn sm" data-act="huntFound" data-arg="${p.id}"><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}${l > 0 ? ` <span class="small muted num">${Math.ceil(l / 1000)} s</span>` : ''}</button>`; }).join('')}</div>`
+          + `<button class="btn" data-act="reveal">Niemand findet ihn: auflösen</button>`; }
       else if (PUSH_TYPES.includes(g.type) || g.type === 'quick' || g.type === 'react') act = solution() + ansList() + `<button class="btn primary" data-act="reveal">Ergebnis zeigen</button>`;
       else act = solution() + (g.type === 'mc' && it.yt ? playBtn() : '') + `<p class="small muted num" style="margin:0">${c.answeredCount()}</p>` + ansList() + `<button class="btn primary" data-act="reveal">Antworten schließen und auflösen</button>`;
     } else if (V.phase === 'reveal') {
@@ -285,7 +303,7 @@
     const editable = k => lobby || k > V.g || (k === V.g && V.phase === 'intro');
     const agenda = `<ol class="agenda">${V.games.map((x, k) => { const w = V.gameWinners[k]; const done = !lobby && (k < V.g || V.phase === 'final');
       const res = !done ? '' : (w === null || w === undefined) ? '<span>–</span>' : Array.isArray(w) ? `<span class="small">${esc(c.names(w.map(id => c.player(id)).filter(Boolean)))}</span>` : `<span style="color:${c.tcol(w)}">${c.tic(w)}</span>`;
-      const tools = (editable(k) ? `<button class="btn sm ghost" data-act="edit" data-arg="${k}" aria-label="Fragen von ${esc(x.title)} ansehen und bearbeiten">${ic('edit')}</button>` : '')
+      const tools = (x.type === 'hunt' && V.huntList ? `<button class="btn sm ghost" data-act="huntPrint" aria-label="Druckliste mit Nummern und Codes" title="Druckliste mit Nummern und Codes">${ic('tree')}</button>` : '') + (editable(k) ? `<button class="btn sm ghost" data-act="edit" data-arg="${k}" aria-label="Fragen von ${esc(x.title)} ansehen und bearbeiten">${ic('edit')}</button>` : '')
         + (lobby ? `<button class="btn sm ghost" data-act="lineupMove" data-arg="${k}:-1" aria-label="früher" ${k === 0 ? 'disabled' : ''}>${ic('up')}</button><button class="btn sm ghost" data-act="lineupMove" data-arg="${k}:1" aria-label="später" ${k === n - 1 ? 'disabled' : ''}>${ic('down')}</button><button class="btn sm ghost" data-act="lineupRemove" data-arg="${k}" aria-label="${esc(x.title)} entfernen" ${n === 1 ? 'disabled' : ''}>${ic('cross')}</button>` : '');
       return `<li data-k="ag-${x.id || k}" class="${k === V.g && !lobby && V.phase !== 'final' ? 'cur' : ''}"><span class="th">${c.thumb(x)}</span><span>${esc(x.title)}<span class="typ">${esc(TYPE_NAMES[x.type])} · ${x.items.length} ${x.items.length === 1 ? 'Runde' : 'Runden'}</span></span><span class="pts">${res}${pts(k + 1)}</span>${tools ? `<span class="tools">${tools}</span>` : ''}</li>`; }).join('')}</ol>`;
     const library = lobby && V.library ? `<details ${det('lib')} class="lib"><summary>Spiel hinzufügen</summary><ul>${V.library.map(x => `<li><span class="th">${c.thumb(x)}</span><span><b>${esc(x.title)}</b><span class="typ">${esc(TYPE_NAMES[x.type])} · ${x.n} ${x.n === 1 ? 'Runde' : 'Runden'}</span><span class="small muted">${esc(x.rules)}</span></span><button class="btn sm" data-act="lineupAdd" data-arg="${esc(x.id)}">${ic('plus')} Dazu</button></li>`).join('')}</ul></details>

@@ -467,6 +467,31 @@
       ],
       "id": "turm",
       "img": "/assets/games/live.webp"
+    },
+    {
+      "id": "baumjagd",
+      "type": "hunt",
+      "title": "Finale: Die Baum-Jagd",
+      "cat": "Finale im ganzen Haus",
+      "rules": "Im Haus sind Mini-Weihnachtsbäume mit Nummern versteckt. Der Fernseher nennt eine Nummer. Wer vorne liegt, darf zuerst suchen, die anderen etwas später. Code unter dem Baum ins Handy tippen. Wer zuerst richtig tippt, gewinnt den Durchgang.",
+      "icon": "tree",
+      "items": [
+        {
+          "trees": 60,
+          "perPoint": 3,
+          "max": 60
+        },
+        {
+          "trees": 60,
+          "perPoint": 3,
+          "max": 60
+        },
+        {
+          "trees": 60,
+          "perPoint": 3,
+          "max": 60
+        }
+      ]
     }
   ],
   "extra": [

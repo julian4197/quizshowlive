@@ -13,6 +13,8 @@ const MAX_GAMES = 20;
 const TAP_GRACE_MS = 800;
 const MAX_TAPS_PER_SEC = 25;
 const MAX_PLAYERS = 40;
+// Baum-Jagd: Mini-Bäume mit Nummer und geheimem Code unter dem Fuß
+const HUNT_LOCK_MS = 8000; // nach falschem Code kurz warten, damit niemand Codes durchprobiert
 
 // Spieluhr-Melodien: gemeinfreie Lieder, selbst notiert. Der Server kennt sie, damit er die Spieldauer für die TV-Anzeige berechnen kann.
 const MELODIES = {
@@ -55,7 +57,7 @@ const num = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? 
 function fresh(themeKey, mode) {
   return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
-    taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0 };
+    taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [] };
 }
 
 class Game {
@@ -83,7 +85,12 @@ class Game {
       const at = this.S.games.findIndex(g => g.id === 'lieder');
       if (films && this.S.phase === 'lobby' && this.S.games.map(g => g.id).join(' ') === OLD_DEFAULT) this.S.games.splice(at + 1, 0, clone(films));
     }
+    // Unveränderter Standard-Ablauf: Baum-Jagd als Finale anhängen
+    const hunt = this.library.find(g => g.id === 'baumjagd');
+    if (hunt && this.S.phase === 'lobby' && this.S.games.map(g => g.id).join(' ') === 'welt leichte5 lieder filme-raten wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm') this.S.games.push(clone(hunt));
     if (this.S.g >= this.S.games.length) this.S.g = 0;
+    // Der Schlüssel für die Baum-Codes bleibt über Neustarts gleich, damit gedruckte Bäume gültig bleiben
+    if (!this.S.huntSeed) this.S.huntSeed = crypto.randomBytes(8).toString('hex');
   }
 
   get games() { return this.S.games; }
@@ -97,11 +104,29 @@ class Game {
   elapsed() { return this.now() - this.S.playStart; }
   get solo() { return this.S.mode === 'solo'; }
 
+  // Code unter dem Baum: dreistellig, aus Nummer und Schlüssel berechnet
+  huntCode(n) { const h = crypto.createHash('sha256').update(this.S.huntSeed + ':' + n).digest(); return String(100 + (h.readUInt32BE(0) % 900)); }
+  huntTrees() { const it = this.games.find(g => g.type === 'hunt'); return Math.max(10, Math.min(200, Number(it && it.items[0] && it.items[0].trees) || 60)); }
+  // Wartezeit je Team oder Spieler: Rückstand auf den Ersten mal Sekunden pro Punkt, gedeckelt
+  huntDelays(it) {
+    const per = Math.max(0, Number(it.perPoint ?? 3)), max = Math.max(0, Number(it.max ?? 60)), d = {};
+    if (this.solo) { const J = this.joined(), top = Math.max(0, ...J.map(p => this.S.pscores[p.id] || 0)); J.forEach(p => { d[p.id] = Math.min(max, (top - (this.S.pscores[p.id] || 0)) * per); }); }
+    else { const top = Math.max(...this.S.scores); [0, 1].forEach(t => { d[t] = Math.min(max, (top - this.S.scores[t]) * per); }); }
+    return d;
+  }
+  huntDelay(pid) { const H = this.S.hunt, p = this.player(pid); if (!H || !p) return 0; return (this.solo ? H.delays[pid] : H.delays[p.team]) || 0; }
+
   resetItem() {
     const t = this.now();
     // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
     const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
-    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt });
+    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null });
+    if (this.game && this.game.type === 'hunt' && this.S.phase === 'play') {
+      const it = this.item, n = this.huntTrees(), used = this.S.huntUsed || (this.S.huntUsed = []);
+      let free = Array.from({ length: n }, (_, k) => k + 1).filter(x => !used.includes(x)); if (!free.length) { used.length = 0; free = Array.from({ length: n }, (_, k) => k + 1); }
+      const target = free[crypto.randomInt(free.length)]; used.push(target);
+      this.S.hunt = { target, delays: this.huntDelays(it), locks: {} };
+    }
   }
 
   // ---------- Spieler ----------
@@ -207,6 +232,10 @@ class Game {
       const bestMs = Math.min(...valid.filter(x => x.n === bestN).map(x => x.ms));
       PLs.forEach((p, k) => { const x = sc[k];
         mark(p, !!x && bestN > 0 && x.n === bestN && x.ms === bestMs, x ? `${x.n} von ${qs.length} richtig${x.n ? ' · ' + (x.ms / 1000).toFixed(1).replace('.', ',') + ' s' : ''}` : 'keine Antwort'); });
+    } else if (g.type === 'hunt') {
+      const H = S.hunt || {}, tm = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+      res.answer = `Baum ${H.target} · Code ${H.target ? this.huntCode(H.target) : '–'}`;
+      PLs.forEach(p => mark(p, H.winner === p.id, H.winner === p.id ? `gefunden nach ${tm(S.ans[p.id] || 0)}` : '–'));
     } else if (g.type === 'react') {
       res.answer = 'Wer nach dem Signal am schnellsten drückt';
       const ok = PLs.map(p => S.ans[p.id]).filter(v => typeof v === 'number' && v >= 0), best = ok.length ? Math.min(...ok) : null;
@@ -285,7 +314,8 @@ class Game {
       itemWins: S.itemWins, playStart: S.playStart, pauseAt: S.pauseAt, paused: S.paused,
       taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil, fireAt: S.fireAt,
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
-      consts: { REVEAL_MS, TAP_MS, QUICK_SECS }
+      consts: { REVEAL_MS, TAP_MS, QUICK_SECS },
+      hunt: S.hunt ? { target: S.hunt.target, delays: S.hunt.delays, winner: S.hunt.winner || null } : null
     };
     if (role === 'gm') {
       v.games = this.games.map(g => ({ ...g, n: g.items.length, ...this.look(g) }));
@@ -293,6 +323,9 @@ class Game {
       v.melodies = Object.keys(MELODIES);
       v.ans = S.ans;
       v.live = S.live;
+      if (S.hunt) v.hunt.code = this.huntCode(S.hunt.target);
+      // Druckliste für die Bäume, nur wenn eine Baum-Jagd im Ablauf ist
+      if (this.games.some(g => g.type === 'hunt')) v.huntList = Array.from({ length: this.huntTrees() }, (_, k) => [k + 1, this.huntCode(k + 1)]);
     } else {
       v.games = this.games.map((g, k) => this.publicGame(g, k, role));
       if (S.phase === 'reveal' || S.phase === 'result' || S.phase === 'final') v.games[S.g] = { ...v.games[S.g], items: this.games[S.g].items.map(it => { const c = { ...it }; if (role === 'player') delete c.img; return c; }) };
@@ -365,6 +398,18 @@ const PL = {
     else if (isNaN(v) || Math.abs(v - server) > 1500) v = server;
     S.ans[pid] = v < 0 ? -1 : Math.round(v);
   },
+  // Baum-Jagd: Code vom gefundenen Baum eingeben. Der Erste mit dem richtigen Code gewinnt den Durchgang.
+  hunt(pid, code) {
+    const S = this.S, H = S.hunt;
+    if (S.phase !== 'play' || this.game.type !== 'hunt' || !H) return { error: 'Gerade keine Baum-Jagd' };
+    const e = this.elapsed();
+    if (e < this.huntDelay(pid) * 1000 - 500) return { error: 'Du bist noch nicht freigegeben' };
+    if ((H.locks[pid] || 0) > this.now()) return { error: 'Kurz warten, dann nochmal versuchen' };
+    code = String(code ?? '').replace(/\D/g, '');
+    if (code !== this.huntCode(H.target)) { H.locks[pid] = this.now() + HUNT_LOCK_MS; return { error: `Falscher Code. Das ist nicht Baum ${H.target}.` }; }
+    S.ans[pid] = Math.round(e); H.winner = pid;
+    return this.reveal();
+  },
   rename(pid, name) { const p = this.player(pid); name = String(name || '').trim().slice(0, 16); if (!name) return { error: 'Name fehlt' }; if (this.sameName(name, p)) return { error: 'Den Namen gibt es schon' }; p.name = name; }
 };
 
@@ -409,6 +454,12 @@ const GM = {
     S.itemWins[0] += S.res.inc[0]; S.itemWins[1] += S.res.inc[1];
     for (const [id, r] of Object.entries(S.res.players)) if (r.ok) S.pwins[id] = (S.pwins[id] || 0) + 1;
   },
+  huntFound(_, pid) {
+    const S = this.S; if (S.phase !== 'play' || this.game.type !== 'hunt' || !S.hunt) return { error: 'Gerade keine Baum-Jagd' };
+    if (!this.player(pid)) return { error: 'Unbekannter Spieler' };
+    S.ans[pid] = Math.round(this.elapsed()); S.hunt.winner = pid;
+    return this.reveal();
+  },
   liveEval(_, vals) {
     if (this.game.type !== 'live') return { error: 'Falsches Spiel' };
     if (this.solo) this.S.live = (Array.isArray(vals) ? vals : []).filter(id => this.player(id));
@@ -446,7 +497,7 @@ const GM = {
     const keep = arg && arg.keepPlayers;
     const players = keep ? this.S.players : [];
     const rev = this.S.rev;
-    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games: this.S.games };
+    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games: this.S.games, huntSeed: this.S.huntSeed };
   },
   // ---------- Show zusammenstellen (nur vor dem Start) ----------
   lineupAdd(_, id) {
@@ -537,6 +588,11 @@ function cleanItem(type, it, n) {
     // Startreihenfolge mischen, aber nie schon richtig
     let st; do { st = out.list.map((_, k) => k).sort(() => Math.random() - .5); } while (st.every((x, k) => x === k));
     out.start = st;
+  } else if (type === 'hunt') {
+    out.trees = Math.max(10, Math.min(200, Math.round(num(it.trees)) || 60));
+    const per = num(it.perPoint), max = num(it.max);
+    out.perPoint = isNaN(per) ? 3 : Math.max(0, Math.min(20, per));
+    out.max = isNaN(max) ? 60 : Math.max(0, Math.min(300, Math.round(max)));
   } else if (type === 'live') {
     out.unit = str(it.unit, 16) || 'Punkte'; out.seconds = Math.max(10, Math.min(600, Math.round(num(it.seconds)) || 60));
   } else if (type === 'quick') {

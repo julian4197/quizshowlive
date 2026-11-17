@@ -78,6 +78,9 @@
       if (!v) { L.error = 'Bitte eine Antwort eintippen.'; render(); return; }
       if (L.quick[k] !== undefined) return; L.quick[k] = v; L.error = ''; haptic(20); render();
       const r = await send('quick', { k, v }); if (r && r.error && r.error !== 'Schon geantwortet') { delete L.quick[k]; render(); } },
+    async huntCode() { const el = document.getElementById('hc'), v = el ? el.value.replace(/\D/g, '') : '';
+      if (v.length !== 3) { L.error = 'Der Code hat 3 Ziffern.'; render(); return; }
+      L.error = ''; haptic(30); const r = await send('hunt', v); if (r && r.error) { const k = document.getElementById('hc'); if (k) { k.value = ''; k.focus(); } } },
     react() { const ms = Math.round(now() - V.fireAt); haptic(ms < 0 ? 200 : 40); send('react', ms); },
     motion() { askMotion(); },
     drawClear() { pad.strokes = []; paintPad(); },
@@ -132,6 +135,6 @@
   app.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || !fast.has(b.dataset.act)) return; e.preventDefault(); A[b.dataset.act](b.dataset.arg); });
   app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || fast.has(b.dataset.act)) return; const f = A[b.dataset.act]; if (f) f(b.dataset.arg); });
   app.addEventListener('input', e => { if (e.target.id === 'name') L.name = e.target.value; });
-  app.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'name') A.join(); if (e.target.id === 'est') A.est(); if (e.target.id.startsWith('qa-')) A.quickText(e.target.id.slice(3)); });
+  app.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'name') A.join(); if (e.target.id === 'est') A.est(); if (e.target.id.startsWith('qa-')) A.quickText(e.target.id.slice(3)); if (e.target.id === 'hc') A.huntCode(); });
   setInterval(() => { if (V && V.phase === 'play') render(); }, 200);
 })();

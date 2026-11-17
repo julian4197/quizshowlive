@@ -20,7 +20,7 @@ function setup() {
 const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
 test('Inhalte sind vollständig', () => {
-  assert.equal(show.games.length, 13);
+  assert.equal(show.games.length, 14);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
   for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
@@ -198,11 +198,53 @@ test('YouTube-Links im Editor: Link-Formen, Zeiten und Fehler', () => {
 });
 
 test('Gespeicherter alter Ablauf bekommt echte Songs und Filme raten', () => {
-  const oldGames = JSON.parse(JSON.stringify(show.games.filter(x => x.id !== 'filme-raten')));
+  const oldGames = JSON.parse(JSON.stringify(show.games.filter(x => x.id !== 'filme-raten' && x.id !== 'baumjagd')));
   oldGames.find(x => x.id === 'lieder').items = show.extra.find(x => x.id === 'spieluhr').items;
   const g = new Game({ show, themes, state: { players: [], games: oldGames, phase: 'lobby' } });
   assert.ok(g.games.find(x => x.id === 'lieder').items[0].yt);
   assert.equal(g.games[g.games.findIndex(x => x.id === 'lieder') + 1].id, 'filme-raten');
+  assert.equal(g.games.at(-1).id, 'baumjagd');
+});
+
+test('Baum-Jagd: Vorsprung nach Punkten, Code prüfen, falscher Code sperrt kurz', () => {
+  const { g, a, b, clock } = setup();
+  g.S.scores = [10, 4]; // Team 0 (Mia) führt mit 6 Punkten
+  const game = toGame(g, 'hunt');
+  const H = g.S.hunt;
+  assert.ok(H.target >= 1 && H.target <= 60);
+  assert.deepEqual(H.delays, { 0: 0, 1: 18 });
+  const code = g.huntCode(H.target);
+  assert.match(code, /^\d{3}$/);
+  assert.equal(g.view('tv').hunt.code, undefined); assert.equal(g.view('player', a.id).hunt.code, undefined); assert.equal(g.view('gm').hunt.code, code);
+  assert.equal(g.view('gm').huntList.length, 60);
+  // Ben ist noch gesperrt
+  assert.match(g.act('player', b.id, 'hunt', code).error, /noch nicht freigegeben/);
+  clock.add(2000);
+  const wrong = code === '100' ? '101' : '100';
+  assert.match(g.act('player', a.id, 'hunt', wrong).error, /Falscher Code/);
+  assert.match(g.act('player', a.id, 'hunt', code).error, /warten/);
+  clock.add(8000);
+  g.act('player', a.id, 'hunt', code);
+  assert.equal(g.S.phase, 'reveal');
+  assert.equal(g.S.res.players[a.id].ok, true);
+  assert.equal(g.S.itemWins[0], 1);
+  // nächster Durchgang: andere Nummer, Codes bleiben nach Zurücksetzen gleich
+  g.act('gm', null, 'next');
+  assert.notEqual(g.S.hunt.target, H.target);
+  const seed = g.S.huntSeed; g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(g.S.huntSeed, seed);
+  assert.equal(game.items.length, 3);
+});
+
+test('Baum-Jagd Einzelspieler: Wartezeit gedeckelt, Spielleiter kann Fund eintragen', () => {
+  const { g, a, b } = setup();
+  g.act('gm', null, 'mode', 'solo');
+  g.S.pscores = { [a.id]: 40, [b.id]: 0 };
+  toGame(g, 'hunt');
+  assert.equal(g.S.hunt.delays[b.id], 60);
+  assert.equal(g.S.hunt.delays[a.id], 0);
+  g.act('gm', null, 'huntFound', b.id);
+  assert.equal(g.S.res.players[b.id].ok, true);
 });
 
 test('Spieler können keine Spielleiter-Aktionen auslösen', () => {
