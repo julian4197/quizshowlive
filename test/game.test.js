@@ -17,10 +17,11 @@ function setup() {
   const b = g.join(null, 'Ben', 1).player;
   return { g, a, b, clock };
 }
+const start = g => { g.act('gm', null, 'start'); if (g.S.phase === 'break') g.act('gm', null, 'go'); };
 const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
 test('Inhalte sind vollständig', () => {
-  assert.equal(show.games.length, 14);
+  assert.equal(show.games.length, 16);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
   for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
@@ -40,7 +41,7 @@ test('Beitritt: Name nötig, Teams werden ausgeglichen, Token erkennt Spieler wi
 
 test('Fernseher und Handys sehen die Lösung erst bei der Auflösung, Tokens nie', () => {
   const { g, a } = setup();
-  g.act('gm', null, 'start'); g.act('gm', null, 'play');
+  start(g); g.act('gm', null, 'play');
   for (const role of ['tv', 'player']) {
     const v = g.view(role, a.id);
     assert.equal(v.games[0].items[0].a, undefined, role);
@@ -55,7 +56,7 @@ test('Fernseher und Handys sehen die Lösung erst bei der Auflösung, Tokens nie
 
 test('Multiple Choice: richtige Antwort zählt fürs Team, nur eine Antwort pro Spieler', () => {
   const { g, a, b } = setup();
-  g.act('gm', null, 'start'); g.act('gm', null, 'play');
+  start(g); g.act('gm', null, 'play');
   assert.ok(!g.act('player', a.id, 'mc', 0).error);
   assert.ok(g.act('player', a.id, 'mc', 1).error);
   assert.ok(g.act('player', b.id, 'mc', 7).error, 'ungültige Option');
@@ -68,15 +69,17 @@ test('Multiple Choice: richtige Antwort zählt fürs Team, nur eine Antwort pro 
 
 test('Wertung: Spiel n bringt n Punkte, nach dem letzten Spiel kommt das Finale', () => {
   const { g } = setup();
-  g.act('gm', null, 'start');
+  start(g);
   g.act('gm', null, 'skip');
   assert.equal(g.S.g, 1);
   g.act('gm', null, 'play'); g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); g.act('gm', null, 'reveal'); g.act('gm', null, 'next');
   assert.equal(g.S.phase, 'result');
   g.act('gm', null, 'award', 1);
   assert.deepEqual(g.S.scores, [0, 2]);
-  for (let k = 2; k < g.games.length; k++) { g.act('gm', null, 'skip'); }
+  let breaks = 0;
+  for (let k = 2; k < g.games.length; k++) { if (g.S.phase === 'break') { breaks++; assert.ok(g.games[g.S.g].block); g.act('gm', null, 'go'); } assert.equal(g.S.phase, 'intro'); g.act('gm', null, 'skip'); }
   assert.equal(g.S.phase, 'final');
+  assert.equal(breaks, g.games.filter((x, k) => k >= 3 && x.block).length);
 });
 
 test('Buzzer: erster gewinnt, falsch sperrt, Bild pausiert solange', () => {
@@ -197,13 +200,20 @@ test('YouTube-Links im Editor: Link-Formen, Zeiten und Fehler', () => {
   assert.equal(cleanItems('music', [{ melody: 'stille', o, a: 1 }])[0].melody, 'stille');
 });
 
-test('Gespeicherter alter Ablauf bekommt echte Songs und Filme raten', () => {
-  const oldGames = JSON.parse(JSON.stringify(show.games.filter(x => x.id !== 'filme-raten' && x.id !== 'baumjagd')));
+test('Gespeicherter alter Ablauf bekommt echte Songs, Filme raten, neue Spiele und Blöcke', () => {
+  const OLD = 'welt leichte5 lieder wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm'.split(' ');
+  const oldGames = OLD.map(id => { const x = JSON.parse(JSON.stringify(show.games.find(y => y.id === id))); delete x.block; return x; });
   oldGames.find(x => x.id === 'lieder').items = show.extra.find(x => x.id === 'spieluhr').items;
+  oldGames.find(x => x.id === 'welt').items[0].q = 'Eigene Frage';
   const g = new Game({ show, themes, state: { players: [], games: oldGames, phase: 'lobby' } });
   assert.ok(g.games.find(x => x.id === 'lieder').items[0].yt);
-  assert.equal(g.games[g.games.findIndex(x => x.id === 'lieder') + 1].id, 'filme-raten');
+  assert.deepEqual(g.games.map(x => x.id), show.games.map(x => x.id));
+  assert.deepEqual(g.games.map(x => x.block || ''), show.games.map(x => x.block || ''));
+  assert.equal(g.games[0].items[0].q, 'Eigene Frage');
   assert.equal(g.games.at(-1).id, 'baumjagd');
+  // Selbst umgestellter Ablauf bleibt, wie er ist
+  const mine = [oldGames[2], oldGames[0]].map(x => JSON.parse(JSON.stringify(x)));
+  assert.deepEqual(new Game({ show, themes, state: { players: [], games: mine, phase: 'lobby' } }).games.map(x => x.id), ['lieder', 'welt']);
 });
 
 test('Baum-Jagd: Vorsprung nach Punkten, Code prüfen, falscher Code sperrt kurz', () => {
@@ -256,7 +266,7 @@ test('Spieler können keine Spielleiter-Aktionen auslösen', () => {
 
 test('Zurücksetzen mit gleichen Spielern behält die Spieler', () => {
   const { g } = setup();
-  g.act('gm', null, 'start'); g.act('gm', null, 'fix', { t: 0, d: 3 });
+  start(g); g.act('gm', null, 'fix', { t: 0, d: 3 });
   g.act('gm', null, 'reset', { keepPlayers: true });
   assert.equal(g.S.phase, 'lobby');
   assert.deepEqual(g.S.scores, [0, 0]);
@@ -267,7 +277,7 @@ test('Zurücksetzen mit gleichen Spielern behält die Spieler', () => {
 
 test('Gespeicherter Zustand wird wieder geladen', () => {
   const { g } = setup();
-  g.act('gm', null, 'start'); g.act('gm', null, 'theme', 'winter');
+  start(g); g.act('gm', null, 'theme', 'winter');
   const copy = JSON.parse(JSON.stringify(g.S));
   const h = new Game({ show, themes, state: copy });
   assert.equal(h.S.phase, 'intro');
@@ -288,7 +298,7 @@ test('Ablauf: Spiele dazunehmen, sortieren, entfernen, nur vor dem Start', () =>
   assert.equal(g.games.length, n);
   assert.ok(g.act('gm', null, 'lineupAdd', 'gibtsnicht').error);
   assert.equal(g.view('gm').show.total, n);
-  g.act('gm', null, 'start');
+  start(g);
   assert.ok(g.act('gm', null, 'lineupAdd', 'filme').error);
   g.act('gm', null, 'reset', { keepPlayers: true });
   assert.equal(g.games.length, n, 'Zurücksetzen behält den Ablauf');
@@ -307,7 +317,7 @@ test('Eigene Fragen: werden geprüft und gespeichert, Lösungen bleiben geheim',
   assert.deepEqual(g.games[s].items[0].list, ['A', 'B', 'C']);
   assert.ok(g.games[s].items[0].start.some((x, j) => x !== j));
   const q = g.games.findIndex(x => x.type === 'quick');
-  g.act('gm', null, 'start'); g.act('gm', null, 'jump', q); g.act('gm', null, 'play');
+  start(g); g.act('gm', null, 'jump', q); g.act('gm', null, 'play');
   const tv = JSON.stringify(g.view('tv').games[q].items);
   assert.ok(!tv.includes('"a":'), 'Fernseher sieht keine Lösungen der Schnellrunde');
   assert.ok(g.act('gm', null, 'gameSave', { k: q, items: [{}] }).error, 'laufendes Spiel ist gesperrt');
@@ -396,7 +406,7 @@ test('Schneekugel: Schütteln zählt wie Tippen, aber gedeckelt', () => {
 test('Jeder gegen jeden: Runden zählen pro Person, Punkte gehen an Spieler', () => {
   const { g, a, b } = setup();
   assert.ok(g.act('gm', null, 'mode', 'solo').ok);
-  g.act('gm', null, 'start');
+  start(g);
   assert.ok(g.act('gm', null, 'mode', 'teams').error, 'nur in der Lobby');
   const k = g.games.findIndex(x => x.type === 'tf');
   g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
@@ -442,7 +452,7 @@ test('Offline-Spieler in der Lobby auf einmal entfernen', () => {
   assert.deepEqual(r.kickedMany, [b.id]);
   assert.deepEqual(g.S.players.map(p => p.id), [a.id]);
   assert.match(g.act('gm', null, 'kickOffline').error, /verbunden/);
-  g.act('gm', null, 'start');
+  start(g);
   assert.match(g.act('gm', null, 'kickOffline').error, /vor dem Start/);
 });
 
@@ -460,4 +470,131 @@ test('Einzelspieler sehen Regeln ohne Teams, Live-Spiele haben eigene Symbole', 
   g.act('gm', null, 'gameSave', { k, title: 'X', rules: 'Meine Regeln', items: g.games[k].items });
   assert.equal(g.view('tv').games[k].shownRules, 'Meine Regeln');
   for (const x of [...show.games, ...show.extra]) assert.doesNotMatch(x.rulesSolo || '', /Team/);
+});
+
+test('Blöcke: Pause mit Zwischenstand vor jedem Block, Spielleiter legt Blöcke fest', () => {
+  const { g } = setup();
+  assert.ok(g.games[0].block);
+  g.act('gm', null, 'lineupBlock', { k: 1, name: 'Extra' });
+  assert.equal(g.games[1].block, 'Extra');
+  g.act('gm', null, 'lineupBlock', { k: 1, name: '' });
+  assert.equal(g.games[1].block, undefined);
+  g.act('gm', null, 'start');
+  assert.equal(g.S.phase, 'break');
+  assert.equal(g.view('tv').games[0].block, g.games[0].block);
+  assert.ok(g.act('gm', null, 'play').error);
+  g.act('gm', null, 'go');
+  assert.equal(g.S.phase, 'intro');
+  assert.ok(g.act('gm', null, 'lineupBlock', { k: 2, name: 'x' }).error);
+  // Punkte bleiben Spiel n = n Punkte, auch mit Pausen
+  const k = g.games.findIndex((x, j) => j > 0 && x.block);
+  g.act('gm', null, 'jump', k - 1); g.act('gm', null, 'award', 0);
+  assert.equal(g.S.scores[0], k);
+  assert.equal(g.S.phase, 'break');
+  // Vor dem Finale: Vorschau auf die Wartezeiten
+  const f = g.games.findIndex(x => x.type === 'hunt');
+  g.S.scores = [5, 1]; g.act('gm', null, 'jump', f - 1); g.act('gm', null, 'award', null);
+  assert.equal(g.S.phase, 'break');
+  assert.deepEqual(g.view('tv').huntPreview, { 0: 0, 1: 12 });
+});
+
+test('Montagsmaler: Maler sieht den Begriff, malt live, andere buzzern', () => {
+  const { g, a, b } = setup();
+  const c = g.join(null, 'Cem', 0).player, d = g.join(null, 'Dana', 1).player;
+  toGame(g, 'draw');
+  const D = g.S.draw, painter = g.player(D.painter), word = g.item.a;
+  assert.equal(painter.team, 0); // Runde 1: Team 0 malt
+  const other = [a, b, c, d].find(p => p.id !== painter.id && p.team === 0);
+  assert.equal(g.view('player', painter.id).draw.word, word);
+  assert.equal(g.view('player', other.id).draw.word, undefined);
+  assert.equal(g.view('tv').draw.word, undefined);
+  assert.ok(!JSON.stringify(g.view('tv')).includes(word));
+  assert.ok(!JSON.stringify(g.view('player', b.id)).includes(word));
+  assert.equal(g.view('gm').draw.word, word);
+  assert.ok(g.act('player', other.id, 'strokes', [[1, 2, 3, 4]]).error);
+  assert.ok(g.act('player', painter.id, 'strokes', [[1, 2, 3, 4]]).quiet);
+  assert.deepEqual(g.view('tv').draw.st, [[1, 2, 3, 4]]);
+  assert.ok(g.act('player', painter.id, 'buzz').error);
+  g.act('player', b.id, 'buzz'); g.act('gm', null, 'judge', false);
+  g.act('player', other.id, 'buzz'); g.act('gm', null, 'judge', true);
+  assert.equal(g.S.phase, 'reveal');
+  assert.equal(g.S.res.answer, word);
+  assert.deepEqual(g.S.itemWins, [1, 0]);
+  assert.equal(g.S.res.players[painter.id].ok, false);
+  // Runde 2: das andere Team malt
+  g.act('gm', null, 'next');
+  assert.equal(g.player(g.S.draw.painter).team, 1);
+  const p2 = g.S.draw.painter; g.act('gm', null, 'drawSwap');
+  assert.notEqual(g.S.draw.painter, p2);
+  assert.equal(g.player(g.S.draw.painter).team, 1);
+});
+
+test('Montagsmaler Einzelspieler: Maler und Rater bekommen die Runde, alle falsch löst auf', () => {
+  const { g, a, b } = setup();
+  g.act('gm', null, 'mode', 'solo');
+  const c = g.join(null, 'Cem', null).player;
+  toGame(g, 'draw');
+  const pa = g.S.draw.painter, rest = [a, b, c].filter(p => p.id !== pa);
+  g.act('player', rest[0].id, 'buzz'); g.act('gm', null, 'judge', true);
+  assert.equal(g.S.res.players[pa].ok, true);
+  assert.equal(g.S.res.players[rest[0].id].ok, true);
+  g.act('gm', null, 'next');
+  const pb = g.S.draw.painter; assert.notEqual(pb, pa);
+  const r2 = [a, b, c].filter(p => p.id !== pb);
+  for (const p of r2) { g.act('player', p.id, 'buzz'); g.act('gm', null, 'judge', false); }
+  assert.equal(g.S.phase, 'reveal');
+  assert.equal(g.S.res.players[pb].ok, false);
+});
+
+test('Wer war\'s?: schreiben, eine Antwort raten, Autor bleibt geheim bis zur Auflösung', () => {
+  const { g, a, b } = setup();
+  const c = g.join(null, 'Cem', 0).player;
+  toGame(g, 'who');
+  assert.equal(g.S.who.stage, 'write');
+  assert.ok(g.act('gm', null, 'reveal').error);
+  assert.ok(g.act('player', a.id, 'whoWrite', '  ').error);
+  g.act('player', a.id, 'whoWrite', 'Socken mit Rentieren');
+  assert.ok(g.act('player', a.id, 'whoWrite', 'nochmal').error);
+  assert.deepEqual(g.view('tv').who.wrote, [a.id]);
+  assert.ok(!JSON.stringify(g.view('tv')).includes('Socken'));
+  g.act('player', b.id, 'whoWrite', 'Ein Bügeleisen');
+  g.act('player', c.id, 'whoWrite', 'Gar nichts');
+  // alle haben geschrieben: es geht automatisch weiter
+  const W = g.S.who; assert.equal(W.stage, 'guess');
+  const au = W.author, text = W.texts[au];
+  assert.equal(g.view('tv').who.text, text);
+  assert.equal(g.view('tv').who.author, undefined);
+  assert.equal(g.view('player', au).who.isAuthor, true);
+  assert.equal(g.view('player', [a, b, c].find(p => p.id !== au).id).who.isAuthor, false);
+  assert.equal(g.view('player', b.id).who.author, undefined);
+  assert.equal(g.view('player', b.id).who.texts, undefined);
+  assert.ok(g.act('player', au, 'whoPick', a.id).error);
+  const others = [a, b, c].filter(p => p.id !== au);
+  assert.ok(g.act('player', others[0].id, 'whoPick', others[0].id).error);
+  g.act('player', others[0].id, 'whoPick', au);
+  g.act('player', others[1].id, 'whoPick', others[0].id);
+  g.act('gm', null, 'reveal');
+  const R = g.S.res;
+  assert.equal(R.players[others[0].id].ok, true);
+  assert.equal(R.players[others[1].id].ok, false);
+  assert.equal(R.players[au].ok, false);
+  assert.equal(g.view('tv').who.author, au);
+  // Nächste Runde: jemand anderes ist dran, wenn möglich
+  g.act('gm', null, 'next');
+  [a, b, c].forEach(p => g.act('player', p.id, 'whoWrite', 'x' + p.name));
+  assert.notEqual(g.S.who.author, au);
+  // Niemand erkennt den Autor: Runde für den Autor
+  g.act('gm', null, 'reveal');
+  assert.equal(g.S.res.players[g.S.who.author].ok, true);
+});
+
+test('Editor: Montagsmaler und Wer war\'s? prüfen ihre Felder', () => {
+  const { g } = setup();
+  const k = g.games.findIndex(x => x.type === 'draw'), w = g.games.findIndex(x => x.type === 'who');
+  assert.ok(g.act('gm', null, 'gameSave', { k, items: [{ a: '' }] }).error);
+  g.act('gm', null, 'gameSave', { k, items: [{ a: 'Kerze', secs: 500 }] });
+  assert.deepEqual(g.games[k].items, [{ a: 'Kerze', secs: 180 }]);
+  assert.ok(g.act('gm', null, 'gameSave', { k: w, items: [{ q: '' }] }).error);
+  g.act('gm', null, 'gameSave', { k: w, items: [{ q: 'Lieblingsplätzchen?' }] });
+  assert.deepEqual(g.games[w].items, [{ q: 'Lieblingsplätzchen?' }]);
 });

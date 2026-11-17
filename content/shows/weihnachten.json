@@ -33,7 +33,30 @@
         }
       ],
       "img": "/assets/games/mc.webp",
-      "id": "welt"
+      "id": "welt",
+      "block": "Aufwärmen"
+    },
+    {
+      "type": "tf",
+      "title": "Wahr oder gelogen",
+      "cat": "Quiz",
+      "rules": "Stimmt die Behauptung oder ist sie gelogen? Schnell entscheiden.",
+      "items": [
+        {
+          "q": "„Stille Nacht“ wurde 1818 in Österreich zum ersten Mal gesungen.",
+          "a": true
+        },
+        {
+          "q": "Der Weihnachtsmann trägt Rot, weil eine Limonaden-Werbung ihn erfunden hat.",
+          "a": false
+        },
+        {
+          "q": "Lametta wurde früher aus echtem Silber hergestellt.",
+          "a": true
+        }
+      ],
+      "id": "wahr",
+      "img": "/assets/games/tf.webp"
     },
     {
       "id": "leichte5",
@@ -230,7 +253,8 @@
           ],
           "a": 1
         }
-      ]
+      ],
+      "block": "Musik & Film"
     },
     {
       "id": "filme-raten",
@@ -294,59 +318,6 @@
       ]
     },
     {
-      "type": "tf",
-      "title": "Wahr oder gelogen",
-      "cat": "Quiz",
-      "rules": "Stimmt die Behauptung oder ist sie gelogen? Schnell entscheiden.",
-      "items": [
-        {
-          "q": "„Stille Nacht“ wurde 1818 in Österreich zum ersten Mal gesungen.",
-          "a": true
-        },
-        {
-          "q": "Der Weihnachtsmann trägt Rot, weil eine Limonaden-Werbung ihn erfunden hat.",
-          "a": false
-        },
-        {
-          "q": "Lametta wurde früher aus echtem Silber hergestellt.",
-          "a": true
-        }
-      ],
-      "id": "wahr",
-      "img": "/assets/games/tf.webp"
-    },
-    {
-      "id": "plaetzchen",
-      "type": "react",
-      "title": "Plätzchen-Alarm",
-      "cat": "Reaktion",
-      "rules": "Die Plätzchen sind im Ofen. Sobald es „Jetzt!“ heißt, drückt so schnell ihr könnt. Wer zu früh drückt, verbrennt sie.",
-      "items": [
-        {},
-        {},
-        {}
-      ]
-    },
-    {
-      "type": "buzz",
-      "title": "Schnell gebuzzert",
-      "cat": "Quiz",
-      "rules": "Wer zuerst buzzert, antwortet laut. Ist es falsch, darf das andere Team.",
-      "rulesSolo": "Wer zuerst buzzert, antwortet laut. Ist es falsch, dürfen die anderen.",
-      "items": [
-        {
-          "q": "In welcher finnischen Stadt hat der Weihnachtsmann sein offizielles Dorf?",
-          "a": "Rovaniemi"
-        },
-        {
-          "q": "Wer schrieb die Musik zum Ballett „Der Nussknacker“?",
-          "a": "Pjotr Tschaikowsky"
-        }
-      ],
-      "id": "buzzer",
-      "img": "/assets/games/buzz.webp"
-    },
-    {
       "type": "reveal",
       "title": "Wer steckt dahinter?",
       "cat": "Bilderrätsel",
@@ -378,6 +349,64 @@
       "id": "figuren"
     },
     {
+      "id": "montagsmaler",
+      "type": "draw",
+      "title": "Weihnachts-Montagsmaler",
+      "cat": "Malen & Raten",
+      "icon": "draw",
+      "rules": "Eine Person malt auf dem Handy, das Bild erscheint live auf dem Fernseher. Wer den Begriff zuerst erkennt, buzzert und sagt ihn laut. Die Malerin oder der Maler wechselt jede Runde, das Team abwechselnd.",
+      "rulesSolo": "Eine Person malt auf dem Handy, das Bild erscheint live auf dem Fernseher. Wer den Begriff zuerst erkennt, buzzert und sagt ihn laut. Richtig geraten: Runde für den Rater und für den Maler.",
+      "items": [
+        {
+          "a": "Schneemann",
+          "secs": 60
+        },
+        {
+          "a": "Rentier",
+          "secs": 60
+        },
+        {
+          "a": "Lebkuchenhaus",
+          "secs": 60
+        },
+        {
+          "a": "Adventskranz",
+          "secs": 60
+        },
+        {
+          "a": "Weihnachtsmann im Kamin",
+          "secs": 75
+        },
+        {
+          "a": "Zuckerstange",
+          "secs": 60
+        }
+      ],
+      "block": "Kreativ"
+    },
+    {
+      "id": "werwars",
+      "type": "who",
+      "title": "Wer war's?",
+      "cat": "Familie & Freunde",
+      "icon": "who",
+      "rules": "Alle beantworten heimlich eine Frage auf dem Handy. Dann zeigt der Fernseher eine Antwort, und alle raten, wer sie geschrieben hat. Richtig geraten gibt die Runde. Erkennt dich niemand, gewinnst du die Runde.",
+      "items": [
+        {
+          "q": "Was war das schlimmste Geschenk, das du je bekommen hast?"
+        },
+        {
+          "q": "Was isst du an Weihnachten am liebsten?"
+        },
+        {
+          "q": "Welches Weihnachtslied kannst du nicht mehr hören?"
+        },
+        {
+          "q": "Was war dein größter Weihnachtswunsch als Kind?"
+        }
+      ]
+    },
+    {
       "type": "estimate",
       "title": "Schätzen",
       "cat": "Schätzen",
@@ -395,18 +424,8 @@
         }
       ],
       "img": "/assets/games/estimate.webp",
-      "id": "schaetzen"
-    },
-    {
-      "type": "stop10",
-      "title": "Stopp bei 10",
-      "cat": "Handy-Geschick",
-      "rules": "Die Uhr läuft los und verschwindet nach 3 Sekunden. Tippt genau bei 10,00 Sekunden auf Stopp.",
-      "items": [
-        {}
-      ],
-      "id": "stopp10",
-      "img": "/assets/games/stop10.webp"
+      "id": "schaetzen",
+      "block": "Köpfchen"
     },
     {
       "type": "sort",
@@ -441,6 +460,49 @@
       ],
       "img": "/assets/games/sort.webp",
       "id": "zeitstrahl"
+    },
+    {
+      "type": "stop10",
+      "title": "Stopp bei 10",
+      "cat": "Handy-Geschick",
+      "rules": "Die Uhr läuft los und verschwindet nach 3 Sekunden. Tippt genau bei 10,00 Sekunden auf Stopp.",
+      "items": [
+        {}
+      ],
+      "id": "stopp10",
+      "img": "/assets/games/stop10.webp"
+    },
+    {
+      "id": "plaetzchen",
+      "type": "react",
+      "title": "Plätzchen-Alarm",
+      "cat": "Reaktion",
+      "rules": "Die Plätzchen sind im Ofen. Sobald es „Jetzt!“ heißt, drückt so schnell ihr könnt. Wer zu früh drückt, verbrennt sie.",
+      "items": [
+        {},
+        {},
+        {}
+      ],
+      "block": "Action"
+    },
+    {
+      "type": "buzz",
+      "title": "Schnell gebuzzert",
+      "cat": "Quiz",
+      "rules": "Wer zuerst buzzert, antwortet laut. Ist es falsch, darf das andere Team.",
+      "rulesSolo": "Wer zuerst buzzert, antwortet laut. Ist es falsch, dürfen die anderen.",
+      "items": [
+        {
+          "q": "In welcher finnischen Stadt hat der Weihnachtsmann sein offizielles Dorf?",
+          "a": "Rovaniemi"
+        },
+        {
+          "q": "Wer schrieb die Musik zum Ballett „Der Nussknacker“?",
+          "a": "Pjotr Tschaikowsky"
+        }
+      ],
+      "id": "buzzer",
+      "img": "/assets/games/buzz.webp"
     },
     {
       "type": "tap",
@@ -491,7 +553,8 @@
           "perPoint": 3,
           "max": 60
         }
-      ]
+      ],
+      "block": "Finale"
     }
   ],
   "extra": [

@@ -4,7 +4,7 @@ const crypto = require('crypto');
 
 const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react'];
 const PUSH_TYPES = ['tap', 'shake'];
-const BUZZ_TYPES = ['buzz', 'reveal'];
+const BUZZ_TYPES = ['buzz', 'reveal', 'draw'];
 const REVEAL_MS = 24000;
 const TAP_MS = 10000;
 const QUICK_SECS = 20; // Standard-Zeit pro Frage bei den 5 Leichten (zum Eintippen)
@@ -15,6 +15,9 @@ const MAX_TAPS_PER_SEC = 25;
 const MAX_PLAYERS = 40;
 // Baum-Jagd: Mini-Bäume mit Nummer und geheimem Code unter dem Fuß
 const HUNT_LOCK_MS = 8000; // nach falschem Code kurz warten, damit niemand Codes durchprobiert
+const DRAW_SECS = 60; // Montagsmaler: Standardzeit pro Begriff
+// Frühere Standard-Abläufe. Ist der gespeicherte Ablauf einer davon, bekommt er die neue Reihenfolge mit Blöcken.
+const OLD_DEFAULTS = ['welt leichte5 lieder filme-raten wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm baumjagd'];
 
 // Spieluhr-Melodien: gemeinfreie Lieder, selbst notiert. Der Server kennt sie, damit er die Spieldauer für die TV-Anzeige berechnen kann.
 const MELODIES = {
@@ -57,7 +60,7 @@ const num = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? 
 function fresh(themeKey, mode) {
   return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
-    taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [] };
+    taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [], draw: null, drawn: [], who: null, whoUsed: [] };
 }
 
 class Game {
@@ -88,6 +91,11 @@ class Game {
     // Unveränderter Standard-Ablauf: Baum-Jagd als Finale anhängen
     const hunt = this.library.find(g => g.id === 'baumjagd');
     if (hunt && this.S.phase === 'lobby' && this.S.games.map(g => g.id).join(' ') === 'welt leichte5 lieder filme-raten wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm') this.S.games.push(clone(hunt));
+    // Standard-Ablauf von gestern: neue Reihenfolge in Blöcken, neue Spiele dazu. Eigene Fragen in vorhandenen Spielen bleiben.
+    if (this.S.phase === 'lobby' && OLD_DEFAULTS.includes(this.S.games.map(g => g.id).join(' '))) {
+      const old = this.S.games;
+      this.S.games = show.games.map(g => { const o = old.find(x => x.id === g.id); const n = o ? { ...o } : clone(g); if (g.block) n.block = g.block; else delete n.block; return n; });
+    }
     if (this.S.g >= this.S.games.length) this.S.g = 0;
     // Der Schlüssel für die Baum-Codes bleibt über Neustarts gleich, damit gedruckte Bäume gültig bleiben
     if (!this.S.huntSeed) this.S.huntSeed = crypto.randomBytes(8).toString('hex');
@@ -120,14 +128,33 @@ class Game {
     const t = this.now();
     // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
     const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
-    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null });
+    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null });
     if (this.game && this.game.type === 'hunt' && this.S.phase === 'play') {
       const it = this.item, n = this.huntTrees(), used = this.S.huntUsed || (this.S.huntUsed = []);
       let free = Array.from({ length: n }, (_, k) => k + 1).filter(x => !used.includes(x)); if (!free.length) { used.length = 0; free = Array.from({ length: n }, (_, k) => k + 1); }
       const target = free[crypto.randomInt(free.length)]; used.push(target);
       this.S.hunt = { target, delays: this.huntDelays(it), locks: {} };
     }
+    if (this.game && this.game.type === 'draw' && this.S.phase === 'play') this.S.draw = { painter: this.pickPainter(), st: [] };
+    if (this.game && this.game.type === 'who' && this.S.phase === 'play') this.S.who = { stage: 'write', texts: {}, author: null };
   }
+
+  // Montagsmaler: wer malt? Im Teammodus abwechselnd die Teams, sonst reihum. Wer am seltensten dran war, kommt zuerst.
+  pickPainter(skip) {
+    const J = this.joined().filter(p => p.online !== false || !this.joined().some(x => x.online));
+    let pool = this.solo ? J : J.filter(p => p.team === this.S.i % 2);
+    if (!pool.length) pool = J;
+    if (pool.length > 1 && skip) pool = pool.filter(p => p.id !== skip);
+    if (!pool.length) return null;
+    const used = this.S.drawn || (this.S.drawn = []), cnt = p => used.filter(x => x === p.id).length;
+    const least = Math.min(...pool.map(cnt)), cand = pool.filter(p => cnt(p) === least);
+    const pick = cand[crypto.randomInt(cand.length)];
+    used.push(pick.id);
+    return pick.id;
+  }
+  drawSecs() { return Math.max(15, Math.min(180, Number(this.item.secs) || DRAW_SECS)); }
+  // Spiel k beginnt einen neuen Block (Name) oder nicht (null)
+  blockAt(k) { const g = this.games[k]; return g && g.block ? g.block : null; }
 
   // ---------- Spieler ----------
   // Gleicher Name? Groß/klein und Leerzeichen zählen nicht
@@ -201,8 +228,18 @@ class Game {
       if (t !== null) S.scores[t] += S.g + 1;
       S.gameWinners[S.g] = t;
     }
-    if (S.g < this.games.length - 1) { S.g++; S.i = 0; S.itemWins = [0, 0]; S.pwins = {}; S.phase = 'intro'; this.resetItem(); }
+    if (S.g < this.games.length - 1) { S.g++; S.i = 0; S.itemWins = [0, 0]; S.pwins = {}; S.phase = this.blockAt(S.g) ? 'break' : 'intro'; this.resetItem(); }
     else S.phase = 'final';
+  }
+
+  // Wer war's?: eine Antwort zufällig auswählen (bevorzugt von jemandem, der noch nicht dran war) und zum Raten zeigen
+  whoShow() {
+    const S = this.S, Wh = S.who;
+    if (S.phase !== 'play' || this.game.type !== 'who' || !Wh || Wh.stage !== 'write') return { error: 'Gerade nichts zu zeigen' };
+    const ids = Object.keys(Wh.texts).filter(id => this.player(id)); if (!ids.length) return { error: 'Noch hat niemand geschrieben' };
+    const used = S.whoUsed || (S.whoUsed = []), fresh = ids.filter(id => !used.includes(id)), pool = fresh.length ? fresh : ids;
+    Wh.author = pool[crypto.randomInt(pool.length)]; used.push(Wh.author);
+    Wh.stage = 'guess'; S.ans = {}; S.playStart = this.now();
   }
 
   evaluate() {
@@ -215,6 +252,19 @@ class Game {
     } else if (g.type === 'tf') {
       res.answer = it.a ? 'Wahr' : 'Gelogen';
       PLs.forEach(p => { const v = S.ans[p.id]; mark(p, v === it.a, v === undefined ? 'keine Antwort' : (v ? 'Wahr' : 'Gelogen')); });
+    } else if (g.type === 'draw') {
+      const D = S.draw || {}, pa = this.player(D.painter), got = PLs.some(p => S.ans[p.id] === true);
+      res.answer = it.a; res.painter = D.painter || null;
+      PLs.forEach(p => { if (p.id === D.painter) { if (this.solo) mark(p, got, got ? 'hat gemalt, wurde erraten' : 'hat gemalt, keiner kam drauf'); else res.players[p.id] = { ok: false, text: 'hat gemalt' }; return; }
+        const v = S.ans[p.id]; mark(p, v === true, v === undefined ? 'nicht gebuzzert' : v ? 'richtig geraten' : 'falsch geraten'); });
+      if (pa && !this.solo && !got) res.players[pa.id].text = 'hat gemalt, keiner kam drauf';
+    } else if (g.type === 'who') {
+      const Wh = S.who || {}, au = this.player(Wh.author);
+      res.answer = au ? `Das war ${au.name}` : 'Niemand hat etwas geschrieben';
+      res.text = Wh.author ? Wh.texts[Wh.author] : ''; res.author = Wh.author || null;
+      const right = PLs.filter(p => p.id !== Wh.author && S.ans[p.id] === Wh.author);
+      PLs.forEach(p => { if (p.id === Wh.author) { mark(p, !right.length, right.length ? `wurde von ${right.length} erkannt` : 'hat alle reingelegt'); return; }
+        const v = S.ans[p.id], q = v && this.player(v); mark(p, v === Wh.author, v === undefined ? 'keine Antwort' : 'getippt: ' + (q ? q.name : '?')); });
     } else if (BUZZ_TYPES.includes(g.type)) {
       res.answer = it.a;
       PLs.forEach(p => { const v = S.ans[p.id]; mark(p, v === true, v === undefined ? 'nicht gebuzzert' : (v ? 'richtig beantwortet' : 'falsch beantwortet')); });
@@ -293,7 +343,7 @@ class Game {
 
   publicGame(g, k, role) {
     const cur = k === this.S.g;
-    const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, ...this.look(g) };
+    const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, block: g.block || null, ...this.look(g) };
     if (cur) out.items = g.items.map(it => {
       const c = { ...it }; delete c.a; delete c.years;
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
@@ -315,8 +365,12 @@ class Game {
       taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil, fireAt: S.fireAt,
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
       consts: { REVEAL_MS, TAP_MS, QUICK_SECS },
-      hunt: S.hunt ? { target: S.hunt.target, delays: S.hunt.delays, winner: S.hunt.winner || null } : null
+      hunt: S.hunt ? { target: S.hunt.target, delays: S.hunt.delays, winner: S.hunt.winner || null } : null,
+      draw: S.draw ? { painter: S.draw.painter, st: S.draw.st, secs: this.drawSecs() } : null,
+      who: S.who ? { stage: S.who.stage, wrote: Object.keys(S.who.texts), text: S.who.author ? S.who.texts[S.who.author] : '' } : null
     };
+    // Pause vor einem Block mit Baum-Jagd: schon mal zeigen, wer wie lange warten müsste
+    if (S.phase === 'break') { for (let k = S.g; k < this.games.length && (k === S.g || !this.blockAt(k)); k++) if (this.games[k].type === 'hunt') { v.huntPreview = this.huntDelays(this.games[k].items[0] || {}); break; } }
     if (role === 'gm') {
       v.games = this.games.map(g => ({ ...g, n: g.items.length, ...this.look(g) }));
       v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, ...this.look(g) }));
@@ -324,12 +378,18 @@ class Game {
       v.ans = S.ans;
       v.live = S.live;
       if (S.hunt) v.hunt.code = this.huntCode(S.hunt.target);
+      if (S.draw) v.draw.word = this.item.a;
+      if (S.who) { v.who.author = S.who.author; v.who.texts = S.who.texts; }
       // Druckliste für die Bäume, nur wenn eine Baum-Jagd im Ablauf ist
       if (this.games.some(g => g.type === 'hunt')) v.huntList = Array.from({ length: this.huntTrees() }, (_, k) => [k + 1, this.huntCode(k + 1)]);
     } else {
       v.games = this.games.map((g, k) => this.publicGame(g, k, role));
       if (S.phase === 'reveal' || S.phase === 'result' || S.phase === 'final') v.games[S.g] = { ...v.games[S.g], items: this.games[S.g].items.map(it => { const c = { ...it }; if (role === 'player') delete c.img; return c; }) };
-      if (role === 'player') { v.me = pid; v.myAns = S.ans[pid]; }
+      if (role === 'player') { v.me = pid; v.myAns = S.ans[pid];
+        // Nur der Maler sieht den Begriff, nur der Autor weiß, dass es seine Antwort ist
+        if (S.draw && S.draw.painter === pid && S.phase === 'play') v.draw.word = this.item.a;
+        if (S.who) { v.who.mine = S.who.texts[pid] || ''; v.who.isAuthor = S.who.author === pid; } }
+      if (S.who && (S.phase === 'reveal' || S.phase === 'result')) v.who.author = S.who.author;
     }
     return v;
   }
@@ -357,6 +417,7 @@ const PL = {
     const S = this.S;
     if (S.phase !== 'play' || !BUZZ_TYPES.includes(this.game.type)) return { error: 'Gerade kein Buzzer' };
     if (S.buzz || S.locked.includes(pid)) return { error: 'Zu spät' };
+    if (S.draw && S.draw.painter === pid) return { error: 'Du malst gerade' };
     S.buzz = pid; S.pauseAt = this.now();
     return { ok: true, buzzed: true };
   },
@@ -410,12 +471,47 @@ const PL = {
     S.ans[pid] = Math.round(e); H.winner = pid;
     return this.reveal();
   },
+  // Montagsmaler: der Maler schickt seine Striche, der Fernseher zeigt sie live
+  strokes(pid, st) {
+    const S = this.S, D = S.draw;
+    if (S.phase !== 'play' || this.game.type !== 'draw' || !D) return { error: 'Gerade nichts zu malen' };
+    if (D.painter !== pid) return { error: 'Du malst gerade nicht' };
+    const c = Array.isArray(st) && !st.length ? [] : cleanDrawing(st); if (!c) return { error: 'Zeichnung ist zu groß' };
+    D.st = c; return { ok: true, quiet: true };
+  },
+  // Wer war's?: erst schreibt jeder eine Antwort, dann raten alle, von wem die gezeigte stammt
+  whoWrite(pid, text) {
+    const S = this.S, Wh = S.who;
+    if (S.phase !== 'play' || this.game.type !== 'who' || !Wh || Wh.stage !== 'write') return { error: 'Gerade nichts zu schreiben' };
+    text = String(text ?? '').trim().replace(/\s+/g, ' ').slice(0, 80); if (!text) return { error: 'Bitte etwas schreiben' };
+    if (Wh.texts[pid]) return { error: 'Schon abgegeben' };
+    Wh.texts[pid] = text;
+    // Alle haben geschrieben: gleich weiter zum Raten
+    const J = this.joined(); if (J.length >= 2 && J.every(p => Wh.texts[p.id])) return this.whoShow();
+  },
+  whoPick(pid, target) {
+    const S = this.S, Wh = S.who;
+    if (S.phase !== 'play' || this.game.type !== 'who' || !Wh || Wh.stage !== 'guess') return { error: 'Gerade nichts zu raten' };
+    if (pid === Wh.author) return { error: 'Das ist deine Antwort' };
+    if (!this.player(target) || target === pid) return { error: 'Bitte jemand anderen wählen' };
+    if (S.ans[pid] !== undefined) return { error: 'Schon geantwortet' };
+    S.ans[pid] = target;
+  },
   rename(pid, name) { const p = this.player(pid); name = String(name || '').trim().slice(0, 16); if (!name) return { error: 'Name fehlt' }; if (this.sameName(name, p)) return { error: 'Den Namen gibt es schon' }; p.name = name; }
 };
 
 // ---------- Spielleiter-Aktionen ----------
 const GM = {
-  start() { if (this.S.phase !== 'lobby') return { error: 'Läuft schon' }; Object.assign(this.S, { phase: 'intro', g: 0, i: 0, itemWins: [0, 0] }); },
+  start() { if (this.S.phase !== 'lobby') return { error: 'Läuft schon' }; Object.assign(this.S, { phase: this.blockAt(0) ? 'break' : 'intro', g: 0, i: 0, itemWins: [0, 0] }); },
+  // Pause mit Zwischenstand vor einem neuen Block beenden: weiter zur Spielkarte
+  go() { if (this.S.phase !== 'break') return { error: 'Gerade keine Pause' }; this.S.phase = 'intro'; },
+  // Montagsmaler: jemand anderes malt (Handy leer, Kind will nicht …). Zeit startet neu.
+  drawSwap() {
+    const S = this.S; if (S.phase !== 'play' || this.game.type !== 'draw' || !S.draw) return { error: 'Gerade kein Montagsmaler' };
+    if (S.buzz) return { error: 'Erst die Antwort werten' };
+    S.draw = { painter: this.pickPainter(S.draw.painter), st: [] }; S.playStart = this.now(); S.paused = 0; S.pauseAt = null; S.locked = []; S.ans = {};
+  },
+  whoShow() { return this.whoShow(); },
   play() { if (this.S.phase !== 'intro') return { error: 'Erst die Spielkarte zeigen' }; this.S.i = 0; this.S.phase = 'play'; this.resetItem(); },
   // Abspielen auf dem Fernseher: YouTube-Ausschnitt (Song, Filmszene, Filmmusik) oder die Spieluhr-Melodie
   melody() {
@@ -437,9 +533,9 @@ const GM = {
     if (ok) return this.reveal();
     S.locked.push(pid); S.buzz = null;
     if (S.pauseAt) { S.paused += this.now() - S.pauseAt; S.pauseAt = null; }
-    if (this.joined().every(p => S.locked.includes(p.id))) return this.reveal();
+    if (this.joined().every(p => S.locked.includes(p.id) || (S.draw && S.draw.painter === p.id))) return this.reveal();
   },
-  reveal() { return this.reveal(); },
+  reveal() { if (this.S.who && this.S.who.stage === 'write') return { error: 'Erst eine Antwort zum Raten zeigen' }; return this.reveal(); },
   // Die 5 Leichten: offene Antwort von Hand als richtig oder falsch werten, Ergebnis wird neu berechnet
   quickJudge(_, arg) {
     const S = this.S;
@@ -518,6 +614,12 @@ const GM = {
     if (!this.games[k] || !this.games[j]) return { error: 'Geht nicht weiter' };
     [this.games[k], this.games[j]] = [this.games[j], this.games[k]];
   },
+  // Ab diesem Spiel beginnt ein neuer Block (mit Pause und Zwischenstand davor). Leerer Name nimmt den Block weg.
+  lineupBlock(_, arg) {
+    if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
+    const g = this.games[Number(arg && arg.k)]; if (!g) return { error: 'Unbekanntes Spiel' };
+    const name = str(arg.name, 30); if (name) g.block = name; else delete g.block;
+  },
   lineupDefault() {
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
     this.S.games = clone(this.show.games);
@@ -593,6 +695,11 @@ function cleanItem(type, it, n) {
     const per = num(it.perPoint), max = num(it.max);
     out.perPoint = isNaN(per) ? 3 : Math.max(0, Math.min(20, per));
     out.max = isNaN(max) ? 60 : Math.max(0, Math.min(300, Math.round(max)));
+  } else if (type === 'draw') {
+    out.a = str(it.a, 40); const e = need(out.a, 'Begriff zum Malen fehlt'); if (e) return e;
+    const sc = Math.round(num(it.secs)); out.secs = isNaN(sc) ? DRAW_SECS : Math.max(15, Math.min(180, sc));
+  } else if (type === 'who') {
+    out.q = str(it.q, 160); const e = need(out.q, 'Frage fehlt'); if (e) return e;
   } else if (type === 'live') {
     out.unit = str(it.unit, 16) || 'Punkte'; out.seconds = Math.max(10, Math.min(600, Math.round(num(it.seconds)) || 60));
   } else if (type === 'quick') {
