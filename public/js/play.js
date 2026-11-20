@@ -20,7 +20,33 @@
     if (L.sortKey !== k) { L.sortKey = k; L.sort = (it.start || []).slice(); }
     if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; }
     setHTML(app, SQV.phoneHTML(V, L));
-    paintPad(); fitPad();
+    paintPad(); fitPad(); cheer();
+  }
+  /* Sieger-Funkenregen (Canvas UI Blaze) nur im Finale und nur bei den Gewinnern, für ein paar Sekunden.
+     Das Modul wird erst dann geladen, sonst bleibt das Handy so schlank wie vorher. */
+  let fire = null, cheered = false;
+  function cheer() {
+    const p = V.me && V.players.find(x => x.id === V.me);
+    let win = false;
+    if (V.phase === 'final' && p) {
+      if (V.mode === 'solo') { const sc = V.pscores || {}, best = Math.max(0, ...V.players.filter(x => x.joined).map(x => sc[x.id] || 0)); win = best > 0 && (sc[p.id] || 0) === best; }
+      else win = V.scores[p.team] > V.scores[1 - p.team];
+    }
+    if (!win) { cheered = false; if (fire) fire(); return; }
+    if (cheered || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    cheered = true;
+    const cv = document.createElement('canvas'); cv.className = 'ph-blaze'; cv.setAttribute('aria-hidden', 'true');
+    let inst = null, t = 0;
+    const stop = () => { if (fire !== stop) return; fire = null; clearTimeout(t); cv.classList.add('out'); setTimeout(() => { if (inst) inst.destroy(); cv.remove(); }, 1200); };
+    fire = stop;
+    import('/vendor/canvas-ui/blaze.js').then(({ createBlaze }) => {
+      if (fire !== stop) return;
+      document.body.insertBefore(cv, app);
+      inst = createBlaze({ source: document.createElement('canvas'), content: app, output: cv }, { height: .85, sparks: 1.6, sparkDensity: 1.2, layers: 3, smoke: .5, glow: 2.2 });
+      if (!inst) { cv.remove(); fire = null; return; }
+      haptic([60, 40, 60]);
+      t = setTimeout(stop, 9000);
+    }).catch(() => { if (fire === stop) fire = null; });
   }
   // Zeichenfläche so weit verkleinern, dass „Abschicken“ ohne Scrollen sichtbar bleibt (auf der Fläche selbst kann man nicht scrollen)
   function fitPad() {

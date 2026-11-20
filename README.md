@@ -91,6 +91,23 @@ Ein Beispiel für eine Runde je Spieltyp:
 { "q": "Welches Lied ist am ältesten?", "list": ["Stille Nacht", "Jingle Bells"], "years": [1818, 1857], "start": [1, 0] }
 ```
 
+## Show-Effekte am Fernseher
+
+Der Fernseher bekommt zusätzlich ein paar Showmomente. Die Handys laden davon nichts, nur die Sieger sehen im Finale kurz einen Funkenregen.
+
+- **Bühnenlicht**: Bei Spielkarte, Pause und Finale liegt ein langsam wabernder Farbverlauf hinter der Show. Er ist ein direkter three.js-Nachbau von [ShaderGradient](https://github.com/ruucm/shadergradient) (Voreinstellung „Halo“) ohne React. Die drei Farben stehen je Theme unter `gradient` in `content/themes.json`.
+- **3D-Logo**: In der Lobby und im Finale fliegt ein goldener Stern aus rund 50 000 Gaussian Splats zusammen, gerendert mit [Spark](https://github.com/sparkjsdev/spark). Die Farbe steht je Theme unter `star`.
+- **Flammenrahmen** aus [Canvas UI](https://github.com/DavidHDev/canvas-ui) (Flame Wrap): Wer vorne liegt, brennt im Punktestand in seiner Farbe. Dazu brennen der Buzzer-Name, die gesuchte Baumnummer im Finale, der Sieger und ein „Kopf an Kopf!“-Schild in der Pause, wenn das nächste Spiel die Führung noch drehen kann. Im Code markiert `data-flame="Farbe"` in `public/js/views.js`, was brennt.
+- **Funkenregen** im Finale aus Canvas UI (Blaze).
+
+Alles steckt in `public/js/showfx.js`. Ohne WebGL2 oder mit „Bewegung reduzieren“ bleibt die Show wie vorher. Unten rechts am Fernseher (Maus bewegen) schaltet **Effekte an/aus** alles ab, falls ein älterer Laptop ruckelt; die Wahl merkt sich der Browser.
+
+Die Bibliotheken liegen fertig in `public/vendor/`, damit die Show auch ohne Internet im WLAN läuft: three.js 0.181.2 und Spark 2.4.0 (beide MIT) sowie Flame Wrap und Blaze aus Canvas UI (MIT mit Commons Clause: Nutzung in der eigenen App erlaubt, die Komponenten selbst dürfen nicht weiterverkauft werden). Die Canvas-UI-Dateien sind die Vanilla-Fassungen, nur von TypeScript nach JavaScript übersetzt:
+
+```bash
+npx esbuild src/lib/FlameWrap/FlameWrapVanilla.ts --bundle --format=esm --outfile=public/vendor/canvas-ui/flame-wrap.js
+```
+
 ## Aufbau
 
 - `server/game.js`: die Spiellogik als reine Zustandsmaschine. Lösungen bleiben auf dem Server, bis aufgelöst wird; Fernseher und Handys bekommen nur, was sie anzeigen dürfen.
