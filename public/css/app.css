@@ -518,3 +518,26 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .agenda li.blk{display:flex;justify-content:space-between;align-items:center;padding:10px 8px 2px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border-top:1px solid var(--line);border-radius:0;margin-top:4px}
 .agenda li.blk:first-child{border-top:0;margin-top:0}
 .agenda li.blk .btn.sm{min-height:28px;width:28px;padding:0;justify-content:center}
+
+/* ---------- Show-Effekte (showfx.js, nur Fernseher) ---------- */
+/* Bühnenlicht nach ShaderGradient: liegt über dem Foto, unter Schnee, Girlande und Inhalt */
+.sg{position:absolute;inset:0;opacity:0;transition:opacity 1.1s var(--ease);pointer-events:none}
+.sg.on{opacity:1}
+.sg canvas{width:100%;height:100%;display:block}
+.sg::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 75% at 50% 50%, color-mix(in srgb, var(--bg) 46%, transparent), color-mix(in srgb, var(--bg) 70%, transparent)),linear-gradient(to bottom, color-mix(in srgb, var(--bg) 50%, transparent), transparent 26%)}
+/* 3D-Stern: Platzhalter im Layout, die Leinwand liegt frei darüber */
+.logo3d{display:none;width:12cqw;aspect-ratio:1;flex:none}
+.fx3d .logo3d{display:block}
+.fx3d .lobby .logo3d{width:11cqw;margin:-1cqw 0 -1.2cqw -1cqw}
+.fx3d .lobby.many .logo3d{width:8cqw}
+.fx3d .lobby.lots .logo3d{width:6cqw;margin:-.6cqw 0 -.8cqw -.6cqw}
+.fx3d .logo3d.final{width:11cqw;margin-bottom:.6cqw}
+.logo3d-cv,.flame,.blaze{position:absolute;pointer-events:none;display:block}
+.logo3d-cv{z-index:4}
+.flame{z-index:4}
+.blaze{inset:0;width:100%;height:100%;z-index:2}
+/* Drama-Schild in der Pause, wenn das nächste Spiel alles drehen kann */
+.pill.drama{background:color-mix(in srgb, #FF8A3D 22%, var(--surface));color:var(--text);border:1px solid #FF8A3D;animation:pop .7s var(--ease) both}
+/* Handy: Funkenregen für die Sieger */
+.ph-blaze{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity 1.2s}
+.ph-blaze.out{opacity:0}

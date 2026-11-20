@@ -42,7 +42,13 @@
       "phone": "/assets/weihnachten/phone-bg.webp",
       "lobby": "/assets/weihnachten/lobby.webp"
     },
-    "id": "weihnachten"
+    "id": "weihnachten",
+    "gradient": [
+      "#9E1F17",
+      "#D9772A",
+      "#1A0A0C"
+    ],
+    "star": "#E8B04B"
   },
   "silvester": {
     "name": "Mitternacht",
@@ -85,7 +91,13 @@
       "phone": "/assets/silvester/phone-bg.webp",
       "lobby": "/assets/silvester/lobby.webp"
     },
-    "id": "silvester"
+    "id": "silvester",
+    "gradient": [
+      "#2B1E7A",
+      "#B8336A",
+      "#0A0612"
+    ],
+    "star": "#D9B45A"
   },
   "winter": {
     "name": "Polarnacht",
@@ -128,6 +140,12 @@
       "phone": "/assets/winter/phone-bg.webp",
       "lobby": "/assets/winter/lobby.webp"
     },
-    "id": "winter"
+    "id": "winter",
+    "gradient": [
+      "#1F6FA8",
+      "#2BB59A",
+      "#08121F"
+    ],
+    "star": "#BFE3F5"
   }
 }

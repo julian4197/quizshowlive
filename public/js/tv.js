@@ -14,6 +14,8 @@
     if (!V) return;
     applyTheme(V, { fx: true });
     if (setHTML(region, SQV.tvHTML(V, { joinHost }))) SQ.fitTV(region);
+    // Show-Effekte (showfx.js) erfahren so von jedem neuen Bild
+    SQ.lastTV = V; document.dispatchEvent(new CustomEvent('sq:tv', { detail: V }));
   }
   /* ---------- YouTube: Songs und Filmausschnitte ----------
      Der Player liegt außerhalb der Live-Ansicht im Fernseher-Rahmen, damit Updates ihn nicht neu aufbauen.
