@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { Game, MELODIES } = require('../server/game');
+const { Game, MELODIES, BET_JAR, cleanEmoji } = require('../server/game');
 
 const ROOT = path.join(__dirname, '..');
 const themes = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/themes.json'), 'utf8'));
@@ -21,7 +21,7 @@ const start = g => { g.act('gm', null, 'start'); if (g.S.phase === 'break') g.ac
 const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
 test('Inhalte sind vollständig', () => {
-  assert.equal(show.games.length, 16);
+  assert.equal(show.games.length, 19);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
   for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
@@ -629,4 +629,243 @@ test('Editor: Montagsmaler und Wer war\'s? prüfen ihre Felder', () => {
   assert.ok(g.act('gm', null, 'gameSave', { k: w, items: [{ q: '' }] }).error);
   g.act('gm', null, 'gameSave', { k: w, items: [{ q: 'Lieblingsplätzchen?' }] });
   assert.deepEqual(g.games[w].items, [{ q: 'Lieblingsplätzchen?' }]);
+});
+
+test('Gespeicherter Standard-Ablauf mit 16 Spielen bekommt die neuen Spiele, eigene Fragen bleiben', () => {
+  const OLD = 'welt wahr leichte5 lieder filme-raten figuren montagsmaler werwars schaetzen zeitstrahl stopp10 plaetzchen buzzer schlitten turm baumjagd'.split(' ');
+  const oldGames = OLD.map(id => JSON.parse(JSON.stringify(show.games.find(y => y.id === id))));
+  oldGames[0].items[0].q = 'Eigene Frage';
+  const g = new Game({ show, themes, state: { players: [], games: oldGames, phase: 'lobby' } });
+  assert.deepEqual(g.games.map(x => x.id), show.games.map(x => x.id));
+  assert.equal(g.games[0].items[0].q, 'Eigene Frage');
+  assert.equal(g.games.find(x => x.id === 'plaetzchendose').block, 'Halbfinale');
+});
+
+test('Vormach-Runde: nur wer vormacht kennt den Begriff, Emojis gehen live an den Fernseher', () => {
+  const { g, a, b } = setup();
+  const c = g.join(null, 'Cem', 0).player, d = g.join(null, 'Dana', 1).player;
+  const G = toGame(g, 'act');
+  // Runde mit Emojis suchen und dorthin springen
+  const k = G.items.findIndex(it => it.how === 'emoji'); for (let j = 0; j < k; j++) { g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); }
+  const D = g.S.draw, pa = g.player(D.painter), it = g.item, others = [a, b, c, d].filter(p => p.id !== pa.id);
+  assert.equal(it.how, 'emoji');
+  assert.equal(g.view('player', pa.id).draw.word, it.a);
+  for (const p of others) assert.ok(!JSON.stringify(g.view('player', p.id)).includes(it.a));
+  assert.ok(!JSON.stringify(g.view('tv')).includes(it.a));
+  assert.equal(g.view('tv').games[g.S.g].items[g.S.i].how, 'emoji');
+  assert.ok(g.act('player', others[0].id, 'emoji', '🎄').error);
+  assert.ok(g.act('player', pa.id, 'emoji', 'Kevin').error);
+  assert.ok(g.act('player', pa.id, 'emoji', '🎄🎅🦌🎁').error);
+  assert.ok(!g.act('player', pa.id, 'emoji', '👦 🏠 😱').error);
+  assert.equal(g.view('tv').draw.emo, '👦🏠😱');
+  assert.equal(g.act('player', pa.id, 'buzz').error, 'Du machst gerade vor');
+  g.act('player', others[0].id, 'buzz'); g.act('gm', null, 'judge', true);
+  assert.equal(g.S.phase, 'reveal');
+  assert.equal(g.S.res.answer, it.a);
+  assert.equal(g.S.res.emo, '👦🏠😱');
+  assert.equal(g.S.res.players[pa.id].text, 'hat vorgemacht');
+  // Lieder-Mix: die Melodie (b) bleibt geheim, die Lösung nennt beide Lieder
+  const m = G.items.findIndex(x => x.how === 'mix'); while (g.S.i < m) { g.act('gm', null, 'next'); if (g.S.i < m) g.act('gm', null, 'reveal'); }
+  assert.equal(g.item.how, 'mix');
+  const pm = g.S.draw.painter;
+  assert.equal(g.view('player', pm).draw.word2, g.item.b);
+  assert.ok(!JSON.stringify(g.view('tv')).includes(g.item.b));
+  g.act('gm', null, 'drawSwap');
+  assert.notEqual(g.S.draw.painter, pm);
+  g.act('gm', null, 'reveal');
+  assert.equal(g.S.res.answer, `Text: ${g.item.a} · Melodie: ${g.item.b}`);
+});
+
+test('Emojis: höchstens drei, keine Buchstaben oder Zahlen, Flaggen und Familien zählen als eins', () => {
+  assert.equal(cleanEmoji('🎄'), '🎄');
+  assert.equal(cleanEmoji('👨‍👩‍👧 🇩🇪 ❄️'), '👨‍👩‍👧🇩🇪❄️');
+  assert.equal(cleanEmoji('🎄🎄🎄🎄'), null);
+  assert.equal(cleanEmoji('1️⃣'), null);
+  assert.equal(cleanEmoji('A🎄'), null);
+  assert.equal(cleanEmoji(''), null);
+});
+
+test('Plätzchendose: verteilen, eine Antwort bleibt leer, nur die richtige Antwort rettet Plätzchen', () => {
+  const { g, a, b } = setup();
+  const c = g.join(null, 'Cem', 0).player;
+  const G = toGame(g, 'bet');
+  const it = g.item, right = it.a, wrong = (right + 1) % it.o.length, other = (right + 2) % it.o.length;
+  assert.equal(g.S.bet.jar[0], BET_JAR);
+  g.act('player', a.id, 'betAdd', { o: right, d: 10 });
+  g.act('player', c.id, 'betAdd', { o: wrong, d: 4 });
+  // Team teilt sich die Dose: Cem sieht, was Mia gesetzt hat
+  assert.deepEqual(g.view('player', c.id).bet.mine.slice(0, 4).filter(Boolean).sort(), [10, 4].sort());
+  assert.equal(g.view('player', b.id).bet.mine.reduce((x, y) => x + y, 0), 0);
+  assert.equal(g.view('tv').bet.alloc, undefined);
+  assert.equal(g.view('tv').bet.placed[0], 14);
+  assert.ok(!JSON.stringify(g.view('player', b.id).bet).includes('"alloc"'));
+  assert.ok(g.act('player', a.id, 'betLock', true).error);
+  g.act('player', a.id, 'betAdd', { o: other, all: true });
+  assert.equal(g.S.bet.alloc[0][other], 6);
+  if (it.o.length === 4) assert.equal(g.act('player', a.id, 'betAdd', { o: [0, 1, 2, 3].find(x => ![right, wrong, other].includes(x)), d: 1 }).error, 'Alle Plätzchen sind verteilt');
+  g.act('player', a.id, 'betAdd', { o: other, d: -1 });
+  if (it.o.length === 4) assert.equal(g.act('player', a.id, 'betAdd', { o: [0, 1, 2, 3].find(x => ![right, wrong, other].includes(x)), d: 1 }).error, 'Eine Antwort muss leer bleiben');
+  g.act('player', a.id, 'betAdd', { o: other, d: 1 });
+  assert.ok(!g.act('player', a.id, 'betLock', true).error);
+  assert.ok(g.act('player', c.id, 'betAdd', { o: right, d: -1 }).error);
+  assert.equal(g.view('tv').bet.locked[0], true);
+  // Team 2 setzt alles auf eine falsche Antwort
+  g.act('player', b.id, 'betAdd', { o: wrong, all: true });
+  g.act('gm', null, 'reveal');
+  assert.equal(g.S.res.bet[0].kept, 10);
+  assert.equal(g.S.res.bet[1].kept, 0);
+  assert.deepEqual(g.S.bet.jar, { 0: 10, 1: 0 });
+  assert.deepEqual(g.S.itemWins, [0, 0]);
+  // Nächste Frage: Dose wandert mit, leere Dose ist raus
+  g.act('gm', null, 'next');
+  assert.equal(g.S.bet.jar[0], 10);
+  assert.equal(g.S.bet.locked[1], true);
+  assert.ok(g.act('player', b.id, 'betAdd', { o: 0, d: 1 }).error);
+  // Bis zur letzten Frage: Team 1 setzt immer alles auf die richtige Antwort
+  while (g.S.phase === 'play') { g.act('player', a.id, 'betAdd', { o: g.item.a, all: true }); g.act('gm', null, 'reveal'); if (g.S.i < G.items.length - 1) g.act('gm', null, 'next'); else break; }
+  assert.equal(g.S.res.last, true);
+  assert.deepEqual(g.S.itemWins, [1, 0]);
+  assert.equal(g.S.bet.jar[0], 10);
+  g.act('gm', null, 'next');
+  assert.equal(g.S.phase, 'result');
+});
+
+test('Plätzchendose Einzelspieler: jede Person hat eine eigene Dose, die vollste gewinnt', () => {
+  const { g, a, b } = setup();
+  g.act('gm', null, 'mode', 'solo');
+  const G = toGame(g, 'bet');
+  for (let k = 0; k < G.items.length; k++) {
+    g.act('player', a.id, 'betAdd', { o: g.item.a, all: true });
+    g.act('player', b.id, 'betAdd', { o: g.item.a, d: 5 });
+    g.act('gm', null, 'reveal'); g.act('gm', null, 'next');
+  }
+  assert.equal(g.S.phase, 'result');
+  assert.equal(g.S.bet.jar[a.id], BET_JAR);
+  assert.equal(g.S.pwins[a.id], 1);
+  assert.equal(g.S.pwins[b.id] || 0, 0);
+});
+
+test('Weihnachtsflunkern: Wahrheit ist tabu, gleiche Flunkereien zählen doppelt, Punkte nur vom anderen Team', () => {
+  const { g, a, b } = setup();
+  const c = g.join(null, 'Cem', 0).player, d = g.join(null, 'Dana', 1).player;
+  toGame(g, 'bluff');
+  const it = g.item;
+  assert.ok(!JSON.stringify(g.view('tv')).includes(it.a));
+  assert.ok(!JSON.stringify(g.view('player', a.id)).includes(it.acc[0]));
+  assert.ok(g.act('gm', null, 'reveal').error);
+  assert.equal(g.act('player', a.id, 'bluffWrite', it.a.toLowerCase()).error, 'Das ist zu nah an der Wahrheit! Denk dir etwas anderes aus.');
+  g.act('player', a.id, 'bluffWrite', 'Lametta');
+  g.act('player', b.id, 'bluffWrite', 'lametta.');
+  g.act('player', c.id, 'bluffWrite', 'Zuckerwatte');
+  assert.equal(g.S.bluff.stage, 'write');
+  assert.ok(!JSON.stringify(g.view('tv')).includes('Lametta'));
+  g.act('player', d.id, 'bluffWrite', 'Goldfolie');
+  const Bl = g.S.bluff; assert.equal(Bl.stage, 'vote');
+  assert.equal(Bl.opts.length, 4);
+  const idx = t => Bl.opts.findIndex(o => o.t === t), truth = Bl.opts.findIndex(o => o.truth);
+  assert.deepEqual(Bl.opts[idx('Lametta')].by.sort(), [a.id, b.id].sort());
+  // Fernseher und Handys sehen nicht, was wahr ist und von wem was stammt
+  assert.ok(!JSON.stringify(g.view('tv').bluff).includes('truth'));
+  assert.ok(!JSON.stringify(g.view('tv').bluff.opts).includes(a.id));
+  assert.ok(!JSON.stringify(g.view('player', b.id).bluff.opts).includes(a.id));
+  assert.deepEqual(g.view('player', a.id).bluff.own, [idx('Lametta')]);
+  assert.equal(g.act('player', a.id, 'bluffPick', idx('Lametta')).error, 'Das ist deine eigene Flunkerei');
+  g.act('player', a.id, 'bluffPick', truth);              // Mia (Team 0): Wahrheit +2
+  g.act('player', b.id, 'bluffPick', idx('Zuckerwatte')); // Ben (Team 1) fällt auf Cem rein: Cem +1
+  g.act('player', c.id, 'bluffPick', idx('Lametta'));     // Cem fällt auf Mia (eigenes Team, zählt nicht) und Ben (+1) rein
+  g.act('player', d.id, 'bluffPick', idx('Lametta'));     // Dana (Team 1) fällt auf Mia (+1) rein, Ben ist eigenes Team
+  g.act('gm', null, 'reveal');
+  const R = g.S.res;
+  assert.equal(R.pts[a.id], 3);
+  assert.equal(R.pts[b.id], 1);
+  assert.equal(R.pts[c.id], 1);
+  assert.equal(R.pts[d.id], 0);
+  assert.deepEqual(R.inc, [4, 1]);
+  assert.ok(R.players[a.id].text.startsWith('Wahrheit erkannt · 1 reingelegt'));
+  assert.ok(R.opts.find(o => o.truth));
+});
+
+test('Krampus-Joker: nur wer hinten liegt, einmal pro Block, trifft das führende Team', () => {
+  const { g, a, b } = setup();
+  const c = g.join(null, 'Cem', 0).player;
+  start(g);
+  assert.equal(g.view('player', b.id).krampusOffer, undefined); // 0 : 0, niemand führt
+  g.act('gm', null, 'award', 0);                              // Team 0 führt
+  if (g.S.phase === 'break') g.act('gm', null, 'go');
+  assert.equal(g.view('player', a.id).krampusOffer, undefined);
+  const kinds = g.view('player', b.id).krampusOffer;
+  assert.ok(kinds.includes('mitts'));
+  assert.deepEqual(g.view('tv').krampusFree.leaders, ['0']);
+  assert.ok(g.act('player', a.id, 'krampus', 'mitts').error);
+  assert.ok(g.act('player', b.id, 'krampus', 'quatsch').error);
+  g.act('player', b.id, 'krampus', kinds[kinds.length - 1]);
+  assert.equal(g.view('player', a.id).krampus.me, true);
+  assert.equal(g.view('player', c.id).krampus.me, true);
+  assert.equal(g.view('player', b.id).krampus.me, false);
+  assert.equal(g.view('tv').krampus.by, b.id);
+  assert.equal(g.view('tv').krampusFree, null);
+  // Spielleiter nimmt ihn zurück: wieder frei
+  g.act('gm', null, 'krampusClear');
+  assert.equal(g.view('tv').krampus, null);
+  g.act('player', b.id, 'krampus', 'mitts');
+  // Nächstes Spiel im selben Block: schon verbraucht
+  g.act('gm', null, 'play'); g.act('gm', null, 'award', null);
+  if (g.S.phase === 'intro') { assert.equal(g.view('player', b.id).krampusOffer, undefined); assert.equal(g.view('tv').krampus, null); }
+  // Spielleiter schaltet den Krampus ab
+  g.act('gm', null, 'krampusToggle');
+  assert.equal(g.view('tv').krampusOff, true);
+  g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(g.S.noKrampus, true);
+  // Finale: kein Krampus
+  g.act('gm', null, 'krampusToggle');
+  g.S.phase = 'intro'; g.S.g = g.games.findIndex(x => x.type === 'hunt'); g.S.scores = [3, 0];
+  assert.equal(g.view('player', b.id).krampusOffer, undefined);
+});
+
+test('Der Stern wandert: Blocksieger bekommen Sterne, Sterne verkürzen die Wartezeit, Sieger übernehmen die Show', () => {
+  const { g, a, b } = setup();
+  start(g);
+  const blocks = g.games.map((x, k) => k === 0 || x.block ? k : -1).filter(k => k >= 0);
+  // Block 1: Team 1 holt das letzte Spiel, Block 2: Team 0
+  g.act('gm', null, 'jump', blocks[1] - 1); g.act('gm', null, 'award', 1);
+  assert.equal(g.S.phase, 'break');
+  assert.deepEqual(g.view('tv').stars.n, { 1: 1 });
+  g.act('gm', null, 'go'); g.act('gm', null, 'jump', blocks[2] - 1); g.act('gm', null, 'award', 0);
+  assert.deepEqual(g.view('tv').stars.n, { 0: 1, 1: 1 });
+  assert.equal(g.view('tv').stars.list[1].name, g.games[blocks[1]].block);
+  // Vor dem Finale: Team 1 liegt 10 Punkte zurück, hat aber 2 Sterne
+  g.S.gameWinners = []; g.S.gameWinners[blocks[1] - 1] = 1; g.S.gameWinners[blocks[2] - 1] = 1;
+  const f = g.games.findIndex(x => x.type === 'hunt');
+  g.S.scores = [20, 10]; g.act('gm', null, 'jump', f - 1); g.act('gm', null, 'award', null);
+  assert.equal(g.S.phase, 'break');
+  assert.deepEqual(g.view('tv').huntPreview, { 0: 0, 1: 10 }); // 10 × 3 s = 30 s, minus 2 × 10 s
+  // Finale vorbei: Show übernehmen
+  assert.ok(g.act('gm', null, 'titleTake').error);
+  g.S.phase = 'final';
+  g.act('gm', null, 'titleTake');
+  assert.equal(g.view('tv').show.title, 'Die große Weihnachtsshow von Team Zimtstern');
+  g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(g.view('player', a.id).show.title, 'Die große Weihnachtsshow von Team Zimtstern');
+  g.act('gm', null, 'titleReset');
+  assert.equal(g.view('tv').show.title, 'Die große Weihnachtsshow');
+  // Einzelspieler: „Mias große Weihnachtsshow“, bei s am Ende mit Apostroph
+  g.act('gm', null, 'mode', 'solo'); g.S.phase = 'final'; g.S.pscores = { [a.id]: 5, [b.id]: 2 };
+  g.act('gm', null, 'titleTake');
+  assert.equal(g.S.title, 'Mias große Weihnachtsshow');
+  g.act('player', a.id, 'rename', 'Klaus'); g.act('gm', null, 'titleTake');
+  assert.equal(g.S.title, 'Klaus’ große Weihnachtsshow');
+});
+
+test('Editor: Vormachen, Plätzchendose und Flunkern prüfen ihre Felder', () => {
+  const { g } = setup();
+  const k = t => g.games.findIndex(x => x.type === t);
+  assert.ok(g.act('gm', null, 'gameSave', { k: k('act'), items: [{ how: 'mix', a: 'Stille Nacht' }] }).error);
+  g.act('gm', null, 'gameSave', { k: k('act'), items: [{ how: 'quatsch', a: 'Kerze', secs: 999, hint: 'Ding' }] });
+  assert.deepEqual(g.games[k('act')].items, [{ how: 'mime', a: 'Kerze', hint: 'Ding', secs: 180 }]);
+  assert.ok(g.act('gm', null, 'gameSave', { k: k('bet'), items: [{ q: 'Frage?', o: ['Ja', 'Nein'], a: 3 }] }).error);
+  g.act('gm', null, 'gameSave', { k: k('bet'), items: [{ q: 'Frage?', o: ['Ja', 'Nein'], a: 1 }] });
+  assert.deepEqual(g.games[k('bet')].items, [{ q: 'Frage?', o: ['Ja', 'Nein'], a: 1 }]);
+  assert.ok(g.act('gm', null, 'gameSave', { k: k('bluff'), items: [{ q: 'In ___ isst man Fisch.', a: '' }] }).error);
+  g.act('gm', null, 'gameSave', { k: k('bluff'), items: [{ q: 'In ___ isst man Fisch.', a: 'Polen', acc: 'Polska, Polenland' }] });
+  assert.deepEqual(g.games[k('bluff')].items, [{ q: 'In ___ isst man Fisch.', a: 'Polen', acc: ['Polska', 'Polenland'] }]);
 });

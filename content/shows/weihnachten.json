@@ -385,6 +385,54 @@
       "block": "Kreativ"
     },
     {
+      "id": "vormachen",
+      "type": "act",
+      "title": "Die Vormach-Runde",
+      "cat": "Vormachen & Raten",
+      "icon": "act",
+      "rules": "Eine Person bekommt heimlich ein Lied oder einen Film aufs Handy und macht es vor: summen, gurgeln, pantomimisch oder mit drei Emojis. Wer es zuerst erkennt, buzzert und sagt es laut. Für das Gurgeln ein Glas Wasser bereitstellen!",
+      "rulesSolo": "Eine Person bekommt heimlich ein Lied oder einen Film aufs Handy und macht es vor: summen, gurgeln, pantomimisch oder mit drei Emojis. Wer es zuerst erkennt, buzzert. Richtig geraten: Runde für den Rater und für den Vormacher. Für das Gurgeln ein Glas Wasser bereitstellen!",
+      "items": [
+        {
+          "how": "hum",
+          "a": "Last Christmas",
+          "hint": "Weihnachtslied",
+          "secs": 60
+        },
+        {
+          "how": "emoji",
+          "a": "Kevin – Allein zu Haus",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Christbaum schmücken",
+          "hint": "Weihnachtsbrauch",
+          "secs": 60
+        },
+        {
+          "how": "gurgle",
+          "a": "O Tannenbaum",
+          "hint": "Weihnachtslied",
+          "secs": 60
+        },
+        {
+          "how": "emoji",
+          "a": "Der Grinch",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "mix",
+          "a": "Stille Nacht",
+          "b": "Jingle Bells",
+          "hint": "Zwei Weihnachtslieder",
+          "secs": 90
+        }
+      ]
+    },
+    {
       "id": "werwars",
       "type": "who",
       "title": "Wer war's?",
@@ -426,6 +474,68 @@
       "img": "/assets/games/estimate.webp",
       "id": "schaetzen",
       "block": "Köpfchen"
+    },
+    {
+      "id": "flunkern",
+      "type": "bluff",
+      "title": "Weihnachtsflunkern",
+      "cat": "Bluffen",
+      "icon": "bluff",
+      "rules": "Ein echter Weihnachtsbrauch mit Lücke. Jeder erfindet heimlich eine falsche Antwort, die echt klingt. Dann tippen alle, was die Wahrheit ist. Wahrheit erkannt: 2 Punkte. Jede Person aus dem anderen Team, die auf deine Flunkerei hereinfällt: 1 Punkt.",
+      "rulesSolo": "Ein echter Weihnachtsbrauch mit Lücke. Jeder erfindet heimlich eine falsche Antwort, die echt klingt. Dann tippen alle, was die Wahrheit ist. Wahrheit erkannt: 2 Punkte. Jede Person, die auf deine Flunkerei hereinfällt: 1 Punkt. Die meisten Punkte gewinnen die Runde.",
+      "items": [
+        {
+          "q": "In der Ukraine schmückt man den Weihnachtsbaum traditionell mit künstlichen ___.",
+          "a": "Spinnennetzen",
+          "acc": [
+            "Spinnennetz",
+            "Spinnennetze",
+            "Spinnweben",
+            "Spinnen"
+          ]
+        },
+        {
+          "q": "In Caracas in Venezuela fahren viele Menschen in der Adventszeit auf ___ zur Frühmesse.",
+          "a": "Rollschuhen",
+          "acc": [
+            "Rollschuh",
+            "Rollschuhe",
+            "Inlinern",
+            "Inlineskates",
+            "Inline-Skates"
+          ]
+        },
+        {
+          "q": "In Norwegen versteckt man an Heiligabend alle ___, damit Hexen sie nicht klauen.",
+          "a": "Besen",
+          "acc": [
+            "Besenstiele",
+            "Kehrbesen"
+          ]
+        },
+        {
+          "q": "In Katalonien wird an Weihnachten ein Holzklotz mit ___ geschlagen, bis er Süßigkeiten herausgibt.",
+          "a": "Stöcken",
+          "acc": [
+            "Stock",
+            "Stöcke",
+            "Stecken",
+            "Holzstöcken",
+            "Stöckchen"
+          ]
+        },
+        {
+          "q": "In der schwedischen Stadt Gävle steht jedes Jahr ein riesiger ___ aus Stroh, der schon oft angezündet wurde.",
+          "a": "Ziegenbock",
+          "acc": [
+            "Bock",
+            "Julbock",
+            "Weihnachtsbock",
+            "Ziege",
+            "Strohbock"
+          ]
+        }
+      ]
     },
     {
       "type": "sort",
@@ -531,6 +641,57 @@
       "img": "/assets/games/live.webp"
     },
     {
+      "id": "plaetzchendose",
+      "type": "bet",
+      "title": "Halbfinale: Die Plätzchendose",
+      "cat": "Setzen & Zittern",
+      "icon": "bet",
+      "rules": "Jedes Team hat eine Dose mit 20 Plätzchen und verteilt sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt das Halbfinale.",
+      "rulesSolo": "Du hast eine Dose mit 20 Plätzchen und verteilst sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt das Halbfinale.",
+      "block": "Halbfinale",
+      "items": [
+        {
+          "q": "Wo wurde „Stille Nacht, heilige Nacht“ zum ersten Mal gesungen?",
+          "o": [
+            "Wien",
+            "Oberndorf bei Salzburg",
+            "Innsbruck",
+            "Mariazell"
+          ],
+          "a": 1
+        },
+        {
+          "q": "In welchem Jahr kam „Drei Haselnüsse für Aschenbrödel“ heraus?",
+          "o": [
+            "1965",
+            "1969",
+            "1973",
+            "1981"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Welches Land schenkt London jedes Jahr den Weihnachtsbaum für den Trafalgar Square?",
+          "o": [
+            "Norwegen",
+            "Dänemark",
+            "Schweden",
+            "Kanada"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Wer ist am ältesten?",
+          "o": [
+            "Frosty der Schneemann",
+            "Rudolph mit der roten Nase",
+            "Der Grinch"
+          ],
+          "a": 1
+        }
+      ]
+    },
+    {
       "id": "baumjagd",
       "type": "hunt",
       "title": "Finale: Die Baum-Jagd",
@@ -541,17 +702,20 @@
         {
           "trees": 60,
           "perPoint": 3,
-          "max": 60
+          "max": 60,
+          "perStar": 10
         },
         {
           "trees": 60,
           "perPoint": 3,
-          "max": 60
+          "max": 60,
+          "perStar": 10
         },
         {
           "trees": 60,
           "perPoint": 3,
-          "max": 60
+          "max": 60,
+          "perStar": 10
         }
       ],
       "block": "Finale"

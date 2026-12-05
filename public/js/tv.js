@@ -51,9 +51,32 @@
     yt.stopT = setTimeout(stopMedia, ms);
   }
 
+  /* ---------- Der Stern wandert: Führungswechsel als Einblendung ----------
+     Liegt jemand Neues vorne, fliegt der Stern hinüber: kurze Einblendung, Ton und Konfetti in der Farbe der neuen Spitze. */
+  const stealEl = document.createElement('div'); stealEl.className = 'steal'; stealEl.setAttribute('role', 'status'); box.appendChild(stealEl);
+  let lastLead, stealT = 0, lastKr = '';
+  function starCheck(v) {
+    if (v.phase === 'lobby') { lastLead = null; return; }
+    const L = SQV.ctx(v).standing().lead, key = L ? (L.id || 't' + L.team) : null;
+    if (lastLead === undefined) { lastLead = key; return; } // erster Stand nach dem Laden: keine Einblendung
+    if (key && key !== lastLead) {
+      const stolen = lastLead !== null;
+      stealEl.innerHTML = `<div class="st-in" style="--c:${L.color}">${ic('star')}<b class="disp">${stolen ? 'Stern geklaut!' : 'Der Stern wandert!'}</b><span>${SQ.esc(L.name)} ${stolen ? 'liegt jetzt vorne' : 'geht in Führung'}</span></div>`;
+      stealEl.classList.remove('on'); void stealEl.offsetWidth; stealEl.classList.add('on');
+      clearTimeout(stealT); stealT = setTimeout(() => stealEl.classList.remove('on'), 4200);
+      SFX.steal(); const t = v.themes[v.theme]; fx.celebrate([L.color, t.accent, t.text]);
+    }
+    lastLead = key;
+  }
+
   const conn = connect({ role: 'tv' }, {
     state(v) {
       V = v; render();
+      starCheck(v);
+      // Krampus-Joker: tiefer Brummton, sobald er geschickt wird
+      const kr = v.krampus ? v.g + ':' + v.krampus.kind : '';
+      if (kr && kr !== lastKr && lastKr !== null) SFX.krampus();
+      lastKr = kr;
       // Neue Runde oder Spiel vorbei: laufenden Ausschnitt anhalten
       if (yt.key && (yt.key !== `${v.g}-${v.i}` || (v.phase !== 'play' && v.phase !== 'reveal'))) stopMedia();
       // Bei der Auflösung den Filmausschnitt wegnehmen, damit die Lösung sichtbar ist (Ton läuft bei Songs weiter)

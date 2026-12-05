@@ -98,7 +98,8 @@
     mc: () => ({ q: '', o: ['', '', '', ''], a: 0 }), music: () => ({ yt: '', start: 0, end: 20, o: ['', '', '', ''], a: 0 }), tf: () => ({ q: '', a: true }),
     buzz: () => ({ q: '', a: '' }), reveal: () => ({ img: '', a: '', mode: 'tiles' }), estimate: () => ({ q: '', a: '', unit: '' }),
     sort: () => ({ q: '', list: ['', '', '', '', ''], years: ['', '', '', '', ''] }), live: () => ({ unit: 'Punkte', seconds: 60 }),
-    hunt: () => ({ trees: 60, perPoint: 3, max: 60 }), draw: () => ({ a: '', secs: 60 }), who: () => ({ q: '' }),
+    hunt: () => ({ trees: 60, perPoint: 3, max: 60, perStar: 10 }), draw: () => ({ a: '', secs: 60 }), who: () => ({ q: '' }),
+    act: () => ({ how: 'hum', a: '', hint: '', secs: 60 }), bet: () => ({ q: '', o: ['', '', '', ''], a: 0 }), bluff: () => ({ q: '', a: '', acc: '' }),
     quick: () => ({ secs: 20, qs: Array.from({ length: 5 }, () => ({ q: '', acc: '' })) })
   };
   const inp = (f, v, lbl, attrs = '') => `<label class="ef"><span>${lbl}</span><input data-f="${f}" value="${esc(v ?? '')}" ${attrs}></label>`;
@@ -122,7 +123,14 @@
     if (type === 'sort') { const n = Math.max(5, (x.list || []).length);
       return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`
         + Array.from({ length: Math.min(6, n + ((x.list || []).length >= 6 ? 0 : 1)) }, (_, k) => `<div class="eopts erow">${inp(`list.${k}`, (x.list || [])[k], 'Eintrag ' + (k + 1), (k < 3 ? '' : 'placeholder="optional"') + ' maxlength="60"')}${inp(`years.${k}`, (x.years || [])[k], 'Jahr', 'inputmode="numeric"')}</div>`).join(''); }
-    if (type === 'hunt') return `<div class="eopts">${inp('trees', x.trees, 'Anzahl Bäume im Haus', 'inputmode="numeric"')}${inp('perPoint', x.perPoint, 'Sekunden Wartezeit pro Punkt Rückstand', 'inputmode="decimal"')}${inp('max', x.max, 'Höchstens warten (Sekunden)', 'inputmode="numeric"')}</div><p class="small muted" style="margin:0">Jede Runde ist ein Durchgang mit einer neuen Nummer. Die Anzahl Bäume gilt aus der ersten Runde.</p>`;
+    if (type === 'hunt') return `<div class="eopts">${inp('trees', x.trees, 'Anzahl Bäume im Haus', 'inputmode="numeric"')}${inp('perPoint', x.perPoint, 'Sekunden Wartezeit pro Punkt Rückstand', 'inputmode="decimal"')}${inp('max', x.max, 'Höchstens warten (Sekunden)', 'inputmode="numeric"')}${inp('perStar', x.perStar ?? 10, 'Sekunden weniger pro Stern (Blocksieg)', 'inputmode="numeric"')}</div><p class="small muted" style="margin:0">Jede Runde ist ein Durchgang mit einer neuen Nummer. Die Anzahl Bäume gilt aus der ersten Runde.</p>`;
+    if (type === 'act') return `<div class="eopts">${sel('how', x.how, 'So wird vorgemacht', [['hum', 'Summen'], ['gurgle', 'Gurgeln'], ['mix', 'Lieder-Mix (Text von Lied 1, Melodie von Lied 2)'], ['mime', 'Pantomime'], ['emoji', 'Drei Emojis']])}${inp('secs', x.secs || 60, 'Sekunden', 'inputmode="numeric"')}</div>`
+      + inp('a', x.a, 'Lied, Film oder Begriff (nur wer vormacht und du sehen ihn)', 'maxlength="60"')
+      + inp('b', x.b, 'Nur beim Lieder-Mix: Lied für die Melodie', 'maxlength="60" placeholder="z. B. Jingle Bells"')
+      + inp('hint', x.hint, 'Tipp für alle (optional)', 'maxlength="40" placeholder="z. B. Weihnachtsfilm"');
+    if (type === 'bet') return area('q', x.q, 'Frage') + optBlock('', x) + '<p class="small muted" style="margin:0">Alle verteilen ihre Plätzchen auf die Antworten, eine bleibt leer. Die Dose wandert von Frage zu Frage mit.</p>';
+    if (type === 'bluff') return area('q', x.q, 'Echter Brauch oder Fakt, Lücke mit ___ markieren') + inp('a', x.a, 'Die Wahrheit für die Lücke', 'maxlength="60"')
+      + inp('acc', Array.isArray(x.acc) ? x.acc.join(', ') : x.acc, 'Gilt auch als Wahrheit (mit Komma, optional)', 'placeholder="z. B. Spinnweben, Spinnennetz"');
     if (type === 'draw') return `<div class="eopts">${inp('a', x.a, 'Begriff zum Malen (nur Maler und du sehen ihn)', 'maxlength="40"')}${inp('secs', x.secs || 60, 'Sekunden zum Malen', 'inputmode="numeric"')}</div>`;
     if (type === 'who') return area('q', x.q, 'Frage an alle (jeder antwortet heimlich)', 160);
     if (type === 'live') return `<div class="eopts">${inp('unit', x.unit, 'Gemessen in', 'maxlength="16"')}${inp('seconds', x.seconds, 'Sekunden', 'inputmode="numeric"')}</div>`;
