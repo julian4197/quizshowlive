@@ -96,6 +96,12 @@ class Game {
       const old = this.S.games;
       this.S.games = show.games.map(g => { const o = old.find(x => x.id === g.id); const n = o ? { ...o } : clone(g); if (g.block) n.block = g.block; else delete n.block; return n; });
     }
+    // Gespeicherte Abläufe: doppelte Rentier-Frage beim Schätzen (steht schon in den 5 Leichten) und missverständliche Zeitstrahl-Frage ersetzen
+    const est = this.library.find(g => g.id === 'schaetzen'), line = this.library.find(g => g.id === 'zeitstrahl');
+    this.S.games.forEach(g => {
+      if (g.id === 'schaetzen' && est) g.items = g.items.map((it, k) => it.q === 'Wie viele Rentiere ziehen den Schlitten, Rudolph mitgezählt?' && est.items[k] ? clone(est.items[k]) : it);
+      if (g.id === 'zeitstrahl' && line) g.items.forEach(it => { if (it.q === 'Welches Lied ist am ältesten?') it.q = line.items[0].q; });
+    });
     if (this.S.g >= this.S.games.length) this.S.g = 0;
     // Der Schlüssel für die Baum-Codes bleibt über Neustarts gleich, damit gedruckte Bäume gültig bleiben
     if (!this.S.huntSeed) this.S.huntSeed = crypto.randomBytes(8).toString('hex');
@@ -347,7 +353,8 @@ class Game {
     if (cur) out.items = g.items.map(it => {
       const c = { ...it }; delete c.a; delete c.years;
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
-      if (role === 'player') { delete c.img; delete c.melody; delete c.yt; delete c.start; delete c.end; }
+      // start/end sind bei YouTube die Ausschnittzeiten (geheim), beim Zeitstrahl aber die Startreihenfolge (brauchen die Handys)
+      if (role === 'player') { delete c.img; delete c.melody; if (g.type !== 'sort') { delete c.start; delete c.end; } delete c.yt; }
       return c;
     });
     return out;
