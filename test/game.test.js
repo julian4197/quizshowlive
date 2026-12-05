@@ -153,6 +153,8 @@ test('Schnell-Tippen: Zähler gedeckelt, nach Ablauf zählt nichts mehr', () => 
   assert.ok(g.act('player', b.id, 'tap', 80).error);
   g.act('gm', null, 'reveal');
   assert.deepEqual(g.S.res.inc, [1, 0]);
+  // Die Auflösung nennt den Sieger mit Anzahl statt einer allgemeinen Regel
+  assert.equal(g.S.res.answer, `Mia · ${g.S.taps[a.id]}× getippt`);
 });
 
 test('Live-Aufgabe: Spielleiter trägt Werte ein, Gleichstand gibt beiden', () => {
@@ -406,6 +408,17 @@ test('Plätzchen-Alarm: zu früh verbrennt, schnellste Reaktion gewinnt', () => 
   g.act('gm', null, 'reveal');
   assert.equal(g.S.res.players[b.id].ok, true);
   assert.equal(g.S.res.players[a.id].text, 'zu früh, verbrannt');
+  assert.equal(g.S.res.answer, 'Ben · 280 ms');
+});
+
+test('Plätzchen-Alarm: alle zu früh, dann gewinnt niemand', () => {
+  const { g, a, b } = setup();
+  toGame(g, 'react');
+  g.act('player', a.id, 'react', -500);
+  g.act('player', b.id, 'react', -20);
+  g.act('gm', null, 'reveal');
+  assert.deepEqual(g.S.res.inc, [0, 0]);
+  assert.equal(g.S.res.answer, 'niemand');
 });
 
 test('Schneekugel: Schütteln zählt wie Tippen, aber gedeckelt', () => {
@@ -419,6 +432,7 @@ test('Schneekugel: Schütteln zählt wie Tippen, aber gedeckelt', () => {
   g.act('gm', null, 'reveal');
   assert.equal(g.S.res.players[a.id].ok, true);
   assert.match(g.S.res.players[b.id].text, /geschüttelt/);
+  assert.match(g.S.res.answer, /^Mia · \d+× geschüttelt$/);
 });
 
 test('Jeder gegen jeden: Runden zählen pro Person, Punkte gehen an Spieler', () => {

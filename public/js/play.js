@@ -19,7 +19,7 @@
     const it = (V.games[V.g].items || [])[V.i] || {};
     if (L.sortKey !== k) { L.sortKey = k; L.sort = (it.start || []).slice(); }
     if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; }
-    setHTML(app, SQV.phoneHTML(V, L));
+    if (setHTML(app, SQV.phoneHTML(V, L))) SQ.fitWords(app, '.ph-title');
     paintPad(); fitPad(); cheer();
   }
   /* Sieger-Funkenregen (Canvas UI Blaze) nur im Finale und nur bei den Gewinnern, für ein paar Sekunden.
@@ -56,7 +56,10 @@
     const over = de.scrollHeight - de.clientHeight;
     if (over > 0) box.style.width = Math.max(140, box.getBoundingClientRect().width - over) + 'px';
   }
-  addEventListener('resize', fitPad);
+  addEventListener('resize', () => { fitPad(); SQ.fitWords(app, '.ph-title'); });
+  // Erst mit der richtigen Schrift lässt sich messen, ob lange Titel passen
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => SQ.fitWords(app, '.ph-title'));
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => SQ.fitWords(app, '.ph-title'));
 
   let fireTimer = null;
   const conn = connect({ role: 'player', token }, {

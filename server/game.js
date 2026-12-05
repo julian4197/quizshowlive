@@ -286,17 +286,20 @@ class Game {
           if (ok) { n++; ms += v[1]; } }); return { n, ms }; });
       const valid = sc.filter(Boolean), bestN = valid.length ? Math.max(...valid.map(x => x.n)) : 0;
       const bestMs = Math.min(...valid.filter(x => x.n === bestN).map(x => x.ms));
+      // Zeit mit zwei Nachkommastellen, damit ein Gleichstand bei 0,1 s nicht wie ein Fehler aussieht
       PLs.forEach((p, k) => { const x = sc[k];
-        mark(p, !!x && bestN > 0 && x.n === bestN && x.ms === bestMs, x ? `${x.n} von ${qs.length} richtig${x.n ? ' · ' + (x.ms / 1000).toFixed(1).replace('.', ',') + ' s' : ''}` : 'keine Antwort'); });
+        mark(p, !!x && bestN > 0 && x.n === bestN && x.ms === bestMs, x ? `${x.n} von ${qs.length} richtig${x.n ? ' · ' + (x.ms / 1000).toFixed(2).replace('.', ',') + ' s' : ''}` : 'keine Antwort'); });
     } else if (g.type === 'hunt') {
       const H = S.hunt || {}, tm = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
       res.answer = `Baum ${H.target} · Code ${H.target ? this.huntCode(H.target) : '–'}`;
       PLs.forEach(p => mark(p, H.winner === p.id, H.winner === p.id ? `gefunden nach ${tm(S.ans[p.id] || 0)}` : '–'));
     } else if (g.type === 'react') {
-      res.answer = 'Wer nach dem Signal am schnellsten drückt';
       const ok = PLs.map(p => S.ans[p.id]).filter(v => typeof v === 'number' && v >= 0), best = ok.length ? Math.min(...ok) : null;
       PLs.forEach(p => { const v = S.ans[p.id];
         mark(p, best !== null && v === best, v === undefined ? 'nicht gedrückt' : v < 0 ? 'zu früh, verbrannt' : `${v} ms`); });
+      // Der Fernseher zeigt „Gewonnen hat: …“, also den Namen statt einer allgemeinen Regel
+      const W = best === null ? [] : PLs.filter(p => S.ans[p.id] === best);
+      res.answer = W.length ? `${W.map(p => p.name).join(', ')} · ${best} ms` : 'niemand';
     } else if (g.type === 'live' && this.solo) {
       // Einzelspieler: der Spielleiter tippt an, wer die Live-Aufgabe gewonnen hat
       const win = Array.isArray(S.live) ? S.live : [];
@@ -320,6 +323,9 @@ class Game {
         return v.filter((x, k) => x === k).length;
       };
       const sc = PLs.map(score), valid = sc.filter(x => x !== null), best = valid.length ? Math.max(...valid) : null;
+      // Schlitten und Schneekugel: wer vorne liegt, mit Anzahl
+      const pushWinner = () => { const W = best === null ? [] : PLs.filter((p, k) => sc[k] === best);
+        return W.length ? `${W.map(p => p.name).join(', ')} · ${best}× ${g.type === 'shake' ? 'geschüttelt' : 'getippt'}` : 'niemand'; };
       PLs.forEach((p, k) => {
         const v = raw(p); let text;
         if (v === undefined) text = 'keine Antwort';
@@ -330,7 +336,7 @@ class Game {
         mark(p, best !== null && sc[k] === best, text);
       });
       res.answer = g.type === 'estimate' ? `${fmt(it.a)} ${it.unit || ''}`.trim() : g.type === 'stop10' ? '10,00 Sekunden'
-        : g.type === 'tap' ? 'Wer öfter tippt, schiebt weiter' : g.type === 'shake' ? 'Wer kräftiger schüttelt, hat mehr Schnee' : it.list.map((s, k) => `${it.years[k]}\u00a0${s}`).join('\u00a0· ');
+        : push ? pushWinner() : it.list.map((s, k) => `${it.years[k]}\u00a0${s}`).join('\u00a0· ');
     }
     return res;
   }
