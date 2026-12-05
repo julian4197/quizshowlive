@@ -147,6 +147,19 @@
     cache.set(el, html);
     return true;
   }
+  /* Lange Wörter in großen Titeln (z. B. „Weihnachtsfilme“ in der breiten Schrift des Winter-Themes): Schrift so weit
+     verkleinern, dass das längste Wort in seinen Kasten passt, statt am Rand abgeschnitten oder mitten im Wort umbrochen zu werden. */
+  function fitWords(root, sel, min = .55) {
+    if (!root) return;
+    root.querySelectorAll(sel).forEach(h => {
+      const box = h.parentElement; if (!box) return;
+      h.style.removeProperty('font-size'); h.style.overflowWrap = 'normal';
+      const fs0 = parseFloat(getComputedStyle(h).fontSize); let fs = fs0;
+      const over = () => h.scrollWidth > h.clientWidth + 1 || h.offsetWidth > box.clientWidth + 1;
+      for (let k = 0; k < 16 && fs > fs0 * min && over(); k++) { fs *= .94; h.style.fontSize = fs.toFixed(1) + 'px'; }
+      h.style.removeProperty('overflow-wrap');
+    });
+  }
   /* Fernseher: Passt der Inhalt nicht zwischen Kopfzeile und Punktestand (viele Spieler, lange Fragen),
      wird die Mitte als Ganzes verkleinert (--fit, CSS zoom), statt unten abgeschnitten zu werden.
      Innerhalb eines Bildschirms (gleiches data-k) wird nur verkleinert, nie wieder vergrößert, damit nichts springt. */
@@ -156,7 +169,10 @@
       let w = 0; region.__fitRO = new ResizeObserver(() => { if (region.clientWidth !== w) { w = region.clientWidth; fitTV(region, true); } });
       region.__fitRO.observe(region);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTV(region, true));
+      // Nach einem Theme-Wechsel kommt die neue Schrift später: dann noch einmal messen
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => fitTV(region, true));
     }
+    fitWords(m, '.h-xl');
     const key = m.getAttribute('data-k');
     let z = !force && region.__fitKey === key ? region.__fit : 1;
     if (z === 1) region.style.removeProperty('--fit');
@@ -246,5 +262,5 @@
     return out;
   }
 
-  W.SQ = { resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, fitTV, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, GARLAND, tvBox, cues };
+  W.SQ = { resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, fitTV, fitWords, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, GARLAND, tvBox, cues };
 })(window);
