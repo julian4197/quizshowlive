@@ -418,9 +418,9 @@
           "unit": ""
         },
         {
-          "q": "Wie viele Rentiere ziehen den Schlitten, Rudolph mitgezählt?",
-          "a": 9,
-          "unit": "Rentiere"
+          "q": "In welchem Jahr kam „Kevin – Allein zu Haus“ in die Kinos?",
+          "a": 1990,
+          "unit": ""
         }
       ],
       "img": "/assets/games/estimate.webp",
@@ -434,7 +434,7 @@
       "rules": "Bringt die Lieder in die richtige Reihenfolge, das älteste nach oben.",
       "items": [
         {
-          "q": "Welches Lied ist am ältesten?",
+          "q": "Sortiert die Lieder nach ihrem Alter, das älteste nach oben.",
           "list": [
             "Stille Nacht",
             "O Tannenbaum",

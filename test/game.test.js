@@ -131,6 +131,9 @@ test('Stopp bei 10: Handy-Zeit zählt, unplausible Werte ersetzt der Server', ()
 test('Zeitstrahl: nur gültige Reihenfolgen, mehr richtige Plätze gewinnt', () => {
   const { g, a, b } = setup();
   toGame(g, 'sort');
+  // Die Handys brauchen die Startreihenfolge, sonst ist die Liste leer
+  const pv = g.view('player', a.id).games[g.S.g].items[0];
+  assert.deepEqual(pv.start, g.item.start); assert.equal(pv.list.length, 5); assert.equal(pv.years, undefined);
   assert.ok(g.act('player', a.id, 'sort', [0, 0, 1, 2, 3]).error);
   g.act('player', a.id, 'sort', [0, 1, 2, 3, 4]);
   g.act('player', b.id, 'sort', [4, 3, 2, 1, 0]);
@@ -214,6 +217,21 @@ test('Gespeicherter alter Ablauf bekommt echte Songs, Filme raten, neue Spiele u
   // Selbst umgestellter Ablauf bleibt, wie er ist
   const mine = [oldGames[2], oldGames[0]].map(x => JSON.parse(JSON.stringify(x)));
   assert.deepEqual(new Game({ show, themes, state: { players: [], games: mine, phase: 'lobby' } }).games.map(x => x.id), ['lieder', 'welt']);
+});
+
+test('Gespeicherter Ablauf: doppelte Rentier-Frage beim Schätzen wird ersetzt, eigene Fragen bleiben', () => {
+  const games = JSON.parse(JSON.stringify(show.games));
+  const est = games.find(x => x.id === 'schaetzen');
+  est.items = [{ q: 'Eigene Schätzfrage', a: 5, unit: '' }, { q: 'Wie viele Rentiere ziehen den Schlitten, Rudolph mitgezählt?', a: 9, unit: 'Rentiere' }];
+  games.find(x => x.id === 'zeitstrahl').items[0].q = 'Welches Lied ist am ältesten?';
+  const g = new Game({ show, themes, state: { players: [], games, phase: 'lobby' } });
+  const items = g.games.find(x => x.id === 'schaetzen').items;
+  assert.equal(items[0].q, 'Eigene Schätzfrage');
+  assert.equal(items[1].a, 1990);
+  assert.match(g.games.find(x => x.id === 'zeitstrahl').items[0].q, /älteste nach oben/);
+  // Keine Frage kommt an einem Abend doppelt vor (Clips teilen sich die Frage „Aus welchem Film …?“)
+  const qs = show.games.flatMap(x => x.items.filter(it => !it.yt).flatMap(it => it.qs ? it.qs.map(y => y.q) : [it.q]).filter(Boolean));
+  assert.equal(new Set(qs.map(q => q.replace(/[^a-zäöüß]/gi, '').toLowerCase())).size, qs.length);
 });
 
 test('Baum-Jagd: Vorsprung nach Punkten, Code prüfen, falscher Code sperrt kurz', () => {
