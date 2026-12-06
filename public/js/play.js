@@ -6,7 +6,7 @@
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
   let V = null;
   // motion: 'ask' (iPhone fragt erst), 'ok', 'off' (kein Sensor), '' (noch unbekannt)
-  const L = { name: store.get('sq-name') || '', team: null, sort: [], sortKey: '', taps: 0, tapKey: '', sentTaps: 0, error: '', quick: {}, motion: '' };
+  const L = { name: store.get('sq-name') || '', team: null, sort: [], sortKey: '', taps: 0, tapKey: '', sentTaps: 0, error: '', quick: {}, motion: '', emo: '' };
   const needsAsk = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
   L.motion = typeof DeviceMotionEvent === 'undefined' ? 'off' : needsAsk ? 'ask' : '';
   let token = store.get('sq-token');
@@ -18,10 +18,15 @@
     const k = itemKey();
     const it = (V.games[V.g].items || [])[V.i] || {};
     if (L.sortKey !== k) { L.sortKey = k; L.sort = (it.start || []).slice(); }
-    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; }
+    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; L.emo = ''; }
     if (setHTML(app, SQV.phoneHTML(V, L))) SQ.fitWords(app, '.ph-title');
+    // Vormach-Runde: Emoji-Entwurf bleibt erhalten, auch wenn die Ansicht neu aufgebaut wird
+    const ei = document.getElementById('emo'); if (ei && ei.value !== L.emo && document.activeElement !== ei) ei.value = L.emo;
     paintPad(); fitPad(); cheer();
   }
+  const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('de', { granularity: 'grapheme' }) : null;
+  const graphemes = t => seg ? [...seg.segment(t)].map(x => x.segment) : Array.from(t);
+  const take3 = t => graphemes(String(t).replace(/\s+/g, '')).slice(0, 3).join('');
   /* Sieger-Funkenregen (Canvas UI Blaze) nur im Finale und nur bei den Gewinnern, für ein paar Sekunden.
      Das Modul wird erst dann geladen, sonst bleibt das Handy so schlank wie vorher. */
   let fire = null, cheered = false;
@@ -116,6 +121,21 @@
     async whoWrite() { const el = document.getElementById('wa'), v = el ? el.value.trim() : '';
       if (!v) { L.error = 'Bitte etwas schreiben.'; render(); return; } L.error = ''; haptic(20); send('whoWrite', v); },
     whoPick(arg) { haptic(20); send('whoPick', arg); },
+    // Vormach-Runde mit Emojis
+    emoAdd(arg) { L.emo = take3(L.emo + arg); const el = document.getElementById('emo'); if (el) el.value = L.emo; haptic(10); },
+    emoBack() { L.emo = graphemes(L.emo).slice(0, -1).join(''); const el = document.getElementById('emo'); if (el) el.value = L.emo; },
+    emoSend() { const el = document.getElementById('emo'); if (el) L.emo = el.value; const v = take3(L.emo);
+      if (!v) { L.error = 'Erst Emojis auswählen.'; render(); return; } L.error = ''; haptic(20); send('emoji', v); },
+    // Plätzchendose: verteilen, neu anfangen, fertig melden
+    betAdd(arg) { const [k, d] = arg.split(':'); L.error = ''; haptic(8); send('betAdd', d === 'all' ? { o: Number(k), all: true } : { o: Number(k), d: Number(d) }); },
+    betClear() { L.error = ''; send('betClear'); },
+    betLock(arg) { L.error = ''; haptic(20); send('betLock', arg === '1'); },
+    // Weihnachtsflunkern
+    bluffWrite() { const el = document.getElementById('bl'), v = el ? el.value.trim() : '';
+      if (!v) { L.error = 'Bitte eine Flunkerei eintippen.'; render(); return; } L.error = ''; haptic(20); send('bluffWrite', v); },
+    bluffPick(arg) { haptic(20); send('bluffPick', Number(arg)); },
+    // Krampus-Joker schicken
+    krampus(arg) { haptic([40, 30, 80]); send('krampus', arg); },
     async drawSend(arg) { const k = Number(arg);
       if (!pad.strokes.some(x => x.length >= 4)) { L.error = 'Erst etwas malen.'; render(); return; }
       if (L.quick[k] !== undefined) return; L.quick[k] = 'draw'; L.error = ''; haptic(20); render();
@@ -172,7 +192,8 @@
   const fast = new Set(['buzz', 'tap', 'stop', 'quick', 'react']);
   app.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || !fast.has(b.dataset.act)) return; e.preventDefault(); A[b.dataset.act](b.dataset.arg); });
   app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || fast.has(b.dataset.act)) return; const f = A[b.dataset.act]; if (f) f(b.dataset.arg); });
-  app.addEventListener('input', e => { if (e.target.id === 'name') L.name = e.target.value; });
-  app.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'name') A.join(); if (e.target.id === 'est') A.est(); if (e.target.id.startsWith('qa-')) A.quickText(e.target.id.slice(3)); if (e.target.id === 'hc') A.huntCode(); });
+  app.addEventListener('input', e => { if (e.target.id === 'name') L.name = e.target.value; if (e.target.id === 'emo') L.emo = e.target.value; });
+  app.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'name') A.join(); if (e.target.id === 'est') A.est(); if (e.target.id.startsWith('qa-')) A.quickText(e.target.id.slice(3)); if (e.target.id === 'hc') A.huntCode();
+    if (e.target.id === 'bl') A.bluffWrite(); if (e.target.id === 'emo') A.emoSend(); });
   setInterval(() => { if (V && V.phase === 'play') render(); }, 200);
 })();

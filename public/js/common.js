@@ -43,7 +43,14 @@
     draw:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 1.6-2.1-.5-1.3.3-2.4 1.7-2.4H18a3 3 0 0 0 2.5-3C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/>',
     who:'<path d="M3 7c3-1.5 6-1.5 9 0 3-1.5 6-1.5 9 0v3c0 5-4 8.5-9 9.5C7 18.5 3 15 3 10z"/><path d="M6.5 10.5c1-.8 2.3-.8 3.3 0M14.2 10.5c1-.8 2.3-.8 3.3 0M9 15c1.8 1.2 4.2 1.2 6 0"/>',
     gift:'<rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19v-3.5h-19zM12 5.5v15"/><path d="M12 5.5C10.5 2.5 7 2.5 7 4.3S10 5.5 12 5.5zM12 5.5c1.5-3 5-3 5-1.2S14 5.5 12 5.5z"/>',
-    ornament:'<circle cx="12" cy="14" r="7"/><path d="M10 4.5h4v2.6h-4zM12 2.5v2M5.3 12.5c3.2 1.6 10.2 1.6 13.4 0M6 17.2c3 1.4 9 1.4 12 0"/>'
+    ornament:'<circle cx="12" cy="14" r="7"/><path d="M10 4.5h4v2.6h-4zM12 2.5v2M5.3 12.5c3.2 1.6 10.2 1.6 13.4 0M6 17.2c3 1.4 9 1.4 12 0"/>',
+    act:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+    bet:'<path d="M5.5 4h13v3h-13z"/><path d="M7 7v1.6a3 3 0 0 0-1.5 2.6V18a2.5 2.5 0 0 0 2.5 2.5h8a2.5 2.5 0 0 0 2.5-2.5v-6.8A3 3 0 0 0 17 8.6V7"/><circle cx="12" cy="14.5" r="3.2"/><path d="M11 13.6h.01M13.2 14.2h.01M11.8 15.8h.01"/>',
+    bluff:'<path d="M4 4.5h16v11H11l-4.5 4v-4H4z"/><path d="M9.8 8.4a2.2 2.2 0 1 1 3.1 2c-.6.3-.9.7-.9 1.3M12 13.4h.01"/>',
+    krampus:'<path d="M6.3 9.6C4.6 8.3 4 6.2 4.6 3.5c1.2 2 2.6 3 4.6 3.3M17.7 9.6c1.7-1.3 2.3-3.4 1.7-6.1-1.2 2-2.6 3-4.6 3.3"/><circle cx="12" cy="13.5" r="6.5"/><path d="M8.6 12l2 1M15.4 12l-2 1M9.4 16.8c1.7-1.2 3.5-1.2 5.2 0"/>',
+    mitts:'<path d="M8 21h8.5v-3.2l2.6-5.3a1.9 1.9 0 0 0-3.3-1.9l-1.3 2V6.5a3.2 3.2 0 0 0-6.4 0V16z"/><path d="M8 17.6h8.5"/>',
+    mirror:'<path d="M12 3v18"/><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/>',
+    hop:'<path d="M3.5 17c1.6-5.5 5.4-5.5 7 0M13.5 17c1.6-5.5 5.4-5.5 7 0"/><path d="M2.5 20.5h19"/>'
   };
   const ic = (n, cls = '') => { const p = P[n] || ''; const filled = p.includes('class="f"'); return `<svg class="ic ${filled ? 'fill' : ''} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${p.replace(/ class="f"/g, '')}</svg>`; };
 
@@ -234,7 +241,8 @@
     try { const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + delay;
       o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.18, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + d + .05); } catch (e) {}
   }
-  const SFX = { buzz:() => tone(196, .4, 'square'), reveal:() => { tone(784, .18); tone(1046, .3, 'sine', .12); }, win:() => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .35, 'triangle', i * .13)), start:() => [392, 523].forEach((f, i) => tone(f, .2, 'triangle', i * .1)), tick:() => tone(880, .05, 'sine') };
+  const SFX = { buzz:() => tone(196, .4, 'square'), reveal:() => { tone(784, .18); tone(1046, .3, 'sine', .12); }, win:() => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .35, 'triangle', i * .13)), start:() => [392, 523].forEach((f, i) => tone(f, .2, 'triangle', i * .1)), tick:() => tone(880, .05, 'sine'),
+    steal:() => [659, 784, 988, 1318].forEach((f, i) => tone(f, .28, 'triangle', i * .09)), krampus:() => { tone(110, .5, 'sawtooth'); tone(104, .6, 'square', .18); } };
   function freq(n){ const m = n.match(/^([A-G])(#?)(\d)$/); const idx = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]] + (m[2] ? 1 : 0); return 440 * Math.pow(2, (12 * (Number(m[3]) + 1) + idx - 69) / 12); }
   function playMelody(M) {
     if (!M || !M.n) return; let t = 0;

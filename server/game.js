@@ -4,12 +4,23 @@ const crypto = require('crypto');
 
 const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react'];
 const PUSH_TYPES = ['tap', 'shake'];
-const BUZZ_TYPES = ['buzz', 'reveal', 'draw'];
+const BUZZ_TYPES = ['buzz', 'reveal', 'draw', 'act'];
 const REVEAL_MS = 24000;
 const TAP_MS = 10000;
 const QUICK_SECS = 20; // Standard-Zeit pro Frage bei den 5 Leichten (zum Eintippen)
 const MAX_SHAKES_PER_SEC = 12;
-const MAX_GAMES = 20;
+const MAX_GAMES = 24;
+// Vormach-Runde: so wird der Begriff vorgemacht
+const ACT_HOW = { gurgle: 'Gurgeln', hum: 'Summen', mix: 'Lieder-Mix', mime: 'Pantomime', emoji: 'Drei Emojis' };
+// Plätzchen setzen: so viele Plätzchen hat jedes Team (im Einzelmodus jede Person) am Anfang
+const BET_JAR = 20;
+// Der Stern wandert: jeder Blocksieg bringt einen Stern, jeder Stern spart so viele Sekunden Wartezeit in der Baum-Jagd
+const STAR_SECS = 10;
+// Krampus-Joker: wer hinten liegt, macht dem führenden Team einmal pro Block ein Spiel schwerer
+const KRAMPUS = { mitts: 'Ofenhandschuhe', mirror: 'Spiegelschrift', hop: 'Hüpfende Knöpfe' };
+const MIRROR_TYPES = ['mc', 'music', 'tf', 'estimate', 'sort', 'quick', 'who', 'bluff', 'bet'];
+const HOP_TYPES = ['mc', 'music', 'tf', 'quick', 'who', 'bluff', 'bet'];
+const krampusKinds = type => !type || type === 'hunt' ? [] : ['mitts', ...(MIRROR_TYPES.includes(type) ? ['mirror'] : []), ...(HOP_TYPES.includes(type) ? ['hop'] : [])];
 const TAP_GRACE_MS = 800;
 const MAX_TAPS_PER_SEC = 25;
 const MAX_PLAYERS = 40;
@@ -17,7 +28,8 @@ const MAX_PLAYERS = 40;
 const HUNT_LOCK_MS = 8000; // nach falschem Code kurz warten, damit niemand Codes durchprobiert
 const DRAW_SECS = 60; // Montagsmaler: Standardzeit pro Begriff
 // Frühere Standard-Abläufe. Ist der gespeicherte Ablauf einer davon, bekommt er die neue Reihenfolge mit Blöcken.
-const OLD_DEFAULTS = ['welt leichte5 lieder filme-raten wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm baumjagd'];
+const OLD_DEFAULTS = ['welt leichte5 lieder filme-raten wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm baumjagd',
+  'welt wahr leichte5 lieder filme-raten figuren montagsmaler werwars schaetzen zeitstrahl stopp10 plaetzchen buzzer schlitten turm baumjagd'];
 
 // Spieluhr-Melodien: gemeinfreie Lieder, selbst notiert. Der Server kennt sie, damit er die Spieldauer für die TV-Anzeige berechnen kann.
 const MELODIES = {
@@ -55,12 +67,25 @@ function cleanDrawing(v) {
   return out;
 }
 const num = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : NaN; };
+// Emojis zählen so, wie man sie sieht (ein Familien-Emoji ist eins). Buchstaben und Ziffern sind tabu, sonst wäre es keine Emoji-Runde.
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('de', { granularity: 'grapheme' }) : null;
+const graphemes = s => SEG ? [...SEG.segment(s)].map(x => x.segment) : Array.from(s);
+const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u, LETTER = /[\p{L}\p{N}]/u;
+function cleanEmoji(v) {
+  const s = String(v ?? '').replace(/\s+/g, '');
+  if (!s || s.length > 60) return null;
+  const g = graphemes(s);
+  return g.length > 3 || g.some(x => !EMOJI.test(x) || LETTER.test(x)) ? null : g.join('');
+}
+const shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = crypto.randomInt(k + 1); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+const cap = s => s.charAt(0).toLocaleUpperCase('de') + s.slice(1);
 
 // mode: 'teams' (zwei Teams) oder 'solo' (jeder gegen jeden, Punkte pro Spieler in pscores)
 function fresh(themeKey, mode) {
   return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
-    taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [], draw: null, drawn: [], who: null, whoUsed: [] };
+    taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [], draw: null, drawn: [], who: null, whoUsed: [],
+    bet: null, bluff: null, krampus: null, krampusUsed: {} };
 }
 
 class Game {
@@ -121,11 +146,12 @@ class Game {
   // Code unter dem Baum: dreistellig, aus Nummer und Schlüssel berechnet
   huntCode(n) { const h = crypto.createHash('sha256').update(this.S.huntSeed + ':' + n).digest(); return String(100 + (h.readUInt32BE(0) % 900)); }
   huntTrees() { const it = this.games.find(g => g.type === 'hunt'); return Math.max(10, Math.min(200, Number(it && it.items[0] && it.items[0].trees) || 60)); }
-  // Wartezeit je Team oder Spieler: Rückstand auf den Ersten mal Sekunden pro Punkt, gedeckelt
+  // Wartezeit je Team oder Spieler: Rückstand auf den Ersten mal Sekunden pro Punkt, gedeckelt. Jeder Stern (Blocksieg) spart Sekunden.
   huntDelays(it) {
-    const per = Math.max(0, Number(it.perPoint ?? 3)), max = Math.max(0, Number(it.max ?? 60)), d = {};
-    if (this.solo) { const J = this.joined(), top = Math.max(0, ...J.map(p => this.S.pscores[p.id] || 0)); J.forEach(p => { d[p.id] = Math.min(max, (top - (this.S.pscores[p.id] || 0)) * per); }); }
-    else { const top = Math.max(...this.S.scores); [0, 1].forEach(t => { d[t] = Math.min(max, (top - this.S.scores[t]) * per); }); }
+    const per = Math.max(0, Number(it.perPoint ?? 3)), max = Math.max(0, Number(it.max ?? 60)), star = Math.max(0, Number(it.perStar ?? STAR_SECS)), d = {};
+    const st = this.stars().n, wait = (gap, key) => Math.max(0, Math.min(max, gap * per) - star * (st[key] || 0));
+    if (this.solo) { const J = this.joined(), top = Math.max(0, ...J.map(p => this.S.pscores[p.id] || 0)); J.forEach(p => { d[p.id] = wait(top - (this.S.pscores[p.id] || 0), p.id); }); }
+    else { const top = Math.max(...this.S.scores); [0, 1].forEach(t => { d[t] = wait(top - this.S.scores[t], t); }); }
     return d;
   }
   huntDelay(pid) { const H = this.S.hunt, p = this.player(pid); if (!H || !p) return 0; return (this.solo ? H.delays[pid] : H.delays[p.team]) || 0; }
@@ -134,15 +160,69 @@ class Game {
     const t = this.now();
     // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
     const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
-    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null });
+    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null });
     if (this.game && this.game.type === 'hunt' && this.S.phase === 'play') {
       const it = this.item, n = this.huntTrees(), used = this.S.huntUsed || (this.S.huntUsed = []);
       let free = Array.from({ length: n }, (_, k) => k + 1).filter(x => !used.includes(x)); if (!free.length) { used.length = 0; free = Array.from({ length: n }, (_, k) => k + 1); }
       const target = free[crypto.randomInt(free.length)]; used.push(target);
       this.S.hunt = { target, delays: this.huntDelays(it), locks: {} };
     }
-    if (this.game && this.game.type === 'draw' && this.S.phase === 'play') this.S.draw = { painter: this.pickPainter(), st: [] };
-    if (this.game && this.game.type === 'who' && this.S.phase === 'play') this.S.who = { stage: 'write', texts: {}, author: null };
+    const type = this.game && this.S.phase === 'play' ? this.game.type : '';
+    if (type === 'draw') this.S.draw = { painter: this.pickPainter(), st: [] };
+    if (type === 'act') this.S.draw = { painter: this.pickPainter(), st: [], emo: '' };
+    if (type === 'who') this.S.who = { stage: 'write', texts: {}, author: null };
+    if (type === 'bluff') this.S.bluff = { stage: 'write', fakes: {}, opts: [] };
+    if (type === 'bet') {
+      // Die Plätzchendose wandert von Frage zu Frage mit. Neues Spiel oder erste Frage: alle starten voll.
+      const B = this.S.bet, again = B && B.g === this.S.g && this.S.i > 0;
+      this.S.bet = { g: this.S.g, jar: again ? B.jar : {}, alloc: {}, locked: {} };
+      const jar = this.S.bet.jar, have = Object.values(jar);
+      // Wer erst später dazukommt, bekommt so viele wie das ärmste Team, damit spätes Kommen nichts bringt
+      this.betKeys().forEach(k => { if (jar[k] === undefined) jar[k] = have.length ? Math.min(...have) : BET_JAR; if (!jar[k]) this.S.bet.locked[k] = true; });
+    }
+  }
+
+  // ---------- Plätzchen setzen ----------
+  // Wer setzt: im Teammodus das Team ('0' oder '1', alle aus dem Team teilen sich die Dose), sonst jede Person
+  sideOf(p) { return this.solo ? p.id : String(p.team); }
+  betKeys() { return this.solo ? this.joined().map(p => p.id) : ['0', '1']; }
+  betPlaced(k) { return ((this.S.bet && this.S.bet.alloc[k]) || []).reduce((a, b) => a + b, 0); }
+
+  // ---------- Der Stern wandert ----------
+  // Wer in einem abgeschlossenen Block die meisten Punkte geholt hat, bekommt einen Stern (Gleichstand: alle Besten).
+  // Der letzte Block (das Finale) zählt nicht, danach ist die Show vorbei.
+  stars() {
+    const S = this.S, n = {}, list = [];
+    const starts = this.games.map((g, k) => k === 0 || g.block ? k : -1).filter(k => k >= 0);
+    starts.forEach((st, b) => {
+      const end = b + 1 < starts.length ? starts[b + 1] : this.games.length;
+      if (b === starts.length - 1 || S.phase === 'lobby' || (S.phase !== 'final' && S.g < end)) return;
+      const got = {};
+      for (let k = st; k < end; k++) { const w = S.gameWinners[k]; if (w === null || w === undefined) continue; (Array.isArray(w) ? w : [w]).forEach(x => { got[x] = (got[x] || 0) + k + 1; }); }
+      const best = Math.max(0, ...Object.values(got)); if (!best) return;
+      const win = Object.keys(got).filter(x => got[x] === best);
+      win.forEach(x => { n[x] = (n[x] || 0) + 1; });
+      list.push({ block: b, name: this.games[st].block || '', win });
+    });
+    return { n, list };
+  }
+
+  // ---------- Krampus-Joker ----------
+  // Wer vorne liegt: Team ('0'/'1') oder Spieler-IDs. Gleichstand an der Spitze: niemand.
+  leaders() {
+    if (this.solo) { const J = this.joined(), sc = p => this.S.pscores[p.id] || 0, top = Math.max(0, ...J.map(sc)); if (!top) return [];
+      const L = J.filter(p => sc(p) === top).map(p => p.id); return L.length === J.length ? [] : L; }
+    const [a, b] = this.S.scores; return a === b ? [] : [a > b ? '0' : '1'];
+  }
+  blockIndex(k) { let n = 0; for (let j = 1; j <= k && j < this.games.length; j++) if (this.games[j].block) n++; return n; }
+  // Darf jetzt jemand (pid) oder überhaupt jemand (ohne pid) den Krampus schicken? Liefert die passenden Arten oder null.
+  krampusFree(pid) {
+    const S = this.S;
+    if (S.noKrampus || S.phase !== 'intro' || (S.krampus && S.krampus.g === S.g) || (S.krampusUsed || {})[this.blockIndex(S.g)] !== undefined) return null;
+    const kinds = krampusKinds(this.game.type), L = this.leaders();
+    if (!kinds.length || !L.length) return null;
+    if (pid !== undefined) { const p = this.player(pid); if (!p || !p.joined || L.includes(this.sideOf(p))) return null; }
+    return kinds;
   }
 
   // Montagsmaler: wer malt? Im Teammodus abwechselnd die Teams, sonst reihum. Wer am seltensten dran war, kommt zuerst.
@@ -216,6 +296,8 @@ class Game {
     if (S.pauseAt) { S.paused += this.now() - S.pauseAt; S.pauseAt = null; }
     S.buzz = null;
     S.res = this.evaluate();
+    // Plätzchen setzen: nur was auf der richtigen Antwort lag, bleibt in der Dose
+    if (S.res.bet && S.bet) for (const [k, r] of Object.entries(S.res.bet)) S.bet.jar[k] = r.kept;
     S.itemWins[0] += S.res.inc[0]; S.itemWins[1] += S.res.inc[1];
     for (const [pid, r] of Object.entries(S.res.players)) if (r.ok) S.pwins[pid] = (S.pwins[pid] || 0) + 1;
     S.phase = 'reveal';
@@ -248,6 +330,16 @@ class Game {
     Wh.stage = 'guess'; S.ans = {}; S.playStart = this.now();
   }
 
+  // Weihnachtsflunkern: Wahrheit und erfundene Antworten gemischt zeigen. Gleiche Flunkereien werden zusammengelegt.
+  bluffShow() {
+    const S = this.S, Bl = S.bluff, it = this.item;
+    if (S.phase !== 'play' || this.game.type !== 'bluff' || !Bl || Bl.stage !== 'write') return { error: 'Gerade nichts zu zeigen' };
+    const ids = Object.keys(Bl.fakes).filter(id => this.player(id)); if (!ids.length) return { error: 'Noch hat niemand geflunkert' };
+    const opts = [{ t: cap(str(it.a, 60)), truth: true, by: [] }];
+    ids.forEach(id => { const t = Bl.fakes[id], same = opts.find(o => !o.truth && norm(o.t) === norm(t)); if (same) same.by.push(id); else opts.push({ t: cap(t), by: [id] }); });
+    Bl.opts = shuffle(opts); Bl.stage = 'vote'; S.ans = {}; S.playStart = this.now();
+  }
+
   evaluate() {
     const S = this.S, g = this.game, it = this.item, res = { players: {}, inc: [0, 0], answer: '' };
     const PLs = this.joined();
@@ -258,12 +350,38 @@ class Game {
     } else if (g.type === 'tf') {
       res.answer = it.a ? 'Wahr' : 'Gelogen';
       PLs.forEach(p => { const v = S.ans[p.id]; mark(p, v === it.a, v === undefined ? 'keine Antwort' : (v ? 'Wahr' : 'Gelogen')); });
-    } else if (g.type === 'draw') {
-      const D = S.draw || {}, pa = this.player(D.painter), got = PLs.some(p => S.ans[p.id] === true);
-      res.answer = it.a; res.painter = D.painter || null;
-      PLs.forEach(p => { if (p.id === D.painter) { if (this.solo) mark(p, got, got ? 'hat gemalt, wurde erraten' : 'hat gemalt, keiner kam drauf'); else res.players[p.id] = { ok: false, text: 'hat gemalt' }; return; }
+    } else if (g.type === 'draw' || g.type === 'act') {
+      const D = S.draw || {}, pa = this.player(D.painter), got = PLs.some(p => S.ans[p.id] === true), did = g.type === 'act' ? 'hat vorgemacht' : 'hat gemalt';
+      res.answer = g.type === 'act' && it.how === 'mix' && it.b ? `Text: ${it.a} · Melodie: ${it.b}` : it.a; res.painter = D.painter || null;
+      if (g.type === 'act' && D.emo) res.emo = D.emo;
+      PLs.forEach(p => { if (p.id === D.painter) { if (this.solo) mark(p, got, got ? did + ', wurde erraten' : did + ', keiner kam drauf'); else res.players[p.id] = { ok: false, text: did }; return; }
         const v = S.ans[p.id]; mark(p, v === true, v === undefined ? 'nicht gebuzzert' : v ? 'richtig geraten' : 'falsch geraten'); });
-      if (pa && !this.solo && !got) res.players[pa.id].text = 'hat gemalt, keiner kam drauf';
+      if (pa && !this.solo && !got) res.players[pa.id].text = did + ', keiner kam drauf';
+    } else if (g.type === 'bet') {
+      // Plätzchen auf der richtigen Antwort bleiben, alle anderen sind weg. Nach der letzten Frage gewinnt die vollste Dose.
+      const B = S.bet || { jar: {}, alloc: {} }, last = S.i >= g.items.length - 1, keys = this.betKeys();
+      res.answer = it.o[it.a]; res.bet = {}; res.last = last;
+      keys.forEach(k => { const al = B.alloc[k] || [], before = B.jar[k] || 0; res.bet[k] = { before, alloc: al.slice(), kept: al[it.a] || 0 }; });
+      const best = Math.max(0, ...keys.map(k => res.bet[k].kept)), top = k => last && best > 0 && res.bet[k].kept === best;
+      const txt = k => { const r = res.bet[k]; return r ? `${r.kept} von ${r.before} Plätzchen gerettet` : 'nicht dabei'; };
+      if (this.solo) PLs.forEach(p => mark(p, top(p.id), txt(p.id)));
+      else { PLs.forEach(p => { res.players[p.id] = { ok: top(String(p.team)), text: txt(String(p.team)) }; }); [0, 1].forEach(t => { if (top(String(t))) res.inc[t]++; }); }
+    } else if (g.type === 'bluff') {
+      // Wahrheit erkannt: 2 Punkte. Jede Person, die auf die eigene Flunkerei hereinfällt: 1 Punkt (im Teammodus nur Leute aus dem anderen Team).
+      const Bl = S.bluff || { opts: [] }, pts = {}, fooled = {};
+      res.answer = cap(str(it.a, 60));
+      res.opts = Bl.opts.map(o => ({ t: o.t, truth: !!o.truth, by: o.by.slice(), picked: [] }));
+      PLs.forEach(p => { pts[p.id] = 0; fooled[p.id] = 0; const v = S.ans[p.id]; if (Number.isInteger(v) && res.opts[v]) res.opts[v].picked.push(p.id); });
+      res.opts.forEach(o => o.picked.forEach(vid => { const victim = this.player(vid);
+        if (o.truth) { pts[vid] = (pts[vid] || 0) + 2; return; }
+        o.by.forEach(aid => { const au = this.player(aid); if (!au || !victim || (!this.solo && au.team === victim.team)) return; pts[aid] = (pts[aid] || 0) + 1; fooled[aid] = (fooled[aid] || 0) + 1; }); }));
+      const txt = p => { const v = S.ans[p.id], o = res.opts[v], bits = [];
+        bits.push(v === undefined ? 'nicht getippt' : o && o.truth ? 'Wahrheit erkannt' : 'reingefallen' + (o && o.by.length ? ' auf ' + o.by.map(id => (this.player(id) || {}).name || '?').join(' und ') : ''));
+        if (fooled[p.id]) bits.push(`${fooled[p.id]} reingelegt`);
+        return bits.join(' · ') + (pts[p.id] ? ` (+${pts[p.id]})` : ''); };
+      res.pts = pts;
+      if (this.solo) { const best = Math.max(0, ...PLs.map(p => pts[p.id] || 0)); PLs.forEach(p => mark(p, best > 0 && pts[p.id] === best, txt(p))); }
+      else PLs.forEach(p => { res.players[p.id] = { ok: pts[p.id] > 0, text: txt(p) }; res.inc[p.team] += pts[p.id] || 0; });
     } else if (g.type === 'who') {
       const Wh = S.who || {}, au = this.player(Wh.author);
       res.answer = au ? `Das war ${au.name}` : 'Niemand hat etwas geschrieben';
@@ -345,7 +463,7 @@ class Game {
   // Lösungen bleiben auf dem Server, bis aufgelöst wird. Fernseher und Handys sehen nur, was sie anzeigen.
   // Angaben aus der Bibliothek ergänzen (Regeln für Einzelspieler, Symbol statt Bild), auch für Abläufe, die vor dieser Fassung gespeichert wurden
   look(g) {
-    const lib = this.library.find(x => g.id === x.id || String(g.id || '').startsWith(x.id + '-')) || {};
+    const lib = this.library.find(x => g.id === x.id) || this.library.find(x => String(g.id || '').startsWith(x.id + '-')) || {};
     const same = lib.rules === g.rules;
     const rulesSolo = g.rulesSolo || (same ? lib.rulesSolo : '') || '';
     // Früher teilten sich alle Live-Spiele das Turm-Bild; jetzt haben sie eigene Symbole
@@ -357,7 +475,8 @@ class Game {
     const cur = k === this.S.g;
     const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, block: g.block || null, ...this.look(g) };
     if (cur) out.items = g.items.map(it => {
-      const c = { ...it }; delete c.a; delete c.years;
+      // a, b, acc: Lösungen (b ist beim Lieder-Mix die Melodie, acc die erlaubten Schreibweisen beim Flunkern)
+      const c = { ...it }; delete c.a; delete c.b; delete c.acc; delete c.years;
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
       // start/end sind bei YouTube die Ausschnittzeiten (geheim), beim Zeitstrahl aber die Startreihenfolge (brauchen die Handys)
       if (role === 'player') { delete c.img; delete c.melody; if (g.type !== 'sort') { delete c.start; delete c.end; } delete c.yt; }
@@ -371,7 +490,8 @@ class Game {
     const players = S.players.map(({ id, name, team, joined, online }) => ({ id, name, team, joined, online: !!online }));
     const v = {
       role, serverNow: this.now(), rev: S.rev, mode: S.mode, pscores: S.pscores, pwins: S.pwins,
-      show: { title: this.show.title, contentPack: this.show.contentPack, total: this.games.length },
+      // Der Stern wandert: Wer die Show gewinnt, übernimmt sie, die nächste Runde heißt nach ihr oder ihm
+      show: { title: S.title || this.show.title, baseTitle: this.show.title, contentPack: this.show.contentPack, total: this.games.length },
       theme: S.theme, themes: this.themes,
       phase: S.phase, g: S.g, i: S.i, scores: S.scores, players, buzz: S.buzz, locked: S.locked,
       itemWins: S.itemWins, playStart: S.playStart, pauseAt: S.pauseAt, paused: S.paused,
@@ -379,9 +499,19 @@ class Game {
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
       consts: { REVEAL_MS, TAP_MS, QUICK_SECS },
       hunt: S.hunt ? { target: S.hunt.target, delays: S.hunt.delays, winner: S.hunt.winner || null } : null,
-      draw: S.draw ? { painter: S.draw.painter, st: S.draw.st, secs: this.drawSecs() } : null,
-      who: S.who ? { stage: S.who.stage, wrote: Object.keys(S.who.texts), text: S.who.author ? S.who.texts[S.who.author] : '' } : null
+      draw: S.draw ? { painter: S.draw.painter, st: S.draw.st, secs: this.drawSecs(), emo: S.draw.emo || '' } : null,
+      who: S.who ? { stage: S.who.stage, wrote: Object.keys(S.who.texts), text: S.who.author ? S.who.texts[S.who.author] : '' } : null,
+      bluff: S.bluff ? { stage: S.bluff.stage, wrote: Object.keys(S.bluff.fakes), opts: S.bluff.opts.map(o => ({ t: o.t })) } : null,
+      stars: this.stars(), krampusOff: !!S.noKrampus
     };
+    // Plätzchen setzen: wie voll die Dosen sind und wer fertig ist, sieht jeder. Wie verteilt wurde, erst bei der Auflösung.
+    const B = S.bet && S.bet.g === S.g && this.game.type === 'bet' ? S.bet : null;
+    if (B) v.bet = { jar: B.jar, locked: B.locked, placed: Object.fromEntries(this.betKeys().map(k => [k, this.betPlaced(k)])) };
+    // Krampus-Joker für das aktuelle Spiel, und ob gerade jemand ihn schicken darf
+    const K = S.krampus && S.krampus.g === S.g && S.phase !== 'lobby' ? S.krampus : null;
+    v.krampus = K ? { kind: K.kind, label: KRAMPUS[K.kind], by: K.by, side: K.side, target: K.target } : null;
+    const free = this.krampusFree();
+    v.krampusFree = free ? { kinds: free, leaders: this.leaders() } : null;
     // Pause vor einem Block mit Baum-Jagd: schon mal zeigen, wer wie lange warten müsste
     if (S.phase === 'break') { for (let k = S.g; k < this.games.length && (k === S.g || !this.blockAt(k)); k++) if (this.games[k].type === 'hunt') { v.huntPreview = this.huntDelays(this.games[k].items[0] || {}); break; } }
     if (role === 'gm') {
@@ -391,8 +521,10 @@ class Game {
       v.ans = S.ans;
       v.live = S.live;
       if (S.hunt) v.hunt.code = this.huntCode(S.hunt.target);
-      if (S.draw) v.draw.word = this.item.a;
+      if (S.draw) { v.draw.word = this.item.a; if (this.item.b) v.draw.word2 = this.item.b; }
       if (S.who) { v.who.author = S.who.author; v.who.texts = S.who.texts; }
+      if (S.bluff) { v.bluff.fakes = S.bluff.fakes; v.bluff.opts = S.bluff.opts; }
+      if (v.bet) v.bet.alloc = S.bet.alloc;
       // Druckliste für die Bäume, nur wenn eine Baum-Jagd im Ablauf ist
       if (this.games.some(g => g.type === 'hunt')) v.huntList = Array.from({ length: this.huntTrees() }, (_, k) => [k + 1, this.huntCode(k + 1)]);
     } else {
@@ -400,8 +532,14 @@ class Game {
       if (S.phase === 'reveal' || S.phase === 'result' || S.phase === 'final') v.games[S.g] = { ...v.games[S.g], items: this.games[S.g].items.map(it => { const c = { ...it }; if (role === 'player') delete c.img; return c; }) };
       if (role === 'player') { v.me = pid; v.myAns = S.ans[pid];
         // Nur der Maler sieht den Begriff, nur der Autor weiß, dass es seine Antwort ist
-        if (S.draw && S.draw.painter === pid && S.phase === 'play') v.draw.word = this.item.a;
-        if (S.who) { v.who.mine = S.who.texts[pid] || ''; v.who.isAuthor = S.who.author === pid; } }
+        if (S.draw && S.draw.painter === pid && S.phase === 'play') { v.draw.word = this.item.a; if (this.item.b) v.draw.word2 = this.item.b; }
+        if (S.who) { v.who.mine = S.who.texts[pid] || ''; v.who.isAuthor = S.who.author === pid; }
+        // Flunkern: die eigene Flunkerei kennt man, auf sie darf man nicht tippen
+        if (S.bluff) { v.bluff.mine = S.bluff.fakes[pid] || ''; v.bluff.own = S.bluff.opts.map((o, k) => o.by.includes(pid) ? k : -1).filter(k => k >= 0); }
+        const p = this.player(pid);
+        if (p && v.bet) { const k = this.sideOf(p); v.bet.key = k; v.bet.mine = (S.bet.alloc[k] || []).slice(); }
+        if (p && v.krampus) v.krampus.me = v.krampus.target.includes(this.sideOf(p));
+        const offer = p ? this.krampusFree(pid) : null; if (offer) v.krampusOffer = offer; }
       if (S.who && (S.phase === 'reveal' || S.phase === 'result')) v.who.author = S.who.author;
     }
     return v;
@@ -430,7 +568,7 @@ const PL = {
     const S = this.S;
     if (S.phase !== 'play' || !BUZZ_TYPES.includes(this.game.type)) return { error: 'Gerade kein Buzzer' };
     if (S.buzz || S.locked.includes(pid)) return { error: 'Zu spät' };
-    if (S.draw && S.draw.painter === pid) return { error: 'Du malst gerade' };
+    if (S.draw && S.draw.painter === pid) return { error: this.game.type === 'act' ? 'Du machst gerade vor' : 'Du malst gerade' };
     S.buzz = pid; S.pauseAt = this.now();
     return { ok: true, buzzed: true };
   },
@@ -510,6 +648,71 @@ const PL = {
     if (S.ans[pid] !== undefined) return { error: 'Schon geantwortet' };
     S.ans[pid] = target;
   },
+  // Vormach-Runde mit Emojis: wer vormacht, schickt bis zu drei Emojis an den Fernseher (neu schicken ersetzt sie)
+  emoji(pid, s) {
+    const S = this.S, D = S.draw, it = this.item;
+    if (S.phase !== 'play' || this.game.type !== 'act' || !D || it.how !== 'emoji') return { error: 'Gerade keine Emoji-Runde' };
+    if (D.painter !== pid) return { error: 'Du bist gerade nicht dran' };
+    const e = cleanEmoji(s); if (!e) return { error: 'Bitte 1 bis 3 Emojis, keine Buchstaben oder Zahlen' };
+    D.emo = e;
+  },
+  // Plätzchen setzen: Plätzchen auf eine Antwort legen (d > 0) oder wegnehmen (d < 0), all legt den ganzen Rest drauf.
+  // Eine Antwort muss immer leer bleiben, sonst wäre es kein Risiko.
+  betAdd(pid, arg) {
+    const S = this.S, B = S.bet, it = this.item, p = this.player(pid);
+    if (S.phase !== 'play' || this.game.type !== 'bet' || !B) return { error: 'Gerade nichts zu setzen' };
+    const k = this.sideOf(p), n = (it.o || []).length, o = Number(arg && arg.o);
+    if (!Number.isInteger(o) || o < 0 || o >= n) return { error: 'Ungültige Antwort' };
+    if (B.locked[k]) return { error: this.solo ? 'Du hast schon abgegeben' : 'Dein Team hat schon abgegeben' };
+    const jar = B.jar[k] || 0, al = B.alloc[k] || (B.alloc[k] = Array(n).fill(0)), free = jar - al.reduce((a, b) => a + b, 0);
+    const d = arg.all ? free : Math.trunc(num(arg.d)) || 0;
+    if (d > 0 && !free) return { error: 'Alle Plätzchen sind verteilt' };
+    if (d > 0 && !al[o] && al.every((x, j) => j === o || x > 0)) return { error: 'Eine Antwort muss leer bleiben' };
+    if (d < 0 && !al[o]) return { error: 'Da liegt nichts' };
+    al[o] = Math.max(0, Math.min(al[o] + free, al[o] + d));
+  },
+  betClear(pid) {
+    const S = this.S, B = S.bet, k = this.sideOf(this.player(pid));
+    if (S.phase !== 'play' || this.game.type !== 'bet' || !B) return { error: 'Gerade nichts zu setzen' };
+    if (B.locked[k]) return { error: 'Schon abgegeben' };
+    delete B.alloc[k];
+  },
+  // Fertig melden (oder wieder aufheben, solange nicht aufgelöst ist). Fertig geht nur, wenn alles verteilt ist.
+  betLock(pid, on) {
+    const S = this.S, B = S.bet, k = this.sideOf(this.player(pid));
+    if (S.phase !== 'play' || this.game.type !== 'bet' || !B) return { error: 'Gerade nichts zu setzen' };
+    if (on === false || on === 0 || on === '0') { delete B.locked[k]; return; }
+    const free = (B.jar[k] || 0) - this.betPlaced(k);
+    if (free > 0) return { error: `Noch ${free} Plätzchen verteilen` };
+    B.locked[k] = true;
+  },
+  // Weihnachtsflunkern: erst erfindet jeder eine falsche Antwort, dann tippen alle, was die Wahrheit ist
+  bluffWrite(pid, text) {
+    const S = this.S, Bl = S.bluff, it = this.item;
+    if (S.phase !== 'play' || this.game.type !== 'bluff' || !Bl || Bl.stage !== 'write') return { error: 'Gerade nichts zu schreiben' };
+    text = str(text, 60).replace(/[.!]+$/, ''); if (!text) return { error: 'Bitte etwas schreiben' };
+    if (Bl.fakes[pid]) return { error: 'Schon abgegeben' };
+    if (matches(text, [it.a, ...(it.acc || [])])) return { error: 'Das ist zu nah an der Wahrheit! Denk dir etwas anderes aus.' };
+    Bl.fakes[pid] = text;
+    const J = this.joined(); if (J.length >= 2 && J.every(p => Bl.fakes[p.id])) return this.bluffShow();
+  },
+  bluffPick(pid, k) {
+    const S = this.S, Bl = S.bluff;
+    if (S.phase !== 'play' || this.game.type !== 'bluff' || !Bl || Bl.stage !== 'vote') return { error: 'Gerade nichts zu tippen' };
+    k = Number(k); const o = Bl.opts[k]; if (!Number.isInteger(k) || !o) return { error: 'Ungültige Antwort' };
+    if (o.by.includes(pid)) return { error: 'Das ist deine eigene Flunkerei' };
+    if (S.ans[pid] !== undefined) return { error: 'Schon geantwortet' };
+    S.ans[pid] = k;
+  },
+  // Krampus-Joker: wer hinten liegt, schickt den Krampus zum führenden Team (einmal pro Block, nur vor dem Spiel)
+  krampus(pid, kind) {
+    const S = this.S, kinds = this.krampusFree(pid);
+    if (!kinds) return { error: 'Der Krampus-Joker ist gerade nicht frei' };
+    if (!kinds.includes(kind)) return { error: 'Das passt nicht zu diesem Spiel' };
+    const side = this.sideOf(this.player(pid));
+    S.krampus = { g: S.g, by: pid, side, target: this.leaders(), kind };
+    (S.krampusUsed || (S.krampusUsed = {}))[this.blockIndex(S.g)] = side;
+  },
   rename(pid, name) { const p = this.player(pid); name = String(name || '').trim().slice(0, 16); if (!name) return { error: 'Name fehlt' }; if (this.sameName(name, p)) return { error: 'Den Namen gibt es schon' }; p.name = name; }
 };
 
@@ -520,11 +723,34 @@ const GM = {
   go() { if (this.S.phase !== 'break') return { error: 'Gerade keine Pause' }; this.S.phase = 'intro'; },
   // Montagsmaler: jemand anderes malt (Handy leer, Kind will nicht …). Zeit startet neu.
   drawSwap() {
-    const S = this.S; if (S.phase !== 'play' || this.game.type !== 'draw' || !S.draw) return { error: 'Gerade kein Montagsmaler' };
+    const S = this.S, type = this.game.type; if (S.phase !== 'play' || (type !== 'draw' && type !== 'act') || !S.draw) return { error: 'Gerade niemand am Malen oder Vormachen' };
     if (S.buzz) return { error: 'Erst die Antwort werten' };
-    S.draw = { painter: this.pickPainter(S.draw.painter), st: [] }; S.playStart = this.now(); S.paused = 0; S.pauseAt = null; S.locked = []; S.ans = {};
+    S.draw = { painter: this.pickPainter(S.draw.painter), st: [], ...(type === 'act' ? { emo: '' } : {}) }; S.playStart = this.now(); S.paused = 0; S.pauseAt = null; S.locked = []; S.ans = {};
   },
   whoShow() { return this.whoShow(); },
+  bluffShow() { return this.bluffShow(); },
+  // Krampus-Joker zurücknehmen (aus Versehen gedrückt). Der Block hat ihn dann wieder frei.
+  krampusClear() {
+    const S = this.S; if (!S.krampus || S.krampus.g !== S.g) return { error: 'Kein Krampus in diesem Spiel' };
+    if (S.krampusUsed) delete S.krampusUsed[this.blockIndex(S.g)];
+    S.krampus = null;
+  },
+  krampusToggle() { this.S.noKrampus = !this.S.noKrampus; },
+  // Der Stern wandert: Die Show bekommt den Namen der Gewinner, auch für die nächste Runde
+  titleTake() {
+    const S = this.S; if (S.phase !== 'final') return { error: 'Erst nach dem Finale' };
+    const base = this.show.title, J = this.joined(), sc = p => S.pscores[p.id] || 0;
+    let who = [];
+    if (this.solo) { const top = Math.max(0, ...J.map(sc)); if (top) who = J.filter(p => sc(p) === top).map(p => p.name); }
+    else if (S.scores[0] !== S.scores[1]) who = [this.teamName(S.scores[0] > S.scores[1] ? 0 : 1)];
+    if (!who.length) return { error: 'Unentschieden, die Show bleibt, wie sie ist' };
+    // „Mias große Weihnachtsshow“, bei Teams und mehreren Siegern „Die große Weihnachtsshow von …“
+    const rest = base.replace(/^(die|der|das)\s+/i, '');
+    const gen = n => /(s|ß|x|z|ce)$/i.test(n) ? n + '’' : n + 's';
+    S.title = this.solo && who.length === 1 && rest !== base ? `${gen(who[0])} ${rest}` : `${base} von ${who.join(', ').replace(/, ([^,]*)$/, ' und $1')}`;
+    S.title = S.title.slice(0, 80);
+  },
+  titleReset() { delete this.S.title; },
   play() { if (this.S.phase !== 'intro') return { error: 'Erst die Spielkarte zeigen' }; this.S.i = 0; this.S.phase = 'play'; this.resetItem(); },
   // Abspielen auf dem Fernseher: YouTube-Ausschnitt (Song, Filmszene, Filmmusik) oder die Spieluhr-Melodie
   melody() {
@@ -548,7 +774,11 @@ const GM = {
     if (S.pauseAt) { S.paused += this.now() - S.pauseAt; S.pauseAt = null; }
     if (this.joined().every(p => S.locked.includes(p.id) || (S.draw && S.draw.painter === p.id))) return this.reveal();
   },
-  reveal() { if (this.S.who && this.S.who.stage === 'write') return { error: 'Erst eine Antwort zum Raten zeigen' }; return this.reveal(); },
+  reveal() {
+    if (this.S.who && this.S.who.stage === 'write') return { error: 'Erst eine Antwort zum Raten zeigen' };
+    if (this.S.bluff && this.S.bluff.stage === 'write') return { error: 'Erst die Antworten zum Tippen zeigen' };
+    return this.reveal();
+  },
   // Die 5 Leichten: offene Antwort von Hand als richtig oder falsch werten, Ergebnis wird neu berechnet
   quickJudge(_, arg) {
     const S = this.S;
@@ -606,7 +836,9 @@ const GM = {
     const keep = arg && arg.keepPlayers;
     const players = keep ? this.S.players : [];
     const rev = this.S.rev;
-    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games: this.S.games, huntSeed: this.S.huntSeed };
+    // Ablauf, Baum-Codes, Showtitel der letzten Gewinner und der Krampus-Schalter bleiben
+    const { games, huntSeed, title, noKrampus } = this.S;
+    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games, huntSeed, ...(title ? { title } : {}), ...(noKrampus ? { noKrampus } : {}) };
   },
   // ---------- Show zusammenstellen (nur vor dem Start) ----------
   lineupAdd(_, id) {
@@ -708,9 +940,25 @@ function cleanItem(type, it, n) {
     const per = num(it.perPoint), max = num(it.max);
     out.perPoint = isNaN(per) ? 3 : Math.max(0, Math.min(20, per));
     out.max = isNaN(max) ? 60 : Math.max(0, Math.min(300, Math.round(max)));
+    const ps = num(it.perStar); out.perStar = isNaN(ps) ? STAR_SECS : Math.max(0, Math.min(60, Math.round(ps)));
   } else if (type === 'draw') {
     out.a = str(it.a, 40); const e = need(out.a, 'Begriff zum Malen fehlt'); if (e) return e;
     const sc = Math.round(num(it.secs)); out.secs = isNaN(sc) ? DRAW_SECS : Math.max(15, Math.min(180, sc));
+  } else if (type === 'act') {
+    out.how = ACT_HOW[it.how] ? it.how : 'mime';
+    out.a = str(it.a, 60); let e = need(out.a, 'Begriff oder Lied fehlt'); if (e) return e;
+    if (out.how === 'mix') { out.b = str(it.b, 60); e = need(out.b, 'beim Lieder-Mix das zweite Lied (die Melodie) eintragen'); if (e) return e; }
+    const hint = str(it.hint, 40); if (hint) out.hint = hint;
+    const sc = Math.round(num(it.secs)); out.secs = isNaN(sc) ? DRAW_SECS : Math.max(15, Math.min(180, sc));
+  } else if (type === 'bet') {
+    out.q = str(it.q, 200); const e = need(out.q, 'Frage fehlt'); if (e) return e;
+    const o = opts(it.o, lbl); if (o.error) return o; out.o = o;
+    out.a = Number(it.a); const e2 = need(Number.isInteger(out.a) && out.a >= 0 && out.a < o.length, 'richtige Antwort wählen'); if (e2) return e2;
+  } else if (type === 'bluff') {
+    out.q = str(it.q, 200); let e = need(out.q, 'Satz mit Lücke fehlt'); if (e) return e;
+    out.a = str(it.a, 60); e = need(out.a, 'Wahrheit fehlt'); if (e) return e;
+    const acc = (Array.isArray(it.acc) ? it.acc : String(it.acc ?? '').split(/[,;\n]/)).map(a => str(a, 60)).filter(Boolean).slice(0, 10);
+    if (acc.length) out.acc = acc;
   } else if (type === 'who') {
     out.q = str(it.q, 160); const e = need(out.q, 'Frage fehlt'); if (e) return e;
   } else if (type === 'live') {
@@ -753,4 +1001,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { Game, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, melodyMs, cleanItems, matches };
+module.exports = { Game, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
