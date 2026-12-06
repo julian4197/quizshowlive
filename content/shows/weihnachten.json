@@ -196,7 +196,8 @@
             }
           ]
         }
-      ]
+      ],
+      "img": "/assets/games/leichte5.webp"
     },
     {
       "id": "lieder",
@@ -254,6 +255,7 @@
           "a": 1
         }
       ],
+      "img": "/assets/games/lieder.webp",
       "block": "Musik & Film"
     },
     {
@@ -315,7 +317,8 @@
           ],
           "a": 3
         }
-      ]
+      ],
+      "img": "/assets/games/filme.webp"
     },
     {
       "type": "reveal",
@@ -346,6 +349,7 @@
           "focus": "50% 32%"
         }
       ],
+      "img": "/assets/games/figuren.webp",
       "id": "figuren"
     },
     {
@@ -382,6 +386,7 @@
           "secs": 60
         }
       ],
+      "img": "/assets/games/montagsmaler.webp",
       "block": "Kreativ"
     },
     {
@@ -430,7 +435,8 @@
           "hint": "Zwei Weihnachtslieder",
           "secs": 90
         }
-      ]
+      ],
+      "img": "/assets/games/vormachen.webp"
     },
     {
       "id": "werwars",
@@ -452,7 +458,8 @@
         {
           "q": "Was war dein größter Weihnachtswunsch als Kind?"
         }
-      ]
+      ],
+      "img": "/assets/games/werwars.webp"
     },
     {
       "type": "estimate",
@@ -535,7 +542,8 @@
             "Strohbock"
           ]
         }
-      ]
+      ],
+      "img": "/assets/games/flunkern.webp"
     },
     {
       "type": "sort",
@@ -593,6 +601,7 @@
         {},
         {}
       ],
+      "img": "/assets/games/plaetzchen.webp",
       "block": "Action"
     },
     {
@@ -689,7 +698,8 @@
           ],
           "a": 1
         }
-      ]
+      ],
+      "img": "/assets/games/plaetzchendose.webp"
     },
     {
       "id": "baumjagd",
@@ -718,6 +728,7 @@
           "perStar": 10
         }
       ],
+      "img": "/assets/games/baumjagd.webp",
       "block": "Finale"
     }
   ],
@@ -759,6 +770,7 @@
           "a": 0
         }
       ],
+      "img": "/assets/games/spieluhr.webp",
       "id": "spieluhr"
     },
     {
@@ -769,7 +781,8 @@
       "rules": "10 Sekunden lang das Handy schütteln wie eine Schneekugel. Gut festhalten! Wer am meisten schüttelt, lässt es am stärksten schneien.",
       "items": [
         {}
-      ]
+      ],
+      "img": "/assets/games/schneekugel.webp"
     },
     {
       "id": "filme",
@@ -808,7 +821,8 @@
           ],
           "a": 0
         }
-      ]
+      ],
+      "img": "/assets/games/filme.webp"
     },
     {
       "id": "mythen",
@@ -867,6 +881,7 @@
           "seconds": 60
         }
       ],
+      "img": "/assets/games/kugeln.webp",
       "icon": "ornament"
     },
     {
@@ -882,6 +897,7 @@
           "seconds": 90
         }
       ],
+      "img": "/assets/games/einpacken.webp",
       "icon": "gift"
     }
   ]

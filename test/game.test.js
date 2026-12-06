@@ -25,7 +25,8 @@ test('Inhalte sind vollständig', () => {
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
   for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
-  for (const g of show.games) if (g.img) assert.ok(fs.existsSync(path.join(ROOT, 'public', g.img)), g.img);
+  // Jedes Spiel der Bibliothek hat ein eigenes Bild, und alle Bilder liegen wirklich im Projekt
+  for (const g of [...show.games, ...show.extra]) { assert.ok(g.img, `${g.id} ohne Bild`); assert.ok(fs.existsSync(path.join(ROOT, 'public', g.img)), g.img); }
 });
 
 test('Beitritt: Name nötig, Teams werden ausgeglichen, Token erkennt Spieler wieder', () => {
@@ -497,7 +498,10 @@ test('Einzelspieler sehen Regeln ohne Teams, Live-Spiele haben eigene Symbole', 
   // alter gespeicherter Ablauf ohne rulesSolo und mit Turm-Bild für alle Live-Spiele
   g.S.games.push({ ...JSON.parse(JSON.stringify(show.extra.find(x => x.id === 'einpacken'))), id: 'einpacken-abc', img: '/assets/games/live.webp', icon: undefined, rulesSolo: undefined });
   const v = g.view('tv').games.at(-1);
-  assert.equal(v.img, null); assert.equal(v.icon, 'gift'); assert.doesNotMatch(v.shownRules, /Team/);
+  assert.equal(v.img, show.extra.find(x => x.id === 'einpacken').img); assert.equal(v.icon, 'gift'); assert.doesNotMatch(v.shownRules, /Team/);
+  // alter gespeicherter Ablauf ohne Spielbild: das Bild kommt aus der Bibliothek
+  const songs = g.S.games.find(x => x.id === 'lieder'); delete songs.img;
+  assert.equal(g.view('tv').games[g.S.games.indexOf(songs)].img, show.games.find(x => x.id === 'lieder').img);
   // eigene Regeln gelten in beiden Modi
   g.act('gm', null, 'gameSave', { k, title: 'X', rules: 'Meine Regeln', items: g.games[k].items });
   assert.equal(g.view('tv').games[k].shownRules, 'Meine Regeln');

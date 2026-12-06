@@ -466,9 +466,11 @@ class Game {
     const lib = this.library.find(x => g.id === x.id) || this.library.find(x => String(g.id || '').startsWith(x.id + '-')) || {};
     const same = lib.rules === g.rules;
     const rulesSolo = g.rulesSolo || (same ? lib.rulesSolo : '') || '';
-    // Früher teilten sich alle Live-Spiele das Turm-Bild; jetzt haben sie eigene Symbole
+    // Früher teilten sich alle Live-Spiele das Turm-Bild; jetzt haben sie eigene Symbole und Bilder
     const oldImg = lib.icon && g.img === '/assets/games/live.webp';
-    return { shownRules: this.solo && rulesSolo ? rulesSolo : g.rules, icon: g.icon || (oldImg ? lib.icon : null), img: oldImg ? null : g.img || null };
+    // Gespeicherte Abläufe sind Kopien: Spiele ohne eigenes Bild bekommen das Bild aus der Bibliothek
+    const img = (oldImg ? null : g.img) || lib.img || null;
+    return { shownRules: this.solo && rulesSolo ? rulesSolo : g.rules, icon: g.icon || (oldImg ? lib.icon : null), img };
   }
 
   publicGame(g, k, role) {
