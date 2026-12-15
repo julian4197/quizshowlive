@@ -23,7 +23,7 @@ const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type);
 test('Inhalte sind vollständig', () => {
   assert.equal(show.games.length, 19);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
-  for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt), g.id);
+  for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt) || (it.audio && fs.existsSync(path.join(ROOT, 'public', it.audio))), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
   for (const g of show.games) if (g.img) assert.ok(fs.existsSync(path.join(ROOT, 'public', g.img)), g.img);
 });
@@ -189,6 +189,26 @@ test('YouTube: Lieder raten spielt echte Songs, Spieler sehen die Video-ID nicht
   const k = g.games.findIndex(x => x.id === 'filme-raten'); g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
   assert.equal(g.act('gm', null, 'melody').media.video, true);
   g.S.i = 2; assert.match(g.act('gm', null, 'melody').error, /Melodie/);
+});
+
+test('Liedermix: Fernseher spielt den Clip, alle raten Text und Melodie gleichzeitig', () => {
+  const { g, a, b, clock } = setup();
+  g.act('gm', null, 'lineupAdd', 'liedermix');
+  g.act('gm', null, 'jump', g.games.length - 1); g.act('gm', null, 'play');
+  const game = g.games[g.S.g], it = game.items[0];
+  assert.equal(game.items.length, 6);
+  const r = g.act('gm', null, 'melody');
+  assert.equal(r.media.audio, it.audio);
+  assert.ok(g.S.musicUntil >= clock.now() + it.secs * 1000);
+  g.act('player', a.id, 'mc', it.a); g.act('player', b.id, 'mc', (it.a + 1) % 4);
+  g.act('gm', null, 'reveal');
+  assert.deepEqual(g.S.res.inc, [1, 0]);
+  assert.match(g.S.res.answer, /^Text: .+ · Melodie: .+$/);
+  // Editor behält den Clip, eigene Pfade nur aus /assets
+  const { cleanItems } = require('../server/game');
+  const ok = cleanItems('music', [{ audio: it.audio, secs: '16.9', o: ['A', 'B'], a: 1 }]);
+  assert.equal(ok[0].audio, it.audio); assert.equal(ok[0].secs, 16.9);
+  assert.match(cleanItems('music', [{ audio: 'https://evil.example/x.mp3', o: ['A', 'B'], a: 0 }]).error, /YouTube-Link eintragen/);
 });
 
 test('YouTube-Links im Editor: Link-Formen, Zeiten und Fehler', () => {

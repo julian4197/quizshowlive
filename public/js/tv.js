@@ -51,6 +51,16 @@
     yt.stopT = setTimeout(stopMedia, ms);
   }
 
+  /* ---------- Liedermix: fertige Audiodatei direkt im Fernseher-Browser ---------- */
+  const au = { el: null, key: '' };
+  function stopAudio() { au.key = ''; if (au.el) { au.el.pause(); au.el.removeAttribute('src'); au.el.load(); } }
+  function playAudio(m) {
+    if (!au.el) { au.el = new Audio(); au.el.preload = 'auto'; au.el.addEventListener('error', () => { if (au.key) conn.emit('tvError', { text: 'Der Liedermix ließ sich nicht laden.' }); }); }
+    stopMedia(); au.key = m.key; au.el.src = m.audio; au.el.currentTime = 0;
+    if (!sound.on) return;
+    au.el.play().catch(() => conn.emit('tvError', { text: 'Ton am Fernseher ist noch gesperrt. Einmal auf „Ton an“ klicken.' }));
+  }
+
   /* ---------- Der Stern wandert: Führungswechsel als Einblendung ----------
      Liegt jemand Neues vorne, fliegt der Stern hinüber: kurze Einblendung, Ton und Konfetti in der Farbe der neuen Spitze. */
   const stealEl = document.createElement('div'); stealEl.className = 'steal'; stealEl.setAttribute('role', 'status'); box.appendChild(stealEl);
@@ -82,6 +92,7 @@
       // Bei der Auflösung den Filmausschnitt wegnehmen, damit die Lösung sichtbar ist (Ton läuft bei Songs weiter)
       else if (yt.key && v.phase === 'reveal' && yt.phase === 'play' && yt.el && yt.el.classList.contains('video')) stopMedia();
       yt.phase = v.phase;
+      if (au.key && (au.key !== `${v.g}-${v.i}` || (v.phase !== 'play' && v.phase !== 'reveal'))) stopAudio();
       for (const c of cues(V)) {
         if (c === 'buzz') SFX.buzz();
         else if (c === 'reveal') SFX.reveal();
@@ -90,7 +101,7 @@
       }
     },
     melody(m) { playMelody(m); },
-    media(m) { playMedia(m); }
+    media(m) { if (m.audio) playAudio(m); else playMedia(m); }
   });
   setInterval(() => { if (V && V.phase === 'play') render(); }, 50);
 

@@ -158,7 +158,7 @@
       const rev = V.phase === 'reveal', R = V.res;
       const optsHTML = () => `<div class="opts">${it.o.map((o, k) => `<div class="opt ${rev ? (k === it.a ? 'right' : 'dim') : ''}"><span class="L">${'ABCD'[k]}</span>${esc(o)}</div>`).join('')}</div>`;
       const eq = () => rev ? '' : `<div class="eq ${now() < V.musicUntil ? '' : 'still'}">${'<i></i>'.repeat(11)}</div>`;
-      if (g.type === 'music') main = `<p class="q">${it.yt ? 'Welches Lied ist das?' : 'Welches Lied spielt die Spieluhr?'}</p>` + eq() + optsHTML();
+      if (g.type === 'music') main = `<p class="q">${it.audio ? 'Welcher Text, welche Melodie?' : it.yt ? 'Welches Lied ist das?' : 'Welches Lied spielt die Spieluhr?'}</p>` + eq() + optsHTML();
       else if (g.type === 'reveal') { cls = 'rev';
         const pr = c.revealProgress(), b = V.buzz && c.player(V.buzz), order = W.SQ.tileOrder(V.g * 10 + V.i), shown = Math.floor(pr * 40);
         const zoom = it.mode === 'zoom' ? `transform:scale(${(5 - 4 * pr).toFixed(3)});transform-origin:${esc(it.focus || '50% 40%')}` : '';
@@ -309,7 +309,7 @@
     else if (V.phase === 'play') {
       if (g.type === 'react' && done) b = mine < 0 ? `<div class="center"><div class="bigic badc">${ic('cross')}</div><p class="ph-q">Zu früh! Verbrannt.</p><p class="muted small">Nächstes Mal auf „Jetzt!“ warten.</p></div>` : waitBox('Gedrückt!', 'Deine Zeit kommt bei der Auflösung.');
       else if (ANSWER_TYPES.includes(g.type) && done) b = waitBox(g.type === 'stop10' ? 'Gestoppt!' : 'Antwort ist drin.', g.type === 'stop10' && typeof mine === 'number' ? 'Deine Zeit kommt bei der Auflösung.' : 'Gleich kommt die Auflösung.');
-      else if (g.type === 'mc' || g.type === 'music') b = `<p class="ph-q">${g.type === 'music' ? 'Welches Lied ist das?' : esc(it.q)}</p>` + hop(it.o.length).map(k => `<button class="pbtn" data-act="mc" data-arg="${k}"><span class="L">${'ABCD'[k]}</span>${esc(it.o[k])}</button>`).join('');
+      else if (g.type === 'mc' || g.type === 'music') b = `<p class="ph-q">${g.type === 'music' ? (it.audio ? 'Welcher Text, welche Melodie?' : 'Welches Lied ist das?') : esc(it.q)}</p>` + hop(it.o.length).map(k => `<button class="pbtn" data-act="mc" data-arg="${k}"><span class="L">${'ABCD'[k]}</span>${esc(it.o[k])}</button>`).join('');
       else if (g.type === 'tf') { const tfb = [`<button class="pbtn" style="justify-content:center" data-act="tf" data-arg="1">${ic('check')} Wahr</button>`, `<button class="pbtn" style="justify-content:center" data-act="tf" data-arg="0">${ic('cross')} Gelogen</button>`];
         b = `<p class="ph-q">${esc(it.q)}</p>` + hop(2).map(k => tfb[k]).join(''); }
       else if (g.type === 'act' && V.draw && V.draw.painter === p.id) { const H = howOf(it);
@@ -443,7 +443,7 @@
       act = `<div class="stack"><p class="small muted" style="margin:0">${esc(TYPE_NAMES[g.type])} · ${g.items.length} ${g.items.length === 1 ? 'Runde' : 'Runden'} · ${pts(V.g + 1)}</p><p class="small" style="margin:0">${esc(g.shownRules || g.rules)}</p>${krg}
         <div class="row"><button class="btn primary" data-act="play">Spiel starten</button><button class="btn ghost" data-act="skip">Spiel überspringen</button></div></div>`;
     } else if (V.phase === 'play') {
-      const playBtn = () => `<button class="btn primary" data-act="melody">${ic('play')} ${it.yt ? (it.video ? 'Filmausschnitt' : g.type === 'music' ? 'Song' : 'Ausschnitt') + ' auf dem Fernseher abspielen' : 'Melodie auf dem Fernseher abspielen'}</button>`
+      const playBtn = () => `<button class="btn primary" data-act="melody">${ic('play')} ${it.audio ? 'Liedermix auf dem Fernseher abspielen' : it.yt ? (it.video ? 'Filmausschnitt' : g.type === 'music' ? 'Song' : 'Ausschnitt') + ' auf dem Fernseher abspielen' : 'Melodie auf dem Fernseher abspielen'}</button>`
         + (it.yt ? `<p class="small muted" style="margin:0">YouTube ${fmtT(it.start || 0)}${it.end ? ' bis ' + fmtT(it.end) : ''}${it.video ? ', mit Bild' : ', nur Ton'}. Nochmal drücken spielt es erneut.</p>` : '');
       if (g.type === 'music') act = solution() + playBtn() + `<p class="small muted num" style="margin:0">${c.answeredCount()}</p>` + ansList() + `<button class="btn" data-act="reveal">Antworten schließen und auflösen</button>`;
       else if (g.type === 'bet') { const B = V.bet || {}, keys = c.sideKeys().filter(k => (B.jar || {})[k] !== undefined);

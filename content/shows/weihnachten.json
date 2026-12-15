@@ -883,6 +883,82 @@
         }
       ],
       "icon": "gift"
+    },
+    {
+      "id": "liedermix",
+      "type": "music",
+      "title": "Liedermix",
+      "cat": "Musik",
+      "img": "/assets/games/liedermix.webp",
+      "rules": "Der Fernseher singt den Text von einem Weihnachtslied auf die Melodie von einem anderen. Welcher Text, welche Melodie? Alle tippen gleichzeitig.",
+      "items": [
+        {
+          "audio": "/assets/mix/mix1.mp3",
+          "secs": 16.9,
+          "o": [
+            "Text: Stille Nacht · Melodie: Jingle Bells",
+            "Text: Jingle Bells · Melodie: Stille Nacht",
+            "Text: Stille Nacht · Melodie: O Tannenbaum",
+            "Text: O Tannenbaum · Melodie: Jingle Bells"
+          ],
+          "a": 0
+        },
+        {
+          "audio": "/assets/mix/mix2.mp3",
+          "secs": 21.3,
+          "o": [
+            "Text: Morgen kommt der Weihnachtsmann · Melodie: O Tannenbaum",
+            "Text: O Tannenbaum · Melodie: Morgen kommt der Weihnachtsmann",
+            "Text: O Tannenbaum · Melodie: Jingle Bells",
+            "Text: Stille Nacht · Melodie: Morgen kommt der Weihnachtsmann"
+          ],
+          "a": 1
+        },
+        {
+          "audio": "/assets/mix/mix3.mp3",
+          "secs": 14.7,
+          "o": [
+            "Text: Alle Jahre wieder · Melodie: Jingle Bells",
+            "Text: We Wish You a Merry Christmas · Melodie: Alle Jahre wieder",
+            "Text: Kling, Glöckchen · Melodie: We Wish You a Merry Christmas",
+            "Text: Alle Jahre wieder · Melodie: We Wish You a Merry Christmas"
+          ],
+          "a": 3
+        },
+        {
+          "audio": "/assets/mix/mix4.mp3",
+          "secs": 21.6,
+          "o": [
+            "Text: Leise rieselt der Schnee · Melodie: Stille Nacht",
+            "Text: Stille Nacht · Melodie: Leise rieselt der Schnee",
+            "Text: Leise rieselt der Schnee · Melodie: Morgen kommt der Weihnachtsmann",
+            "Text: Kling, Glöckchen · Melodie: Stille Nacht"
+          ],
+          "a": 0
+        },
+        {
+          "audio": "/assets/mix/mix5.mp3",
+          "secs": 22.4,
+          "o": [
+            "Text: O Tannenbaum · Melodie: Kling, Glöckchen",
+            "Text: Kling, Glöckchen · Melodie: O Tannenbaum",
+            "Text: Kling, Glöckchen · Melodie: Morgen kommt der Weihnachtsmann",
+            "Text: Lasst uns froh und munter sein · Melodie: O Tannenbaum"
+          ],
+          "a": 1
+        },
+        {
+          "audio": "/assets/mix/mix6.mp3",
+          "secs": 17.2,
+          "o": [
+            "Text: Lasst uns froh und munter sein · Melodie: Jingle Bells",
+            "Text: Deck the Halls · Melodie: Lasst uns froh und munter sein",
+            "Text: Lasst uns froh und munter sein · Melodie: Deck the Halls",
+            "Text: Kling, Glöckchen · Melodie: Deck the Halls"
+          ],
+          "a": 2
+        }
+      ]
     }
   ]
 }
