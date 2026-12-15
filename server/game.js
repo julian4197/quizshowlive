@@ -10,6 +10,20 @@ const TAP_MS = 10000;
 const QUICK_SECS = 20; // Standard-Zeit pro Frage bei den 5 Leichten (zum Eintippen)
 const MAX_SHAKES_PER_SEC = 12;
 const MAX_GAMES = 24;
+// Showlänge: geschätzte Minuten pro Runde (Frage) je Spieltyp, mit Zeit zum Reden, Raten und Auflösen.
+// Dazu pro Spiel Spielkarte und Wertung, pro Block die Pause mit Zwischenstand.
+const EST_MIN = { mc: 1.5, music: 1.5, tf: 1, quick: 6, reveal: 1.5, buzz: 1.5, draw: 2, act: 2, who: 3, estimate: 1.5, bluff: 3, sort: 2, stop10: 1.5, react: 1, tap: 1.5, shake: 1.5, bet: 2.5, hunt: 4 };
+const EST_GAME = 1.5, EST_BREAK = 2.5;
+function estimateMin(games, players) {
+  let m = 0;
+  (games || []).forEach((g, k) => { if (k === 0 || g.block) m += k === 0 ? 1 : EST_BREAK; m += EST_GAME;
+    (g.items || []).forEach(it => { m += g.type === 'live' ? (Number(it.seconds) || 60) / 60 + 2.5 : g.type === 'act' && it.how === 'emoji' ? 1.5 : EST_MIN[g.type] || 1.5; }); });
+  return Math.round(m);
+}
+// Weihnachtsflunkern: so viele Antworten zeigt der Fernseher höchstens (Wahrheit plus Flunkereien), sonst wird es bei 15 Leuten unübersichtlich
+const BLUFF_MAX = 8;
+// Mannschaftsspiele, bei denen viele gleichzeitig richtig liegen können: im Teammodus zählt der Anteil, nicht die Zahl, damit ein Team mit mehr Leuten keinen Vorteil hat
+const SHARE_TYPES = ['mc', 'music', 'tf', 'who', 'bluff'];
 // Vormach-Runde: so wird der Begriff vorgemacht
 const ACT_HOW = { gurgle: 'Gurgeln', hum: 'Summen', mix: 'Lieder-Mix', mime: 'Pantomime', emoji: 'Drei Emojis' };
 // Plätzchen setzen: so viele Plätzchen hat jedes Team (im Einzelmodus jede Person) am Anfang
@@ -17,16 +31,19 @@ const BET_JAR = 20;
 // Der Stern wandert: jeder Blocksieg bringt einen Stern, jeder Stern spart so viele Sekunden Wartezeit in der Baum-Jagd
 const STAR_SECS = 10;
 // Krampus-Joker: wer hinten liegt, macht dem führenden Team einmal pro Block ein Spiel schwerer
-const KRAMPUS = { mitts: 'Ofenhandschuhe', mirror: 'Spiegelschrift', hop: 'Hüpfende Knöpfe' };
+// (Ofenhandschuhe gab es früher auch, sie sind raus: es zählt nur, was auf dem Handy passiert)
+const KRAMPUS = { mirror: 'Spiegelschrift', hop: 'Hüpfende Knöpfe' };
 const MIRROR_TYPES = ['mc', 'music', 'tf', 'estimate', 'sort', 'quick', 'who', 'bluff', 'bet'];
 const HOP_TYPES = ['mc', 'music', 'tf', 'quick', 'who', 'bluff', 'bet'];
-const krampusKinds = type => !type || type === 'hunt' ? [] : ['mitts', ...(MIRROR_TYPES.includes(type) ? ['mirror'] : []), ...(HOP_TYPES.includes(type) ? ['hop'] : [])];
+const krampusKinds = type => !type || type === 'hunt' ? [] : [...(MIRROR_TYPES.includes(type) ? ['mirror'] : []), ...(HOP_TYPES.includes(type) ? ['hop'] : [])];
 const TAP_GRACE_MS = 800;
 const MAX_TAPS_PER_SEC = 25;
 const MAX_PLAYERS = 40;
 // Baum-Jagd: Mini-Bäume mit Nummer und geheimem Code unter dem Fuß
 const HUNT_LOCK_MS = 8000; // nach falschem Code kurz warten, damit niemand Codes durchprobiert
 const DRAW_SECS = 60; // Montagsmaler: Standardzeit pro Begriff
+// Standard-Ablauf bis Dezember 2026 (19 Spiele, ohne Längen-Auswahl)
+const PREV_DEFAULT = 'welt wahr leichte5 lieder filme-raten figuren montagsmaler vormachen werwars schaetzen flunkern zeitstrahl stopp10 plaetzchen buzzer schlitten turm plaetzchendose baumjagd';
 // Frühere Standard-Abläufe. Ist der gespeicherte Ablauf einer davon, bekommt er die neue Reihenfolge mit Blöcken.
 const OLD_DEFAULTS = ['welt leichte5 lieder filme-raten wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm baumjagd',
   'welt wahr leichte5 lieder filme-raten figuren montagsmaler werwars schaetzen zeitstrahl stopp10 plaetzchen buzzer schlitten turm baumjagd'];
@@ -54,10 +71,6 @@ function lev(a, b) {
 }
 const matches = (v, acc) => { const x = norm(v); if (!x) return false;
   return (acc || []).some(a => { const y = norm(a); if (!y) return false; if (x === y) return true; if (/^\d+$/.test(y)) return false; return lev(x, y) <= (y.length >= 10 ? 2 : y.length >= 5 ? 1 : 0); }); };
-const quickMs = it => Math.max(5, Math.min(90, Number(it && it.secs) || QUICK_SECS)) * 1000;
-// Jede Frage kann eigene Zeit haben (Zeichnen dauert länger). Liefert Start und Dauer jeder Frage.
-function quickPlan(it) { let t = 0; return (it.qs || []).map(x => { const d = x.secs ? Math.max(5, Math.min(120, Number(x.secs))) * 1000 : quickMs(it); const r = { start: t, ms: d }; t += d; return r; }); }
-function quickIndex(it, e) { const P = quickPlan(it); let k = P.findIndex(p => e < p.start + p.ms); if (k < 0) k = P.length; return { k, P }; }
 // Zeichnung: Striche als Zahlenlisten [x, y, x, y, …] im Raster 0 bis 200
 function cleanDrawing(v) {
   if (!Array.isArray(v) || !v.length || v.length > 300) return null;
@@ -85,7 +98,7 @@ function fresh(themeKey, mode) {
   return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
     taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [], draw: null, drawn: [], who: null, whoUsed: [],
-    bet: null, bluff: null, krampus: null, krampusUsed: {} };
+    bet: null, bluff: null, krampus: null, krampusUsed: {}, qk: 0, qStarts: [] };
 }
 
 class Game {
@@ -99,7 +112,7 @@ class Game {
     // Bibliothek: alle Spiele des Inhaltspakets. Der Ablauf der Show (S.games) ist eine bearbeitbare Kopie davon.
     const seen = new Set();
     this.library = [...show.games, ...(show.extra || [])].filter(g => { const ok = g.id && !seen.has(g.id); if (ok) seen.add(g.id); return ok; });
-    if (!Array.isArray(this.S.games) || !this.S.games.length) this.S.games = clone(show.games);
+    if (!Array.isArray(this.S.games) || !this.S.games.length) { this.S.games = this.lineup(show.defaultLength); this.S.length = this.lengthKey(show.defaultLength); }
     // Alte Fassung der 5 Leichten (Multiple Choice ohne Zeitangabe) durch die neue ersetzen
     const q5 = this.library.find(g => g.id === 'leichte5');
     if (q5) this.S.games.forEach((g, k) => { if (g.type === 'quick' && /^leichte5/.test(g.id || '') && g.items.every(it => !it.secs)) this.S.games[k] = { ...clone(q5), id: g.id }; });
@@ -127,12 +140,41 @@ class Game {
       if (g.id === 'schaetzen' && est) g.items = g.items.map((it, k) => it.q === 'Wie viele Rentiere ziehen den Schlitten, Rudolph mitgezählt?' && est.items[k] ? clone(est.items[k]) : it);
       if (g.id === 'zeitstrahl' && line) g.items.forEach(it => { if (it.q === 'Welches Lied ist am ältesten?') it.q = line.items[0].q; });
     });
+    // Bisheriger Standard-Ablauf (19 Spiele, gut 2,5 Stunden): unverändert? Dann gleich die Standard-Länge. Sonst nur die 5 Leichten auf eine Runde kürzen.
+    if (this.S.phase === 'lobby' && !this.S.length) {
+      // Die alte Vormach-Runde (mit Summen und Emojis) gilt als unverändert: Emojis sind jetzt ein eigenes Spiel
+      const oldAct = g => g.id === 'vormachen' && g.items.some(it => it.how === 'hum' && it.a === 'Last Christmas');
+      const ids = this.S.games.map(g => g.id).join(' '), same = ids === show.games.map(g => g.id).join(' ') || ids === PREV_DEFAULT;
+      const plain = same && this.S.games.every(g => { const o = this.library.find(x => x.id === g.id); return o && (JSON.stringify(o.items) === JSON.stringify(g.items) || oldAct(g)); });
+      if (!plain) { const act = this.library.find(x => x.id === 'vormachen'); this.S.games.forEach(g => { if (act && oldAct(g)) g.items = clone(act.items); }); }
+      if (plain) { this.S.games = this.lineup(show.defaultLength); this.S.length = this.lengthKey(show.defaultLength); }
+      else this.S.games.forEach(g => { const o = this.library.find(x => x.id === g.id); if (o && o.rounds && g.items.length > o.rounds && JSON.stringify(o.items) === JSON.stringify(g.items)) g.items = this.sample(g.items, o.rounds); });
+    }
     if (this.S.g >= this.S.games.length) this.S.g = 0;
     // Der Schlüssel für die Baum-Codes bleibt über Neustarts gleich, damit gedruckte Bäume gültig bleiben
     if (!this.S.huntSeed) this.S.huntSeed = crypto.randomBytes(8).toString('hex');
   }
 
   get games() { return this.S.games; }
+
+  // ---------- Showlänge ----------
+  // Längen kommen aus dem Inhaltspaket (show.lengths): welche Spiele, wie viele Runden, wo ein Block beginnt.
+  // „alles“ (oder ohne Angabe) ist der komplette Ablauf aus show.games.
+  lengthKey(key) { const L = (this.show.lengths || []).find(x => x.key === String(key)); return L ? L.key : 'alles'; }
+  // n Runden zufällig auswählen, Reihenfolge bleibt. So sind es nicht jedes Mal dieselben Fragen.
+  sample(items, n) { if (!(n > 0) || n >= items.length) return items.slice(); const keep = shuffle(items.map((_, k) => k)).slice(0, n).sort((a, b) => a - b); return keep.map(k => items[k]); }
+  lineup(key) {
+    const L = (this.show.lengths || []).find(x => x.key === String(key));
+    const spec = L && L.games ? L.games : this.show.games.map(g => ({ id: g.id, block: g.block || null }));
+    return spec.map(x => { const src = this.library.find(g => g.id === x.id); if (!src) return null;
+      const g = clone(src); g.items = this.sample(g.items, x.n || src.rounds);
+      if (x.block) g.block = x.block; else delete g.block;
+      return g; }).filter(Boolean);
+  }
+  lengths() {
+    const J = this.joined().length;
+    return (this.show.lengths || []).map(L => ({ key: L.key, label: L.label, min: L.min || null, est: estimateMin(this.lineup(L.key), J), games: L.games ? L.games.length : this.show.games.length }));
+  }
 
   get T() { return this.themes[this.S.theme]; }
   get game() { return this.games[this.S.g]; }
@@ -160,7 +202,7 @@ class Game {
     const t = this.now();
     // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
     const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
-    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null });
+    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, qk: 0, qStarts: [t] });
     if (this.game && this.game.type === 'hunt' && this.S.phase === 'play') {
       const it = this.item, n = this.huntTrees(), used = this.S.huntUsed || (this.S.huntUsed = []);
       let free = Array.from({ length: n }, (_, k) => k + 1).filter(x => !used.includes(x)); if (!free.length) { used.length = 0; free = Array.from({ length: n }, (_, k) => k + 1); }
@@ -214,6 +256,11 @@ class Game {
       const L = J.filter(p => sc(p) === top).map(p => p.id); return L.length === J.length ? [] : L; }
     const [a, b] = this.S.scores; return a === b ? [] : [a > b ? '0' : '1'];
   }
+  // Krampus wirkt gerade? Nur im Spiel, für das er geschickt wurde, und nur bei der ersten Frage (bei den 5 Leichten: Frage 1)
+  krampusNow() { const S = this.S, K = S.krampus;
+    if (!K || K.g !== S.g || S.phase === 'lobby' || S.phase === 'result' || S.phase === 'break' || S.phase === 'final' || S.i !== (K.i || 0)) return null;
+    if (this.game.type === 'quick' && S.phase === 'play' && S.qk > 0) return null;
+    return K; }
   blockIndex(k) { let n = 0; for (let j = 1; j <= k && j < this.games.length; j++) if (this.games[j].block) n++; return n; }
   // Darf jetzt jemand (pid) oder überhaupt jemand (ohne pid) den Krampus schicken? Liefert die passenden Arten oder null.
   krampusFree(pid) {
@@ -228,7 +275,8 @@ class Game {
   // Montagsmaler: wer malt? Im Teammodus abwechselnd die Teams, sonst reihum. Wer am seltensten dran war, kommt zuerst.
   pickPainter(skip) {
     const J = this.joined().filter(p => p.online !== false || !this.joined().some(x => x.online));
-    let pool = this.solo ? J : J.filter(p => p.team === this.S.i % 2);
+    // Teams wechseln sich ab, welches Team anfängt, wechselt von Spiel zu Spiel
+    let pool = this.solo ? J : J.filter(p => p.team === (this.S.i + this.S.g) % 2);
     if (!pool.length) pool = J;
     if (pool.length > 1 && skip) pool = pool.filter(p => p.id !== skip);
     if (!pool.length) return null;
@@ -238,6 +286,8 @@ class Game {
     used.push(pick.id);
     return pick.id;
   }
+  // Malen und Vormachen im Teammodus: nur das Team der Person, die malt oder vormacht, rät mit. Im Einzelmodus alle.
+  canGuess(p) { const D = this.S.draw; if (!p || !D || D.painter === p.id) return false; if (this.solo) return true; const pa = this.player(D.painter); return !pa || pa.team === p.team; }
   drawSecs() { return Math.max(15, Math.min(180, Number(this.item.secs) || DRAW_SECS)); }
   // Spiel k beginnt einen neuen Block (Name) oder nicht (null)
   blockAt(k) { const g = this.games[k]; return g && g.block ? g.block : null; }
@@ -337,7 +387,13 @@ class Game {
     const ids = Object.keys(Bl.fakes).filter(id => this.player(id)); if (!ids.length) return { error: 'Noch hat niemand geflunkert' };
     const opts = [{ t: cap(str(it.a, 60)), truth: true, by: [] }];
     ids.forEach(id => { const t = Bl.fakes[id], same = opts.find(o => !o.truth && norm(o.t) === norm(t)); if (same) same.by.push(id); else opts.push({ t: cap(t), by: [id] }); });
-    Bl.opts = shuffle(opts); Bl.stage = 'vote'; S.ans = {}; S.playStart = this.now();
+    // Viele Leute: höchstens BLUFF_MAX Antworten. Wessen Flunkerei schon mal gezeigt wurde, kommt seltener dran.
+    let list = opts;
+    if (opts.length > BLUFF_MAX) { const used = S.bluffShown || (S.bluffShown = []), fakes = shuffle(opts.slice(1));
+      const fresh = o => o.by.some(id => !used.includes(id)); fakes.sort((a, b) => fresh(b) - fresh(a));
+      list = [opts[0], ...fakes.slice(0, BLUFF_MAX - 1)]; Bl.hidden = fakes.slice(BLUFF_MAX - 1).reduce((a, o) => a.concat(o.by), []); }
+    list.forEach(o => o.by.forEach(id => { const used = S.bluffShown || (S.bluffShown = []); if (!used.includes(id)) used.push(id); }));
+    Bl.opts = shuffle(list); Bl.stage = 'vote'; S.ans = {}; S.playStart = this.now();
   }
 
   evaluate() {
@@ -354,7 +410,8 @@ class Game {
       const D = S.draw || {}, pa = this.player(D.painter), got = PLs.some(p => S.ans[p.id] === true), did = g.type === 'act' ? 'hat vorgemacht' : 'hat gemalt';
       res.answer = g.type === 'act' && it.how === 'mix' && it.b ? `Text: ${it.a} · Melodie: ${it.b}` : it.a; res.painter = D.painter || null;
       if (g.type === 'act' && D.emo) res.emo = D.emo;
-      PLs.forEach(p => { if (p.id === D.painter) { if (this.solo) mark(p, got, got ? did + ', wurde erraten' : did + ', keiner kam drauf'); else res.players[p.id] = { ok: false, text: did }; return; }
+      PLs.forEach(p => { if (D.painter && p.id !== D.painter && !this.canGuess(p)) { res.players[p.id] = { ok: false, text: 'hat zugeschaut', watch: true }; return; }
+        if (p.id === D.painter) { if (this.solo) mark(p, got, got ? did + ', wurde erraten' : did + ', keiner kam drauf'); else res.players[p.id] = { ok: false, text: did }; return; }
         const v = S.ans[p.id]; mark(p, v === true, v === undefined ? 'nicht gebuzzert' : v ? 'richtig geraten' : 'falsch geraten'); });
       if (pa && !this.solo && !got) res.players[pa.id].text = did + ', keiner kam drauf';
     } else if (g.type === 'bet') {
@@ -456,6 +513,13 @@ class Game {
       res.answer = g.type === 'estimate' ? `${fmt(it.a)} ${it.unit || ''}`.trim() : g.type === 'stop10' ? '10,00 Sekunden'
         : push ? pushWinner() : it.list.map((s, k) => `${it.years[k]}\u00a0${s}`).join('\u00a0· ');
     }
+    // Teammodus: bei Spielen, in denen viele gleichzeitig richtig liegen, gewinnt das Team mit dem größeren Anteil die Runde
+    if (!this.solo && SHARE_TYPES.includes(g.type)) {
+      const size = [0, 1].map(t => PLs.filter(p => p.team === t).length), raw = res.inc.slice();
+      const share = [0, 1].map(t => size[t] ? raw[t] / size[t] : 0), best = Math.max(...share);
+      res.team = { raw, size, share: share.map(x => Math.round(x * 100) / 100), pts: g.type === 'bluff' };
+      res.inc = share.map(x => best > 0 && x === best ? 1 : 0);
+    }
     return res;
   }
 
@@ -502,13 +566,16 @@ class Game {
       draw: S.draw ? { painter: S.draw.painter, st: S.draw.st, secs: this.drawSecs(), emo: S.draw.emo || '' } : null,
       who: S.who ? { stage: S.who.stage, wrote: Object.keys(S.who.texts), text: S.who.author ? S.who.texts[S.who.author] : '' } : null,
       bluff: S.bluff ? { stage: S.bluff.stage, wrote: Object.keys(S.bluff.fakes), opts: S.bluff.opts.map(o => ({ t: o.t })) } : null,
-      stars: this.stars(), krampusOff: !!S.noKrampus
+      stars: this.stars(), krampusOff: !!S.noKrampus,
+      // Die 5 Leichten: welche Frage läuft (der Spielleiter schaltet weiter) und wer sie schon beantwortet hat
+      qk: S.qk || 0, qAt: (S.qStarts || [])[S.qk || 0] || S.playStart,
+      qAnswered: this.game && this.game.type === 'quick' ? Object.keys(S.ans).filter(k => S.ans[k] && S.ans[k][S.qk || 0]) : []
     };
     // Plätzchen setzen: wie voll die Dosen sind und wer fertig ist, sieht jeder. Wie verteilt wurde, erst bei der Auflösung.
     const B = S.bet && S.bet.g === S.g && this.game.type === 'bet' ? S.bet : null;
     if (B) v.bet = { jar: B.jar, locked: B.locked, placed: Object.fromEntries(this.betKeys().map(k => [k, this.betPlaced(k)])) };
     // Krampus-Joker für das aktuelle Spiel, und ob gerade jemand ihn schicken darf
-    const K = S.krampus && S.krampus.g === S.g && S.phase !== 'lobby' ? S.krampus : null;
+    const K = this.krampusNow();
     v.krampus = K ? { kind: K.kind, label: KRAMPUS[K.kind], by: K.by, side: K.side, target: K.target } : null;
     const free = this.krampusFree();
     v.krampusFree = free ? { kinds: free, leaders: this.leaders() } : null;
@@ -518,12 +585,14 @@ class Game {
       v.games = this.games.map(g => ({ ...g, n: g.items.length, ...this.look(g) }));
       v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, ...this.look(g) }));
       v.melodies = Object.keys(MELODIES);
+      // Showlänge: Auswahl und Schätzung für den aktuellen Ablauf
+      v.lengths = this.lengths(); v.length = S.length || null; v.estimate = estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
       v.ans = S.ans;
       v.live = S.live;
       if (S.hunt) v.hunt.code = this.huntCode(S.hunt.target);
       if (S.draw) { v.draw.word = this.item.a; if (this.item.b) v.draw.word2 = this.item.b; }
       if (S.who) { v.who.author = S.who.author; v.who.texts = S.who.texts; }
-      if (S.bluff) { v.bluff.fakes = S.bluff.fakes; v.bluff.opts = S.bluff.opts; }
+      if (S.bluff) { v.bluff.fakes = S.bluff.fakes; v.bluff.opts = S.bluff.opts; v.bluff.hidden = S.bluff.hidden || []; }
       if (v.bet) v.bet.alloc = S.bet.alloc;
       // Druckliste für die Bäume, nur wenn eine Baum-Jagd im Ablauf ist
       if (this.games.some(g => g.type === 'hunt')) v.huntList = Array.from({ length: this.huntTrees() }, (_, k) => [k + 1, this.huntCode(k + 1)]);
@@ -569,6 +638,7 @@ const PL = {
     if (S.phase !== 'play' || !BUZZ_TYPES.includes(this.game.type)) return { error: 'Gerade kein Buzzer' };
     if (S.buzz || S.locked.includes(pid)) return { error: 'Zu spät' };
     if (S.draw && S.draw.painter === pid) return { error: this.game.type === 'act' ? 'Du machst gerade vor' : 'Du malst gerade' };
+    if (S.draw && !this.canGuess(this.player(pid))) return { error: 'Jetzt rät das andere Team' };
     S.buzz = pid; S.pauseAt = this.now();
     return { ok: true, buzzed: true };
   },
@@ -581,23 +651,24 @@ const PL = {
     if (n > (S.taps[pid] || 0)) S.taps[pid] = n;
     return { ok: true, quiet: true };
   },
-  // Die 5 Leichten: pro Frage ein Zeitfenster, Antwort zählt nur im eigenen Fenster
+  // Die 5 Leichten: der Spielleiter schaltet von Frage zu Frage weiter. Antworten zählen nur für die Frage, die gerade läuft.
+  // Die Zeit pro Frage läuft nicht ab, sie zählt nur bei Gleichstand (wer schneller war).
   quick(pid, arg) {
     const S = this.S, it = this.item;
     if (S.phase !== 'play' || this.game.type !== 'quick') return { error: 'Gerade keine Schnellrunde' };
-    const e = this.elapsed(), { k, P } = quickIndex(it, e), qs = it.qs || [];
+    const qs = it.qs || [], k = S.qk || 0, St = S.qStarts || [S.playStart], t = this.now();
     const want = Number(arg && arg.k);
-    // kleine Gnadenfrist, falls die Antwort genau beim Wechsel ankommt (Zeichnungen etwas länger)
-    const grace = qs[want] && qs[want].draw ? 2500 : 600;
-    const kk = want === k || (want === k - 1 && P[k] && e - P[k].start < grace) || (want === qs.length - 1 && k === qs.length && e - P[want].start - P[want].ms < grace) ? want : -1;
-    if (e < 0 || kk < 0 || kk >= qs.length) return { error: k >= qs.length ? 'Zeit um' : 'Diese Frage ist schon vorbei' };
+    // kleine Gnadenfrist, falls die Antwort genau beim Weiterschalten ankommt (Zeichnungen etwas länger)
+    const grace = qs[want] && qs[want].draw ? 2500 : 800;
+    const kk = want === k || (want === k - 1 && t - St[k] < grace) ? want : -1;
+    if (kk < 0 || kk >= qs.length) return { error: 'Diese Frage ist schon vorbei' };
     const x = qs[kk]; let v;
     if (x.draw) { v = cleanDrawing(arg && arg.v); if (!v) return { error: 'Zeichnung fehlt oder ist zu groß' }; }
     else if (x.o) { v = Number(arg && arg.v); if (!Number.isInteger(v) || v < 0 || v >= x.o.length) return { error: 'Ungültige Antwort' }; }
     else { v = str(arg && arg.v, 60); if (!v) return { error: 'Bitte eine Antwort eintippen' }; }
     const a = S.ans[pid] || (S.ans[pid] = {});
     if (a[kk]) return { error: 'Schon geantwortet' };
-    a[kk] = [v, Math.max(0, Math.min(P[kk].ms, e - P[kk].start))];
+    a[kk] = [v, Math.max(0, t - (St[kk] || S.playStart))];
     return { ok: true, quiet: true };
   },
   // Plätzchen-Alarm: das Handy misst die Reaktionszeit selbst, der Server prüft grob nach
@@ -710,7 +781,8 @@ const PL = {
     if (!kinds) return { error: 'Der Krampus-Joker ist gerade nicht frei' };
     if (!kinds.includes(kind)) return { error: 'Das passt nicht zu diesem Spiel' };
     const side = this.sideOf(this.player(pid));
-    S.krampus = { g: S.g, by: pid, side, target: this.leaders(), kind };
+    // Der Krampus wirkt nur für eine Frage (die nächste), danach ist er weg
+    S.krampus = { g: S.g, i: S.i, by: pid, side, target: this.leaders(), kind };
     (S.krampusUsed || (S.krampusUsed = {}))[this.blockIndex(S.g)] = side;
   },
   rename(pid, name) { const p = this.player(pid); name = String(name || '').trim().slice(0, 16); if (!name) return { error: 'Name fehlt' }; if (this.sameName(name, p)) return { error: 'Den Namen gibt es schon' }; p.name = name; }
@@ -751,6 +823,19 @@ const GM = {
     S.title = S.title.slice(0, 80);
   },
   titleReset() { delete this.S.title; },
+  // Die 5 Leichten: Frage schließen und die nächste zeigen. Nach der letzten Frage wird aufgelöst.
+  quickNext() {
+    const S = this.S; if (S.phase !== 'play' || this.game.type !== 'quick') return { error: 'Gerade keine Schnellrunde' };
+    const n = (this.item.qs || []).length;
+    if ((S.qk || 0) >= n - 1) return this.reveal();
+    S.qk = (S.qk || 0) + 1; (S.qStarts || (S.qStarts = [S.playStart])).push(this.now());
+  },
+  // Showlänge wählen: baut den Ablauf neu (eigene Änderungen am Ablauf gehen dabei verloren)
+  lineupLength(_, key) {
+    if (this.S.phase !== 'lobby') return { error: 'Die Länge lässt sich nur vor dem Start ändern' };
+    if (key !== 'alles' && !(this.show.lengths || []).some(x => x.key === String(key))) return { error: 'Unbekannte Länge' };
+    this.S.games = this.lineup(key); this.S.length = this.lengthKey(key);
+  },
   play() { if (this.S.phase !== 'intro') return { error: 'Erst die Spielkarte zeigen' }; this.S.i = 0; this.S.phase = 'play'; this.resetItem(); },
   // Abspielen auf dem Fernseher: YouTube-Ausschnitt (Song, Filmszene, Filmmusik) oder die Spieluhr-Melodie
   melody() {
@@ -772,7 +857,7 @@ const GM = {
     if (ok) return this.reveal();
     S.locked.push(pid); S.buzz = null;
     if (S.pauseAt) { S.paused += this.now() - S.pauseAt; S.pauseAt = null; }
-    if (this.joined().every(p => S.locked.includes(p.id) || (S.draw && S.draw.painter === p.id))) return this.reveal();
+    if (this.joined().every(p => S.locked.includes(p.id) || (S.draw && !this.canGuess(p)))) return this.reveal();
   },
   reveal() {
     if (this.S.who && this.S.who.stage === 'write') return { error: 'Erst eine Antwort zum Raten zeigen' };
@@ -842,18 +927,21 @@ const GM = {
   },
   // ---------- Show zusammenstellen (nur vor dem Start) ----------
   lineupAdd(_, id) {
+    this.S.length = null;
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
     const src = this.library.find(g => g.id === id); if (!src) return { error: 'Unbekanntes Spiel' };
     if (this.games.length >= MAX_GAMES) return { error: `Höchstens ${MAX_GAMES} Spiele` };
     this.games.push({ ...clone(src), id: src.id + '-' + uid() });
   },
   lineupRemove(_, k) {
+    this.S.length = null;
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
     k = Number(k); if (!this.games[k]) return { error: 'Unbekanntes Spiel' };
     if (this.games.length <= 1) return { error: 'Ein Spiel muss bleiben' };
     this.games.splice(k, 1);
   },
   lineupMove(_, arg) {
+    this.S.length = null;
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
     const k = Number(arg && arg.k), j = k + Number(arg && arg.d);
     if (!this.games[k] || !this.games[j]) return { error: 'Geht nicht weiter' };
@@ -861,13 +949,14 @@ const GM = {
   },
   // Ab diesem Spiel beginnt ein neuer Block (mit Pause und Zwischenstand davor). Leerer Name nimmt den Block weg.
   lineupBlock(_, arg) {
+    this.S.length = null;
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
     const g = this.games[Number(arg && arg.k)]; if (!g) return { error: 'Unbekanntes Spiel' };
     const name = str(arg.name, 30); if (name) g.block = name; else delete g.block;
   },
   lineupDefault() {
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
-    this.S.games = clone(this.show.games);
+    this.S.games = this.lineup(this.show.defaultLength); this.S.length = this.lengthKey(this.show.defaultLength);
   },
   // Fragen eines Spiels ansehen und bearbeiten. Laufende oder gespielte Spiele bleiben unangetastet.
   gameSave(_, arg) {
@@ -1001,4 +1090,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { Game, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
+module.exports = { Game, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };

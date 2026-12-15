@@ -69,6 +69,7 @@ test('Spielleiter, Fernseher und 12 Handys spielen zusammen', async () => {
     assert.ok((await emit(tv, 'act', { type: 'start' })).error);
 
     // Zum Buzzer-Spiel springen, alle buzzern gleichzeitig: genau einer gewinnt
+    await emit(gm, 'act', { type: 'lineupLength', arg: 'alles' });
     await emit(gm, 'act', { type: 'start' });
     await emit(gm, 'act', { type: 'jump', arg: show.games.findIndex(x => x.type === 'buzz') });
     await emit(gm, 'act', { type: 'play' });
