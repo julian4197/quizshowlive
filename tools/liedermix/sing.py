@@ -1,4 +1,3 @@
-# Gesang für den Liedermix: legt jede Silbe des Textes auf genau eine Note der Melodie (MBROLA-Stimme).
 # Singt einen Text (espeak-ng + MBROLA) exakt auf eine Melodie. Aufruf: sing.py "Text" "MELODIE" bpm out.wav [voice] [transpose]
 import sys, subprocess, re
 text, mel, bpm, out = sys.argv[1], sys.argv[2], float(sys.argv[3]), sys.argv[4]
@@ -49,7 +48,12 @@ for s in sy:
     hz = round(f(m))
     on = [(a, min(b, 70)) for a, b in s['on']]; co = [(a, min(b, 60)) for a, b in s['co']]
     used = sum(b for _, b in on) + sum(b for _, b in co)
-    vd = max(60, dur - used - 15)
+    room = dur - 15 - 60  # Platz für Konsonanten, Vokal mindestens 60 ms
+    if used > room and used > 0:  # Konsonanten stauchen, damit die Silbe genau auf die Note passt
+        sc = max(room, 20 * (len(on) + len(co))) / used
+        on = [(a, max(20, int(b * sc))) for a, b in on]; co = [(a, max(20, int(b * sc))) for a, b in co]
+        used = sum(b for _, b in on) + sum(b for _, b in co)
+    vd = max(40, dur - used - 15)
     for a, b in on: lines.append(f"{a} {b} 0 {hz} 100 {hz}")
     lines.append(f"{s['v'][0]} {int(vd)} 0 {hz} 50 {hz} 100 {hz}")
     for a, b in co: lines.append(f"{a} {b} 0 {hz} 100 {hz}")
