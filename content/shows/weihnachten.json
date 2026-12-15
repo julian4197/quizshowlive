@@ -3,7 +3,7 @@
   "title": "Die große Weihnachtsshow",
   "theme": "weihnachten",
   "contentPack": "Weihnachten",
-  "scoring": "position",
+  "scoring": "round",
   "defaultLength": "90",
   "lengths": [
     {
@@ -21,13 +21,16 @@
           "n": 1
         },
         {
-          "id": "emoji-filme",
-          "n": 6
+          "id": "plaetzchen",
+          "n": 2
         },
         {
-          "id": "baumjagd",
-          "n": 1,
-          "block": "Finale"
+          "id": "lieder",
+          "n": 2
+        },
+        {
+          "id": "emoji-filme",
+          "n": 6
         }
       ]
     },
@@ -55,17 +58,13 @@
           "block": "Musik & Emojis"
         },
         {
-          "id": "filme-raten",
-          "n": 2
-        },
-        {
           "id": "emoji-filme",
           "n": 6
         },
         {
-          "id": "baumjagd",
-          "n": 1,
-          "block": "Finale"
+          "id": "schaetzen",
+          "n": 5,
+          "block": "Köpfchen"
         }
       ]
     },
@@ -84,6 +83,10 @@
           "n": 1
         },
         {
+          "id": "plaetzchen",
+          "n": 2
+        },
+        {
           "id": "lieder",
           "n": 2,
           "block": "Musik & Köpfchen"
@@ -100,11 +103,6 @@
         {
           "id": "emoji-filme",
           "n": 6
-        },
-        {
-          "id": "baumjagd",
-          "n": 1,
-          "block": "Finale"
         }
       ]
     },
@@ -121,6 +119,10 @@
         {
           "id": "leichte5",
           "n": 1
+        },
+        {
+          "id": "plaetzchen",
+          "n": 2
         },
         {
           "id": "lieder",
@@ -150,13 +152,12 @@
           "block": "Köpfchen & Action"
         },
         {
-          "id": "schlitten",
+          "id": "flunkern",
           "n": 1
         },
         {
-          "id": "baumjagd",
-          "n": 1,
-          "block": "Finale"
+          "id": "schlitten",
+          "n": 1
         }
       ]
     },
@@ -798,25 +799,6 @@
       "block": "Action"
     },
     {
-      "type": "buzz",
-      "title": "Schnell gebuzzert",
-      "cat": "Quiz",
-      "rules": "Wer zuerst buzzert, antwortet laut. Ist es falsch, darf das andere Team.",
-      "rulesSolo": "Wer zuerst buzzert, antwortet laut. Ist es falsch, dürfen die anderen.",
-      "items": [
-        {
-          "q": "In welcher finnischen Stadt hat der Weihnachtsmann sein offizielles Dorf?",
-          "a": "Rovaniemi"
-        },
-        {
-          "q": "Wer schrieb die Musik zum Ballett „Der Nussknacker“?",
-          "a": "Pjotr Tschaikowsky"
-        }
-      ],
-      "id": "buzzer",
-      "img": "/assets/games/buzz.webp"
-    },
-    {
       "type": "tap",
       "title": "Schlitten anschieben",
       "cat": "Handy-Geschick",
@@ -828,29 +810,14 @@
       "img": "/assets/games/tap.webp"
     },
     {
-      "type": "live",
-      "title": "Plätzchen-Turm",
-      "cat": "Live im Raum",
-      "rules": "60 Sekunden: Welches Team stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
-      "rulesSolo": "60 Sekunden: Wer stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
-      "items": [
-        {
-          "unit": "cm",
-          "seconds": 60
-        }
-      ],
-      "id": "turm",
-      "img": "/assets/games/live.webp"
-    },
-    {
       "id": "plaetzchendose",
       "type": "bet",
-      "title": "Halbfinale: Die Plätzchendose",
+      "title": "Die Plätzchendose",
       "cat": "Setzen & Zittern",
       "icon": "bet",
-      "rules": "Jedes Team hat eine Dose mit 20 Plätzchen und verteilt sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt das Halbfinale.",
-      "rulesSolo": "Du hast eine Dose mit 20 Plätzchen und verteilst sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt das Halbfinale.",
-      "block": "Halbfinale",
+      "rules": "Jedes Team hat eine Dose mit 20 Plätzchen und verteilt sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt.",
+      "rulesSolo": "Du hast eine Dose mit 20 Plätzchen und verteilst sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt.",
+      "block": "Zum Schluss",
       "items": [
         {
           "q": "Wo wurde „Stille Nacht, heilige Nacht“ zum ersten Mal gesungen?",
@@ -892,35 +859,6 @@
           "a": 1
         }
       ]
-    },
-    {
-      "id": "baumjagd",
-      "type": "hunt",
-      "title": "Finale: Die Baum-Jagd",
-      "cat": "Finale im ganzen Haus",
-      "rules": "Im Haus sind Mini-Weihnachtsbäume mit Nummern versteckt. Der Fernseher nennt eine Nummer. Wer vorne liegt, darf zuerst suchen, die anderen etwas später. Code unter dem Baum ins Handy tippen. Wer zuerst richtig tippt, gewinnt den Durchgang.",
-      "icon": "tree",
-      "items": [
-        {
-          "trees": 60,
-          "perPoint": 3,
-          "max": 60,
-          "perStar": 10
-        },
-        {
-          "trees": 60,
-          "perPoint": 3,
-          "max": 60,
-          "perStar": 10
-        },
-        {
-          "trees": 60,
-          "perPoint": 3,
-          "max": 60,
-          "perStar": 10
-        }
-      ],
-      "block": "Finale"
     }
   ],
   "extra": [
@@ -1105,6 +1043,68 @@
         },
         {
           "q": "Was war dein größter Weihnachtswunsch als Kind?"
+        }
+      ]
+    },
+    {
+      "type": "buzz",
+      "title": "Schnell gebuzzert",
+      "cat": "Quiz",
+      "rules": "Wer zuerst buzzert, antwortet laut. Ist es falsch, darf das andere Team.",
+      "rulesSolo": "Wer zuerst buzzert, antwortet laut. Ist es falsch, dürfen die anderen.",
+      "items": [
+        {
+          "q": "In welcher finnischen Stadt hat der Weihnachtsmann sein offizielles Dorf?",
+          "a": "Rovaniemi"
+        },
+        {
+          "q": "Wer schrieb die Musik zum Ballett „Der Nussknacker“?",
+          "a": "Pjotr Tschaikowsky"
+        }
+      ],
+      "id": "buzzer",
+      "img": "/assets/games/buzz.webp"
+    },
+    {
+      "type": "live",
+      "title": "Plätzchen-Turm",
+      "cat": "Live im Raum",
+      "rules": "60 Sekunden: Welches Team stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
+      "rulesSolo": "60 Sekunden: Wer stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
+      "items": [
+        {
+          "unit": "cm",
+          "seconds": 60
+        }
+      ],
+      "id": "turm",
+      "img": "/assets/games/live.webp"
+    },
+    {
+      "id": "baumjagd",
+      "type": "hunt",
+      "title": "Finale: Die Baum-Jagd",
+      "cat": "Finale im ganzen Haus",
+      "rules": "Im Haus sind Mini-Weihnachtsbäume mit Nummern versteckt. Der Fernseher nennt eine Nummer. Wer vorne liegt, darf zuerst suchen, die anderen etwas später. Code unter dem Baum ins Handy tippen. Wer zuerst richtig tippt, gewinnt den Durchgang.",
+      "icon": "tree",
+      "items": [
+        {
+          "trees": 60,
+          "perPoint": 3,
+          "max": 60,
+          "perStar": 10
+        },
+        {
+          "trees": 60,
+          "perPoint": 3,
+          "max": 60,
+          "perStar": 10
+        },
+        {
+          "trees": 60,
+          "perPoint": 3,
+          "max": 60,
+          "perStar": 10
         }
       ]
     }

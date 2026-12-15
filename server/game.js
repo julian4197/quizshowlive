@@ -184,6 +184,15 @@ class Game {
   teamName(t) { return this.T.teams[t]; }
   elapsed() { return this.now() - this.S.playStart; }
   get solo() { return this.S.mode === 'solo'; }
+  // Punkte: 'round' = jede gewonnene Runde bringt sofort 1 Punkt; sonst (früher) bringt Spiel n am Ende n Punkte
+  get roundScoring() { return this.show.scoring === 'round'; }
+  // Rundenpunkte gutschreiben (sign 1) oder zurücknehmen (sign -1, wenn der Spielleiter nachwertet)
+  applyRound(res, sign) {
+    if (!this.roundScoring || !res) return;
+    const S = this.S;
+    if (this.solo) { for (const [pid, r] of Object.entries(res.players)) if (r.ok && this.player(pid)) S.pscores[pid] = Math.max(0, (S.pscores[pid] || 0) + sign); }
+    else [0, 1].forEach(t => { if (res.inc[t] > 0) S.scores[t] = Math.max(0, S.scores[t] + sign); });
+  }
 
   // Code unter dem Baum: dreistellig, aus Nummer und Schlüssel berechnet
   huntCode(n) { const h = crypto.createHash('sha256').update(this.S.huntSeed + ':' + n).digest(); return String(100 + (h.readUInt32BE(0) % 900)); }
@@ -350,13 +359,18 @@ class Game {
     if (S.res.bet && S.bet) for (const [k, r] of Object.entries(S.res.bet)) S.bet.jar[k] = r.kept;
     S.itemWins[0] += S.res.inc[0]; S.itemWins[1] += S.res.inc[1];
     for (const [pid, r] of Object.entries(S.res.players)) if (r.ok) S.pwins[pid] = (S.pwins[pid] || 0) + 1;
+    this.applyRound(S.res, 1);
     S.phase = 'reveal';
   }
 
   award(t) {
     const S = this.S;
     if (S.phase !== 'result' && S.phase !== 'intro') return { error: 'Gerade keine Wertung' };
-    if (this.solo) {
+    if (this.roundScoring) {
+      // Punkte gab es schon pro Runde. Fürs Protokoll (Sterne, Ablauf): wer hat in diesem Spiel die meisten Runden geholt?
+      if (this.solo) { const best = Math.max(0, ...Object.values(S.pwins)); const ids = best ? Object.keys(S.pwins).filter(id => S.pwins[id] === best && this.player(id)) : []; S.gameWinners[S.g] = ids.length ? ids : null; }
+      else { const [a, b] = S.itemWins; S.gameWinners[S.g] = a === b ? null : a > b ? 0 : 1; }
+    } else if (this.solo) {
       // Einzelspieler: Punkte an einen oder mehrere Spieler (bei Gleichstand)
       const ids = (Array.isArray(t) ? t : t ? [t] : []).filter(id => this.player(id));
       ids.forEach(id => { S.pscores[id] = (S.pscores[id] || 0) + S.g + 1; });
@@ -553,7 +567,7 @@ class Game {
     const S = this.S;
     const players = S.players.map(({ id, name, team, joined, online }) => ({ id, name, team, joined, online: !!online }));
     const v = {
-      role, serverNow: this.now(), rev: S.rev, mode: S.mode, pscores: S.pscores, pwins: S.pwins,
+      role, serverNow: this.now(), rev: S.rev, mode: S.mode, scoring: this.roundScoring ? 'round' : 'game', pscores: S.pscores, pwins: S.pwins,
       // Der Stern wandert: Wer die Show gewinnt, übernimmt sie, die nächste Runde heißt nach ihr oder ihm
       show: { title: S.title || this.show.title, baseTitle: this.show.title, contentPack: this.show.contentPack, total: this.games.length },
       theme: S.theme, themes: this.themes,
@@ -586,7 +600,7 @@ class Game {
       v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, ...this.look(g) }));
       v.melodies = Object.keys(MELODIES);
       // Showlänge: Auswahl und Schätzung für den aktuellen Ablauf
-      v.lengths = this.lengths(); v.length = S.length || null; v.estimate = estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
+      v.lengths = this.lengths(); v.length = S.length || null; v.estimate = S.phase === 'final' ? 0 : estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
       v.ans = S.ans;
       v.live = S.live;
       if (S.hunt) v.hunt.code = this.huntCode(S.hunt.target);
@@ -872,11 +886,13 @@ const GM = {
     if (!this.player(pid) || !(S.ans[pid] || {})[k]) return { error: 'Keine Antwort' };
     (S.qfix || (S.qfix = {}))[pid + ':' + k] = !!(arg.ok === true || arg.ok === '1' || arg.ok === 1);
     const old = S.res;
+    this.applyRound(old, -1);
     S.itemWins[0] -= old.inc[0]; S.itemWins[1] -= old.inc[1];
     for (const [id, r] of Object.entries(old.players)) if (r.ok && S.pwins[id]) S.pwins[id]--;
     S.res = this.evaluate();
     S.itemWins[0] += S.res.inc[0]; S.itemWins[1] += S.res.inc[1];
     for (const [id, r] of Object.entries(S.res.players)) if (r.ok) S.pwins[id] = (S.pwins[id] || 0) + 1;
+    this.applyRound(S.res, 1);
   },
   huntFound(_, pid) {
     const S = this.S; if (S.phase !== 'play' || this.game.type !== 'hunt' || !S.hunt) return { error: 'Gerade keine Baum-Jagd' };

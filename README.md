@@ -71,7 +71,7 @@ Lokal testen lässt sich die Cloudflare-Variante mit `npm run dev`. Die PIN steh
 | `tap` | 10 Sekunden so oft wie möglich tippen, die Schlitten fahren auf dem Fernseher mit |
 | `live` | Aufgabe im Raum, der Spielleiter trägt das Ergebnis ein |
 
-Innerhalb eines Spiels sammeln die Teams Rundensiege. Am Ende schlägt die App den Sieger vor, der Spielleiter vergibt die Punkte und kann jederzeit korrigieren, Spiele überspringen oder zu einem Spiel springen.
+Jede gewonnene Runde bringt sofort 1 Punkt (`"scoring": "round"` in der Show). Wer am Ende die meisten Punkte hat, gewinnt. Mit `"scoring": "position"` gilt die frühere Wertung: Spiel n bringt n Punkte, der Spielleiter vergibt sie am Spielende. Der Spielleiter kann jederzeit korrigieren, Spiele überspringen oder zu einem Spiel springen.
 
 ## Eigene Inhalte
 
