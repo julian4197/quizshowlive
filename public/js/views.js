@@ -161,9 +161,10 @@
       if (g.type === 'music') main = `<p class="q">${it.yt ? 'Welches Lied ist das?' : 'Welches Lied spielt die Spieluhr?'}</p>` + eq() + optsHTML();
       else if (g.type === 'reveal') { cls = 'rev';
         const pr = c.revealProgress(), b = V.buzz && c.player(V.buzz), order = W.SQ.tileOrder(V.g * 10 + V.i), shown = Math.floor(pr * 40);
-        const zoom = it.mode === 'zoom' ? `transform:scale(${(5 - 4 * pr).toFixed(3)});transform-origin:${esc(it.focus || '50% 40%')}` : '';
-        main = `<div class="puzzle"><img src="${esc(it.img)}" alt="" style="${zoom}">${it.mode === 'tiles' ? `<div class="tiles">${order.map(k => `<i class="${k < shown ? 'off' : ''}"></i>`).join('')}</div>` : ''}</div>`
-          + (rev ? '' : `<div class="bar"><b style="width:${(pr * 100).toFixed(1)}%"></b></div>` + (b ? `<div class="who" data-k="who-${b.id}" style="background:${c.pc(b)}" data-flame="${c.pc(b)}">${c.pi(b)} ${esc(b.name)} hat gebuzzert</div>` : `<p class="sub">Wer ist das? Buzzer drücken!</p>`)); }
+        // Zwei Arten aufzudecken, beide in Quadraten: Kacheln verschwinden, oder grobe Pixel werden immer feiner
+        const px = it.mode === 'pixel' && !rev ? W.SQ.pixelCols(pr) : 0;
+        main = `<div class="puzzle"><img src="${esc(it.img)}" alt="">${px ? `<canvas class="px" data-k="px-${V.g}-${V.i}" data-src="${esc(it.img)}" data-cols="${px}"></canvas>` : ''}${it.mode !== 'pixel' ? `<div class="tiles">${order.map(k => `<i class="${k < shown ? 'off' : ''}"></i>`).join('')}</div>` : ''}</div>`
+          + (rev ? '' : `<div class="bar"><b style="width:${(pr * 100).toFixed(1)}%"></b></div>` + (b ? `<div class="who" data-k="who-${b.id}" style="background:${c.pc(b)}" data-flame="${c.pc(b)}">${c.pi(b)} ${esc(b.name)} hat gebuzzert</div>` : `<p class="sub">${esc(g.ask || 'Wer ist das?')} Buzzer drücken!</p>`)); }
       else if (g.type === 'mc') main = `<p class="q">${esc(it.q)}</p>` + (it.yt && !it.video ? eq() : '') + optsHTML();
       else if (g.type === 'tf') main = `<p class="q">${esc(it.q)}</p><div class="tf">${[true,false].map(v => `<div class="opt ${rev ? (v === it.a ? 'right' : 'dim') : ''}">${ic(v ? 'check' : 'cross')} ${v ? 'Wahr' : 'Gelogen'}</div>`).join('')}</div>`;
       else if (g.type === 'buzz') { const b = V.buzz && c.player(V.buzz);
@@ -345,7 +346,7 @@
         else if (V.buzz === p.id) b = `<div class="center"><h2 class="ph-title">Du bist dran!</h2><p>Sag die Antwort laut.</p></div>`;
         else if (V.buzz) b = `<div class="center"><p class="ph-q">${esc((c.player(V.buzz) || {}).name || 'Jemand')} hat gebuzzert.</p><p class="muted small">Warte ab, ob es stimmt.</p></div>`;
         else { const pn = esc((c.painter() || {}).name || 'da jemand'), emo = V.draw && V.draw.emo;
-          const q = g.type === 'reveal' ? 'Wer ist auf dem Bild?' : g.type === 'draw' ? `Was malt ${pn}?`
+          const q = g.type === 'reveal' ? (g.ask || 'Wer ist auf dem Bild?') : g.type === 'draw' ? `Was malt ${pn}?`
             : g.type === 'act' ? (it.how === 'emoji' ? (emo ? `Was meint ${pn} mit <span class="emosm">${esc(emo)}</span>?` : `${pn} sucht Emojis aus …`) : howOf(it).ask(pn)) + (it.hint ? `<br><span class="small muted">Tipp: ${esc(it.hint)}</span>` : '') : esc(it.q);
           b = `<p class="ph-q center">${q}</p><button class="buzzer" style="--c:${col}" data-act="buzz">Buzz!</button>`; }
       }

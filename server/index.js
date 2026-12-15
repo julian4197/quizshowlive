@@ -56,6 +56,17 @@ function createServer({ port = PORT, dataDir = DATA, showId = SHOW_ID, pin, quie
     const svg = await QRCode.toString(publicUrl() + '/play', { type: 'svg', margin: 1, color: { dark: '#111111', light: '#ffffff' } });
     res.type('image/svg+xml').set('Cache-Control', 'no-store').send(svg);
   });
+  // Eigene Bilder aus dem Spielleiter (z. B. Filmstandbilder): nur mit PIN, nur JPEG, abgelegt unter data/uploads
+  const UP = path.join(dataDir, 'uploads');
+  app.post('/upload', express.raw({ type: 'image/jpeg', limit: '2mb' }), (req, res) => {
+    if (String(req.get('X-Pin') || '') !== String(PIN)) return res.status(403).json({ error: 'Falsche PIN' });
+    const b = req.body;
+    if (!Buffer.isBuffer(b) || b.length < 100 || b[0] !== 0xFF || b[1] !== 0xD8) return res.status(400).json({ error: 'Bitte ein Bild wählen' });
+    const h = crypto.createHash('sha256').update(b).digest('hex').slice(0, 32);
+    try { fs.mkdirSync(UP, { recursive: true }); fs.writeFileSync(path.join(UP, h + '.jpg'), b); } catch { return res.status(500).json({ error: 'Speichern fehlgeschlagen' }); }
+    res.json({ url: `/u/${h}.jpg` });
+  });
+  app.use('/u', express.static(UP, { maxAge: '30d', immutable: true }));
   app.use(express.static(path.join(ROOT, 'public'), { maxAge: '1h' }));
 
   // Live-Verbindungen: einfache WebSockets, dieselbe Logik wie in der Cloudflare-Variante
