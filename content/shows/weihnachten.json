@@ -527,7 +527,7 @@
         }
       ],
       "id": "filmszenen",
-      "img": "/assets/games/filme.webp"
+      "img": "/assets/games/filmszenen.webp"
     },
     {
       "id": "montagsmaler",
@@ -612,7 +612,7 @@
           "secs": 75
         }
       ],
-      "img": "/assets/games/filme.webp"
+      "img": "/assets/games/emoji-filme.webp"
     },
     {
       "id": "vormachen",

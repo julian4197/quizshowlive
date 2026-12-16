@@ -556,7 +556,9 @@ class Game {
     // Früher teilten sich alle Live-Spiele das Turm-Bild; jetzt haben sie eigene Symbole und Bilder
     const oldImg = lib.icon && g.img === '/assets/games/live.webp';
     // Gespeicherte Abläufe sind Kopien: Spiele ohne eigenes Bild bekommen das Bild aus der Bibliothek
-    const img = (oldImg ? null : g.img) || lib.img || null;
+    // „Welcher Film ist das?“ und „Emoji-Filme“ hatten kurz das Filmbild als Platzhalter, jetzt eigene Karten
+    const stale = g.img === '/assets/games/filme.webp' && ['filmszenen', 'emoji-filme'].includes(lib.id);
+    const img = (oldImg || stale ? null : g.img) || lib.img || null;
     return { ask: g.ask || lib.ask || null, shownRules: this.solo && rulesSolo ? rulesSolo : g.rules, icon: g.icon || (oldImg ? lib.icon : null), img };
   }
 
