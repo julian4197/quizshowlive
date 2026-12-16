@@ -44,7 +44,11 @@
       await new Promise(res => { yt.player = new YT.Player('ytp', { width: '100%', height: '100%', videoId: m.yt,
         playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, start: m.start || 0, end: m.end || undefined },
         events: { onReady: e => { try { e.target.unMute(); e.target.setVolume(100); e.target.loadVideoById(opts); } catch {} res(); },
-          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) stopMedia(); },
+          onStateChange: e => { const P = YT.PlayerState;
+            // Vorhang erst weg, wenn das Bild läuft; bei Pause, Ende oder neuem Video sofort wieder davor (da zeigt YouTube Titel und Vorschläge).
+            // Kurzes Nachladen mitten im Clip lässt den Vorhang, wie er ist.
+            if (yt.el && e.data !== P.BUFFERING) yt.el.classList.toggle('playing', e.data === P.PLAYING && !!yt.key);
+            if (e.data === P.ENDED) stopMedia(); },
           onError: e => { stopMedia(); conn.emit('tvError', { text: 'YouTube: ' + (ERR[e.data] || 'Fehler ' + e.data) + '. Bitte im Editor einen anderen Link eintragen.' }); } } }); });
     } else { try { yt.player.unMute(); yt.player.loadVideoById(opts); } catch {} }
     const ms = ((m.end || (m.start || 0) + 20) - (m.start || 0)) * 1000 + 2500;
