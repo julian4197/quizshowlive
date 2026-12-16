@@ -3,7 +3,169 @@
   "title": "Die große Weihnachtsshow",
   "theme": "weihnachten",
   "contentPack": "Weihnachten",
-  "scoring": "position",
+  "scoring": "round",
+  "defaultLength": "90",
+  "lengths": [
+    {
+      "key": "30",
+      "label": "30 Min.",
+      "min": 30,
+      "games": [
+        {
+          "id": "wahr",
+          "n": 2,
+          "block": "Los geht’s"
+        },
+        {
+          "id": "leichte5",
+          "n": 1
+        },
+        {
+          "id": "plaetzchen",
+          "n": 2
+        },
+        {
+          "id": "lieder",
+          "n": 2
+        },
+        {
+          "id": "emoji-filme",
+          "n": 6
+        }
+      ]
+    },
+    {
+      "key": "45",
+      "label": "45 Min.",
+      "min": 45,
+      "games": [
+        {
+          "id": "wahr",
+          "n": 2,
+          "block": "Aufwärmen"
+        },
+        {
+          "id": "leichte5",
+          "n": 1
+        },
+        {
+          "id": "plaetzchen",
+          "n": 2
+        },
+        {
+          "id": "lieder",
+          "n": 2,
+          "block": "Musik & Emojis"
+        },
+        {
+          "id": "emoji-filme",
+          "n": 6
+        },
+        {
+          "id": "schaetzen",
+          "n": 5,
+          "block": "Köpfchen"
+        }
+      ]
+    },
+    {
+      "key": "60",
+      "label": "60 Min.",
+      "min": 60,
+      "games": [
+        {
+          "id": "wahr",
+          "n": 2,
+          "block": "Aufwärmen"
+        },
+        {
+          "id": "leichte5",
+          "n": 1
+        },
+        {
+          "id": "plaetzchen",
+          "n": 2
+        },
+        {
+          "id": "lieder",
+          "n": 2,
+          "block": "Musik & Köpfchen"
+        },
+        {
+          "id": "schaetzen",
+          "n": 5
+        },
+        {
+          "id": "montagsmaler",
+          "n": 6,
+          "block": "Kreativ"
+        },
+        {
+          "id": "emoji-filme",
+          "n": 6
+        }
+      ]
+    },
+    {
+      "key": "90",
+      "label": "90 Min.",
+      "min": 90,
+      "games": [
+        {
+          "id": "wahr",
+          "n": 2,
+          "block": "Aufwärmen"
+        },
+        {
+          "id": "leichte5",
+          "n": 1
+        },
+        {
+          "id": "plaetzchen",
+          "n": 2
+        },
+        {
+          "id": "lieder",
+          "n": 2,
+          "block": "Musik & Film"
+        },
+        {
+          "id": "filme-raten",
+          "n": 2
+        },
+        {
+          "id": "montagsmaler",
+          "n": 6,
+          "block": "Kreativ"
+        },
+        {
+          "id": "emoji-filme",
+          "n": 6
+        },
+        {
+          "id": "vormachen",
+          "n": 6
+        },
+        {
+          "id": "schaetzen",
+          "n": 5,
+          "block": "Köpfchen & Action"
+        },
+        {
+          "id": "flunkern",
+          "n": 1
+        },
+        {
+          "id": "schlitten",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "key": "alles",
+      "label": "Alles"
+    }
+  ],
   "games": [
     {
       "type": "mc",
@@ -63,7 +225,7 @@
       "type": "quick",
       "title": "Die 5 Leichten",
       "cat": "Schnellrunde",
-      "rules": "Klingt leicht, ist es aber nicht: Bilder, Fragen, Wortsalat und Zeichnen aus dem Kopf. Antworten ins Handy tippen oder malen. Wer am meisten richtig hat, gewinnt die Runde, bei Gleichstand die Schnellsten.",
+      "rules": "Klingt leicht, ist es aber nicht: Bilder, Fragen, Wortsalat und Zeichnen aus dem Kopf. Antworten ins Handy tippen oder malen. Die Zeit läuft nicht ab, der Spielleiter schaltet zur nächsten Frage. Wer am meisten richtig hat, gewinnt, bei Gleichstand die Schnellsten.",
       "items": [
         {
           "secs": 20,
@@ -197,6 +359,7 @@
           ]
         }
       ],
+      "rounds": 1,
       "img": "/assets/games/leichte5.webp"
     },
     {
@@ -255,8 +418,8 @@
           "a": 1
         }
       ],
-      "img": "/assets/games/lieder.webp",
-      "block": "Musik & Film"
+      "block": "Musik & Film",
+      "img": "/assets/games/lieder.webp"
     },
     {
       "id": "filme-raten",
@@ -363,7 +526,8 @@
           "mode": "tiles"
         }
       ],
-      "id": "filmszenen"
+      "id": "filmszenen",
+      "img": "/assets/games/filme.webp"
     },
     {
       "id": "montagsmaler",
@@ -371,7 +535,7 @@
       "title": "Weihnachts-Montagsmaler",
       "cat": "Malen & Raten",
       "icon": "draw",
-      "rules": "Eine Person malt auf dem Handy, das Bild erscheint live auf dem Fernseher. Wer den Begriff zuerst erkennt, buzzert und sagt ihn laut. Die Malerin oder der Maler wechselt jede Runde, das Team abwechselnd.",
+      "rules": "Eine Person malt auf dem Handy, das Bild erscheint live auf dem Fernseher. Nur ihr Team rät: wer den Begriff erkennt, buzzert und sagt ihn laut. Die Malerin oder der Maler wechselt jede Runde, die Teams abwechselnd.",
       "rulesSolo": "Eine Person malt auf dem Handy, das Bild erscheint live auf dem Fernseher. Wer den Begriff zuerst erkennt, buzzert und sagt ihn laut. Richtig geraten: Runde für den Rater und für den Maler.",
       "items": [
         {
@@ -399,8 +563,56 @@
           "secs": 60
         }
       ],
-      "img": "/assets/games/montagsmaler.webp",
-      "block": "Kreativ"
+      "block": "Kreativ",
+      "img": "/assets/games/montagsmaler.webp"
+    },
+    {
+      "id": "emoji-filme",
+      "type": "act",
+      "title": "Emoji-Filme",
+      "cat": "Emojis & Raten",
+      "icon": "bluff",
+      "rules": "Eine Person bekommt heimlich einen Weihnachtsfilm aufs Handy und beschreibt ihn mit höchstens drei Emojis. Nur ihr Team rät: wer den Film erkennt, buzzert und sagt ihn laut. Die Person wechselt jede Runde, die Teams abwechselnd.",
+      "rulesSolo": "Eine Person bekommt heimlich einen Weihnachtsfilm aufs Handy und beschreibt ihn mit höchstens drei Emojis. Wer den Film zuerst erkennt, buzzert. Richtig geraten: Runde für den Rater und für den Emoji-Erfinder.",
+      "items": [
+        {
+          "how": "emoji",
+          "a": "Die Eiskönigin",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Der kleine Lord",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Nightmare Before Christmas",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Tatsächlich… Liebe",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Schöne Bescherung",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Buddy – Der Weihnachtself",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        }
+      ],
+      "img": "/assets/games/filme.webp"
     },
     {
       "id": "vormachen",
@@ -408,21 +620,9 @@
       "title": "Die Vormach-Runde",
       "cat": "Vormachen & Raten",
       "icon": "act",
-      "rules": "Eine Person bekommt heimlich ein Lied oder einen Film aufs Handy und macht es vor: summen, gurgeln, pantomimisch oder mit drei Emojis. Wer es zuerst erkennt, buzzert und sagt es laut. Für das Gurgeln ein Glas Wasser bereitstellen!",
-      "rulesSolo": "Eine Person bekommt heimlich ein Lied oder einen Film aufs Handy und macht es vor: summen, gurgeln, pantomimisch oder mit drei Emojis. Wer es zuerst erkennt, buzzert. Richtig geraten: Runde für den Rater und für den Vormacher. Für das Gurgeln ein Glas Wasser bereitstellen!",
+      "rules": "Eine Person bekommt heimlich ein Lied oder einen Begriff aufs Handy und macht es vor: gurgeln, zwei Lieder durcheinander singen oder pantomimisch. Nur ihr Team rät: wer es erkennt, buzzert und sagt es laut. Die Person wechselt jede Runde, die Teams abwechselnd. Für das Gurgeln ein Glas Wasser bereitstellen!",
+      "rulesSolo": "Eine Person bekommt heimlich ein Lied oder einen Begriff aufs Handy und macht es vor: gurgeln, zwei Lieder durcheinander singen oder pantomimisch. Wer es zuerst erkennt, buzzert. Richtig geraten: Runde für den Rater und für den Vormacher. Für das Gurgeln ein Glas Wasser bereitstellen!",
       "items": [
-        {
-          "how": "hum",
-          "a": "Last Christmas",
-          "hint": "Weihnachtslied",
-          "secs": 60
-        },
-        {
-          "how": "emoji",
-          "a": "Kevin – Allein zu Haus",
-          "hint": "Weihnachtsfilm",
-          "secs": 75
-        },
         {
           "how": "mime",
           "a": "Christbaum schmücken",
@@ -436,43 +636,32 @@
           "secs": 60
         },
         {
-          "how": "emoji",
-          "a": "Der Grinch",
-          "hint": "Weihnachtsfilm",
-          "secs": 75
-        },
-        {
           "how": "mix",
           "a": "Stille Nacht",
           "b": "Jingle Bells",
           "hint": "Zwei Weihnachtslieder",
           "secs": 90
+        },
+        {
+          "how": "mime",
+          "a": "Geschenke einpacken",
+          "hint": "Weihnachtsbrauch",
+          "secs": 60
+        },
+        {
+          "how": "gurgle",
+          "a": "Alle Jahre wieder",
+          "hint": "Weihnachtslied",
+          "secs": 60
+        },
+        {
+          "how": "mime",
+          "a": "Schneeballschlacht",
+          "hint": "Winterspaß",
+          "secs": 60
         }
       ],
       "img": "/assets/games/vormachen.webp"
-    },
-    {
-      "id": "werwars",
-      "type": "who",
-      "title": "Wer war's?",
-      "cat": "Familie & Freunde",
-      "icon": "who",
-      "rules": "Alle beantworten heimlich eine Frage auf dem Handy. Dann zeigt der Fernseher eine Antwort, und alle raten, wer sie geschrieben hat. Richtig geraten gibt die Runde. Erkennt dich niemand, gewinnst du die Runde.",
-      "items": [
-        {
-          "q": "Was war das schlimmste Geschenk, das du je bekommen hast?"
-        },
-        {
-          "q": "Was isst du an Weihnachten am liebsten?"
-        },
-        {
-          "q": "Welches Weihnachtslied kannst du nicht mehr hören?"
-        },
-        {
-          "q": "Was war dein größter Weihnachtswunsch als Kind?"
-        }
-      ],
-      "img": "/assets/games/werwars.webp"
     },
     {
       "type": "estimate",
@@ -489,6 +678,21 @@
           "q": "In welchem Jahr kam „Kevin – Allein zu Haus“ in die Kinos?",
           "a": 1990,
           "unit": ""
+        },
+        {
+          "q": "Wie viele Kilometer sind es vom Nordpol zum Südpol, entlang der Erdoberfläche?",
+          "a": 20004,
+          "unit": "km"
+        },
+        {
+          "q": "Seit welchem Jahr gibt es den Dresdner Striezelmarkt?",
+          "a": 1434,
+          "unit": ""
+        },
+        {
+          "q": "Wie viele Zacken hat ein klassischer Herrnhuter Stern?",
+          "a": 25,
+          "unit": "Zacken"
         }
       ],
       "img": "/assets/games/estimate.webp",
@@ -614,27 +818,8 @@
         {},
         {}
       ],
-      "img": "/assets/games/plaetzchen.webp",
-      "block": "Action"
-    },
-    {
-      "type": "buzz",
-      "title": "Schnell gebuzzert",
-      "cat": "Quiz",
-      "rules": "Wer zuerst buzzert, antwortet laut. Ist es falsch, darf das andere Team.",
-      "rulesSolo": "Wer zuerst buzzert, antwortet laut. Ist es falsch, dürfen die anderen.",
-      "items": [
-        {
-          "q": "In welcher finnischen Stadt hat der Weihnachtsmann sein offizielles Dorf?",
-          "a": "Rovaniemi"
-        },
-        {
-          "q": "Wer schrieb die Musik zum Ballett „Der Nussknacker“?",
-          "a": "Pjotr Tschaikowsky"
-        }
-      ],
-      "id": "buzzer",
-      "img": "/assets/games/buzz.webp"
+      "block": "Action",
+      "img": "/assets/games/plaetzchen.webp"
     },
     {
       "type": "tap",
@@ -648,29 +833,14 @@
       "img": "/assets/games/tap.webp"
     },
     {
-      "type": "live",
-      "title": "Plätzchen-Turm",
-      "cat": "Live im Raum",
-      "rules": "60 Sekunden: Welches Team stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
-      "rulesSolo": "60 Sekunden: Wer stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
-      "items": [
-        {
-          "unit": "cm",
-          "seconds": 60
-        }
-      ],
-      "id": "turm",
-      "img": "/assets/games/live.webp"
-    },
-    {
       "id": "plaetzchendose",
       "type": "bet",
-      "title": "Halbfinale: Die Plätzchendose",
+      "title": "Die Plätzchendose",
       "cat": "Setzen & Zittern",
       "icon": "bet",
-      "rules": "Jedes Team hat eine Dose mit 20 Plätzchen und verteilt sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt das Halbfinale.",
-      "rulesSolo": "Du hast eine Dose mit 20 Plätzchen und verteilst sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt das Halbfinale.",
-      "block": "Halbfinale",
+      "rules": "Jedes Team hat eine Dose mit 20 Plätzchen und verteilt sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt.",
+      "rulesSolo": "Du hast eine Dose mit 20 Plätzchen und verteilst sie bei jeder Frage auf die Antworten. Eine Antwort muss leer bleiben. Was auf falschen Antworten liegt, ist weg. Wer am Ende die meisten Plätzchen übrig hat, gewinnt.",
+      "block": "Zum Schluss",
       "items": [
         {
           "q": "Wo wurde „Stille Nacht, heilige Nacht“ zum ersten Mal gesungen?",
@@ -713,36 +883,6 @@
         }
       ],
       "img": "/assets/games/plaetzchendose.webp"
-    },
-    {
-      "id": "baumjagd",
-      "type": "hunt",
-      "title": "Finale: Die Baum-Jagd",
-      "cat": "Finale im ganzen Haus",
-      "rules": "Im Haus sind Mini-Weihnachtsbäume mit Nummern versteckt. Der Fernseher nennt eine Nummer. Wer vorne liegt, darf zuerst suchen, die anderen etwas später. Code unter dem Baum ins Handy tippen. Wer zuerst richtig tippt, gewinnt den Durchgang.",
-      "icon": "tree",
-      "items": [
-        {
-          "trees": 60,
-          "perPoint": 3,
-          "max": 60,
-          "perStar": 10
-        },
-        {
-          "trees": 60,
-          "perPoint": 3,
-          "max": 60,
-          "perStar": 10
-        },
-        {
-          "trees": 60,
-          "perPoint": 3,
-          "max": 60,
-          "perStar": 10
-        }
-      ],
-      "img": "/assets/games/baumjagd.webp",
-      "block": "Finale"
     }
   ],
   "extra": [
@@ -783,8 +923,8 @@
           "a": 0
         }
       ],
-      "img": "/assets/games/spieluhr.webp",
-      "id": "spieluhr"
+      "id": "spieluhr",
+      "img": "/assets/games/spieluhr.webp"
     },
     {
       "id": "schneekugel",
@@ -894,8 +1034,8 @@
           "seconds": 60
         }
       ],
-      "img": "/assets/games/kugeln.webp",
-      "icon": "ornament"
+      "icon": "ornament",
+      "img": "/assets/games/kugeln.webp"
     },
     {
       "id": "einpacken",
@@ -910,8 +1050,94 @@
           "seconds": 90
         }
       ],
-      "img": "/assets/games/einpacken.webp",
-      "icon": "gift"
+      "icon": "gift",
+      "img": "/assets/games/einpacken.webp"
+    },
+    {
+      "id": "werwars",
+      "type": "who",
+      "title": "Wer war's?",
+      "cat": "Familie & Freunde",
+      "icon": "who",
+      "rules": "Alle beantworten heimlich eine Frage auf dem Handy. Dann zeigt der Fernseher eine Antwort, und alle raten, wer sie geschrieben hat. Richtig geraten gibt die Runde. Erkennt dich niemand, gewinnst du die Runde.",
+      "items": [
+        {
+          "q": "Was war das schlimmste Geschenk, das du je bekommen hast?"
+        },
+        {
+          "q": "Was isst du an Weihnachten am liebsten?"
+        },
+        {
+          "q": "Welches Weihnachtslied kannst du nicht mehr hören?"
+        },
+        {
+          "q": "Was war dein größter Weihnachtswunsch als Kind?"
+        }
+      ],
+      "img": "/assets/games/werwars.webp"
+    },
+    {
+      "type": "buzz",
+      "title": "Schnell gebuzzert",
+      "cat": "Quiz",
+      "rules": "Wer zuerst buzzert, antwortet laut. Ist es falsch, darf das andere Team.",
+      "rulesSolo": "Wer zuerst buzzert, antwortet laut. Ist es falsch, dürfen die anderen.",
+      "items": [
+        {
+          "q": "In welcher finnischen Stadt hat der Weihnachtsmann sein offizielles Dorf?",
+          "a": "Rovaniemi"
+        },
+        {
+          "q": "Wer schrieb die Musik zum Ballett „Der Nussknacker“?",
+          "a": "Pjotr Tschaikowsky"
+        }
+      ],
+      "id": "buzzer",
+      "img": "/assets/games/buzz.webp"
+    },
+    {
+      "type": "live",
+      "title": "Plätzchen-Turm",
+      "cat": "Live im Raum",
+      "rules": "60 Sekunden: Welches Team stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
+      "rulesSolo": "60 Sekunden: Wer stapelt den höchsten Turm aus Plätzchen? Der Spielleiter misst nach.",
+      "items": [
+        {
+          "unit": "cm",
+          "seconds": 60
+        }
+      ],
+      "id": "turm",
+      "img": "/assets/games/live.webp"
+    },
+    {
+      "id": "baumjagd",
+      "type": "hunt",
+      "title": "Finale: Die Baum-Jagd",
+      "cat": "Finale im ganzen Haus",
+      "rules": "Im Haus sind Mini-Weihnachtsbäume mit Nummern versteckt. Der Fernseher nennt eine Nummer. Wer vorne liegt, darf zuerst suchen, die anderen etwas später. Code unter dem Baum ins Handy tippen. Wer zuerst richtig tippt, gewinnt den Durchgang.",
+      "icon": "tree",
+      "items": [
+        {
+          "trees": 60,
+          "perPoint": 3,
+          "max": 60,
+          "perStar": 10
+        },
+        {
+          "trees": 60,
+          "perPoint": 3,
+          "max": 60,
+          "perStar": 10
+        },
+        {
+          "trees": 60,
+          "perPoint": 3,
+          "max": 60,
+          "perStar": 10
+        }
+      ],
+      "img": "/assets/games/baumjagd.webp"
     },
     {
       "type": "reveal",

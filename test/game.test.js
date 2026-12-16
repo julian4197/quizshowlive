@@ -12,7 +12,11 @@ const show = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/shows/weihnacht
 function setup() {
   let t = 1_000_000;
   const clock = { now: () => t, add: ms => { t += ms; } };
-  const g = new Game({ show, themes, now: clock.now });
+  // Die älteren Tests prüfen die Spiele mit der früheren Wertung (Spiel n = n Punkte) und allen Spieltypen im Ablauf
+  const g = new Game({ show: { ...show, scoring: 'position' }, themes, now: clock.now });
+  g.act('gm', null, 'lineupLength', 'alles');
+  for (const id of ['buzzer', 'turm', 'baumjagd']) g.act('gm', null, 'lineupAdd', id);
+  g.act('gm', null, 'lineupBlock', { k: g.games.length - 1, name: 'Finale' });
   const a = g.join(null, 'Mia', 0).player;
   const b = g.join(null, 'Ben', 1).player;
   return { g, a, b, clock };
@@ -21,7 +25,7 @@ const start = g => { g.act('gm', null, 'start'); if (g.S.phase === 'break') g.ac
 const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
 test('Inhalte sind vollständig', () => {
-  assert.equal(show.games.length, 19);
+  assert.equal(show.games.length, 16);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
   for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
@@ -216,7 +220,7 @@ test('Gespeicherter alter Ablauf bekommt echte Songs, Filme raten, neue Spiele u
   assert.deepEqual(g.games.map(x => x.id), show.games.map(x => x.id));
   assert.deepEqual(g.games.map(x => x.block || ''), show.games.map(x => x.block || ''));
   assert.equal(g.games[0].items[0].q, 'Eigene Frage');
-  assert.equal(g.games.at(-1).id, 'baumjagd');
+  assert.equal(g.games.at(-1).id, show.games.at(-1).id);
   // Selbst umgestellter Ablauf bleibt, wie er ist
   const mine = [oldGames[2], oldGames[0]].map(x => JSON.parse(JSON.stringify(x)));
   assert.deepEqual(new Game({ show, themes, state: { players: [], games: mine, phase: 'lobby' } }).games.map(x => x.id), ['lieder', 'welt']);
@@ -344,8 +348,10 @@ test('Eigene Fragen: werden geprüft und gespeichert, Lösungen bleiben geheim',
   assert.ok(g.act('gm', null, 'gameSave', { k: q, items: [{}] }).error, 'laufendes Spiel ist gesperrt');
 });
 
-test('Die 5 Leichten: offene Antworten, Zeichnen, Zeitfenster und Nachwerten', () => {
+test('Die 5 Leichten: offene Antworten, Zeichnen, Spielleiter schaltet weiter, Nachwerten', () => {
   const { g, a, b, clock } = setup();
+  const k5 = g.games.findIndex(x => x.type === 'quick');
+  g.games[k5].items = JSON.parse(JSON.stringify(show.games.find(x => x.id === 'leichte5').items.slice(0, 1)));
   const G = toGame(g, 'quick'), it = G.items[0], qs = it.qs;
   assert.ok(qs[0].img && qs[0].acc, 'Bildfrage mit offener Antwort');
   assert.ok(qs[1].draw, 'Zeichenaufgabe');
@@ -357,18 +363,33 @@ test('Die 5 Leichten: offene Antworten, Zeichnen, Zeitfenster und Nachwerten', (
   assert.ok(g.act('player', b.id, 'quick', { k: 0, v: 'Tanne' }).ok);
   assert.ok(g.act('player', a.id, 'quick', { k: 0, v: 'x' }).error, 'nur einmal pro Frage');
   assert.ok(g.act('player', a.id, 'quick', { k: 1, v: [[1, 2, 3, 4]] }).error, 'nächste Frage noch nicht dran');
-  clock.add(20000); // Zeichnen, 45 Sekunden
+  assert.deepEqual(g.view('tv').qAnswered.sort(), [a.id, b.id].sort());
+  // Die Zeit läuft nicht ab: auch nach 5 Minuten bleibt Frage 1 offen, bis der Spielleiter weiterschaltet
+  clock.add(300000);
+  assert.equal(g.view('tv').qk, 0);
+  assert.ok(g.act('gm', null, 'quickNext').ok);
+  assert.equal(g.view('tv').qk, 1);
+  assert.deepEqual(g.view('tv').qAnswered, [], 'neue Frage, noch niemand geantwortet');
+  clock.add(20000);
   assert.ok(g.act('player', a.id, 'quick', { k: 1, v: 'kein Bild' }).error);
   assert.ok(g.act('player', a.id, 'quick', { k: 1, v: [[10, 10, 50, 50, 90, 10]] }).ok);
   assert.ok(g.act('player', b.id, 'quick', { k: 1, v: [[10, 10, 300, -5]] }).ok);
   assert.deepEqual(g.S.ans[b.id][1][0], [[10, 10, 200, 0]], 'Striche werden ins Raster gezwungen');
-  clock.add(44000); // Wortsalat, b antwortet nach 1 Sekunde
+  g.act('gm', null, 'quickNext');
+  clock.add(1000); // Wortsalat: b antwortet nach 1 Sekunde, a nach 10 Minuten (falsch)
   g.act('player', b.id, 'quick', { k: 2, v: 'Lebkuchen' });
-  g.act('gm', null, 'reveal');
+  clock.add(600000);
+  assert.ok(g.act('player', a.id, 'quick', { k: 2, v: 'Plätzchen' }).ok, 'kein Zeitlimit');
+  g.act('gm', null, 'quickNext'); clock.add(500);
+  assert.ok(g.act('player', a.id, 'quick', { k: 1, v: [[1, 1, 2, 2]] }).error, 'alte Fragen sind zu');
+  g.act('gm', null, 'quickNext');
+  assert.equal(g.S.phase, 'play');
+  g.act('gm', null, 'quickNext'); // nach der letzten Frage wird aufgelöst
+  assert.equal(g.S.phase, 'reveal');
   assert.equal(g.S.res.quick[a.id][0].ok, true);
   assert.equal(g.S.res.quick[b.id][0].ok, false);
   assert.equal(g.S.res.quick[a.id][1].ok, false, 'Zeichnung zählt erst, wenn der Spielleiter sie gut findet');
-  assert.equal(g.S.res.players[a.id].ok, false, 'Gleichstand 1:1, b war schneller (1 s gegen 2 s)');
+  assert.equal(g.S.res.players[a.id].ok, false, 'Gleichstand 1:1, b war schneller');
   assert.ok(g.act('gm', null, 'quickJudge', { pid: a.id, k: 1, ok: true }).ok);
   assert.match(g.S.res.players[a.id].text, /^2 von 5 richtig/);
   assert.equal(g.S.res.players[a.id].ok, true);
@@ -491,7 +512,7 @@ test('Offline-Spieler in der Lobby auf einmal entfernen', () => {
 
 test('Einzelspieler sehen Regeln ohne Teams, Live-Spiele haben eigene Symbole', () => {
   const { g } = setup();
-  const k = g.games.findIndex(x => x.id === 'buzzer');
+  const k = g.games.findIndex(x => x.id.startsWith('buzzer'));
   assert.match(g.view('tv').games[k].shownRules, /andere Team/);
   g.act('gm', null, 'mode', 'solo');
   for (const v of [g.view('tv'), g.view('player', null), g.view('gm')]) assert.doesNotMatch(v.games[k].shownRules, /Team/);
@@ -585,6 +606,7 @@ test('Montagsmaler Einzelspieler: Maler und Rater bekommen die Runde, alle falsc
 test('Wer war\'s?: schreiben, eine Antwort raten, Autor bleibt geheim bis zur Auflösung', () => {
   const { g, a, b } = setup();
   const c = g.join(null, 'Cem', 0).player;
+  g.act('gm', null, 'lineupAdd', 'werwars'); // nicht mehr im Standard, aber in der Bibliothek
   toGame(g, 'who');
   assert.equal(g.S.who.stage, 'write');
   assert.ok(g.act('gm', null, 'reveal').error);
@@ -626,6 +648,7 @@ test('Wer war\'s?: schreiben, eine Antwort raten, Autor bleibt geheim bis zur Au
 
 test('Editor: Montagsmaler und Wer war\'s? prüfen ihre Felder', () => {
   const { g } = setup();
+  g.act('gm', null, 'lineupAdd', 'werwars');
   const k = g.games.findIndex(x => x.type === 'draw'), w = g.games.findIndex(x => x.type === 'who');
   assert.ok(g.act('gm', null, 'gameSave', { k, items: [{ a: '' }] }).error);
   g.act('gm', null, 'gameSave', { k, items: [{ a: 'Kerze', secs: 500 }] });
@@ -642,16 +665,16 @@ test('Gespeicherter Standard-Ablauf mit 16 Spielen bekommt die neuen Spiele, eig
   const g = new Game({ show, themes, state: { players: [], games: oldGames, phase: 'lobby' } });
   assert.deepEqual(g.games.map(x => x.id), show.games.map(x => x.id));
   assert.equal(g.games[0].items[0].q, 'Eigene Frage');
-  assert.equal(g.games.find(x => x.id === 'plaetzchendose').block, 'Halbfinale');
+  assert.equal(g.games.find(x => x.id === 'plaetzchendose').block, 'Zum Schluss');
 });
 
-test('Vormach-Runde: nur wer vormacht kennt den Begriff, Emojis gehen live an den Fernseher', () => {
+test('Emoji-Filme und Vormach-Runde: nur wer vormacht kennt den Begriff, nur das eigene Team rät', () => {
   const { g, a, b } = setup();
   const c = g.join(null, 'Cem', 0).player, d = g.join(null, 'Dana', 1).player;
   const G = toGame(g, 'act');
-  // Runde mit Emojis suchen und dorthin springen
-  const k = G.items.findIndex(it => it.how === 'emoji'); for (let j = 0; j < k; j++) { g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); }
-  const D = g.S.draw, pa = g.player(D.painter), it = g.item, others = [a, b, c, d].filter(p => p.id !== pa.id);
+  assert.equal(G.id, 'emoji-filme'); assert.equal(G.items.length, 6); assert.ok(G.items.every(x => x.how === 'emoji'));
+  const D = g.S.draw, pa = g.player(D.painter), it = g.item, mate = [a, b, c, d].find(p => p.id !== pa.id && p.team === pa.team), others = [mate, ...[a, b, c, d].filter(p => p.team !== pa.team)];
+  assert.equal(g.act('player', others[1].id, 'buzz').error, 'Jetzt rät das andere Team');
   assert.equal(it.how, 'emoji');
   assert.equal(g.view('player', pa.id).draw.word, it.a);
   for (const p of others) assert.ok(!JSON.stringify(g.view('player', p.id)).includes(it.a));
@@ -668,8 +691,11 @@ test('Vormach-Runde: nur wer vormacht kennt den Begriff, Emojis gehen live an de
   assert.equal(g.S.res.answer, it.a);
   assert.equal(g.S.res.emo, '👦🏠😱');
   assert.equal(g.S.res.players[pa.id].text, 'hat vorgemacht');
-  // Lieder-Mix: die Melodie (b) bleibt geheim, die Lösung nennt beide Lieder
-  const m = G.items.findIndex(x => x.how === 'mix'); while (g.S.i < m) { g.act('gm', null, 'next'); if (g.S.i < m) g.act('gm', null, 'reveal'); }
+  assert.equal(g.S.res.players[others[1].id].watch, true, 'das andere Team hat zugeschaut');
+  // Vormach-Runde ohne Summen und Emojis; Lieder-Mix: die Melodie (b) bleibt geheim, die Lösung nennt beide Lieder
+  const V = g.games.find(x => x.id === 'vormachen'); assert.ok(V.items.every(x => x.how !== 'hum' && x.how !== 'emoji'));
+  g.act('gm', null, 'jump', g.games.indexOf(V)); g.act('gm', null, 'play');
+  const m = V.items.findIndex(x => x.how === 'mix'); while (g.S.i < m) { g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); }
   assert.equal(g.item.how, 'mix');
   const pm = g.S.draw.painter;
   assert.equal(g.view('player', pm).draw.word2, g.item.b);
@@ -784,7 +810,8 @@ test('Weihnachtsflunkern: Wahrheit ist tabu, gleiche Flunkereien zählen doppelt
   assert.equal(R.pts[b.id], 1);
   assert.equal(R.pts[c.id], 1);
   assert.equal(R.pts[d.id], 0);
-  assert.deepEqual(R.inc, [4, 1]);
+  assert.deepEqual(R.team.raw, [4, 1]);
+  assert.deepEqual(R.inc, [1, 0], 'im Teammodus zählt der Rundensieg nach Punkten pro Kopf');
   assert.ok(R.players[a.id].text.startsWith('Wahrheit erkannt · 1 reingelegt'));
   assert.ok(R.opts.find(o => o.truth));
 });
@@ -798,9 +825,10 @@ test('Krampus-Joker: nur wer hinten liegt, einmal pro Block, trifft das führend
   if (g.S.phase === 'break') g.act('gm', null, 'go');
   assert.equal(g.view('player', a.id).krampusOffer, undefined);
   const kinds = g.view('player', b.id).krampusOffer;
-  assert.ok(kinds.includes('mitts'));
+  assert.deepEqual(kinds, ['mirror', 'hop'], 'keine Ofenhandschuhe mehr');
   assert.deepEqual(g.view('tv').krampusFree.leaders, ['0']);
-  assert.ok(g.act('player', a.id, 'krampus', 'mitts').error);
+  assert.ok(g.act('player', a.id, 'krampus', 'mirror').error);
+  assert.ok(g.act('player', b.id, 'krampus', 'mitts').error);
   assert.ok(g.act('player', b.id, 'krampus', 'quatsch').error);
   g.act('player', b.id, 'krampus', kinds[kinds.length - 1]);
   assert.equal(g.view('player', a.id).krampus.me, true);
@@ -811,7 +839,7 @@ test('Krampus-Joker: nur wer hinten liegt, einmal pro Block, trifft das führend
   // Spielleiter nimmt ihn zurück: wieder frei
   g.act('gm', null, 'krampusClear');
   assert.equal(g.view('tv').krampus, null);
-  g.act('player', b.id, 'krampus', 'mitts');
+  g.act('player', b.id, 'krampus', 'mirror');
   // Nächstes Spiel im selben Block: schon verbraucht
   g.act('gm', null, 'play'); g.act('gm', null, 'award', null);
   if (g.S.phase === 'intro') { assert.equal(g.view('player', b.id).krampusOffer, undefined); assert.equal(g.view('tv').krampus, null); }
@@ -891,4 +919,137 @@ test('Bilderrätsel: Figuren im gespeicherten Ablauf werden zu Filmszenen, Zoom 
   assert.equal(cleanItems('reveal', [{ img: '/u/0123456789abcdef0123.jpg', a: 'X', mode: 'pixel' }])[0].mode, 'pixel');
   assert.equal(cleanItems('reveal', [{ img: '/assets/a.webp', a: 'X', mode: 'zoom' }])[0].mode, 'tiles');
   assert.ok(cleanItems('reveal', [{ img: '/u/../x.jpg', a: 'X' }]).error);
+});
+
+test('Showlänge: 30, 45, 60, 90 Minuten oder alles, geschätzte Zeit passt, Fragen werden gezogen', () => {
+  const { estimateMin } = require('../server/game');
+  const g = new Game({ show, themes });
+  assert.equal(g.S.length, show.defaultLength, 'neue Show startet mit der Standard-Länge');
+  for (const L of show.lengths) {
+    assert.ok(g.act('gm', null, 'lineupLength', L.key).ok, L.key);
+    assert.equal(g.S.length, L.key);
+    const est = estimateMin(g.games, 8);
+    if (L.min) assert.ok(est <= L.min + 3 && est >= L.min - 8, `${L.key}: geschätzt ${est} Minuten`);
+    assert.ok(g.games[0].block, 'jede Länge beginnt mit einem Block');
+    assert.ok(!g.games.some(x => ['hunt', 'buzz', 'live', 'who'].includes(x.type)), 'kein Finale, kein Schnell-Buzzer, kein Turm, kein Wer war\'s');
+    assert.equal(g.games.find(x => x.type === 'quick').items.length, 1, 'die 5 Leichten nur eine Runde');
+    for (const x of L.games || []) { const got = g.games.find(y => y.id === x.id); assert.ok(got, x.id); if (x.n) assert.equal(got.items.length, x.n, x.id); }
+  }
+  assert.ok(g.act('gm', null, 'lineupLength', 'quatsch').error);
+  const v = g.view('gm');
+  assert.equal(v.lengths.length, show.lengths.length); assert.ok(v.estimate > 0);
+  // Ablauf von Hand ändern: dann ist es keine feste Länge mehr
+  g.act('gm', null, 'lineupMove', { k: 0, d: 1 }); assert.equal(g.S.length, null);
+  // Zufällig gezogen: über viele Versuche kommen verschiedene Runden der 5 Leichten dran
+  const seen = new Set(); for (let k = 0; k < 40; k++) { g.act('gm', null, 'lineupLength', '30'); seen.add(g.games.find(x => x.type === 'quick').items[0].qs[0].q); }
+  assert.ok(seen.size > 1);
+  g.act('gm', null, 'start'); assert.ok(g.act('gm', null, 'lineupLength', '60').error, 'nach dem Start nicht mehr');
+});
+
+test('Gespeicherter Standard-Ablauf ohne Änderungen wird zur Standard-Länge, mit eigenen Fragen bleibt er (5 Leichte nur 1 Runde)', () => {
+  const plain = new Game({ show, themes, state: { players: [], games: JSON.parse(JSON.stringify(show.games)), phase: 'lobby' } });
+  assert.equal(plain.S.length, show.defaultLength);
+  assert.ok(plain.games.length < show.games.length);
+  const games = JSON.parse(JSON.stringify(show.games)); games[0].items[0].q = 'Eigene Frage';
+  const own = new Game({ show, themes, state: { players: [], games, phase: 'lobby' } });
+  assert.equal(own.games.length, show.games.length);
+  assert.equal(own.games[0].items[0].q, 'Eigene Frage');
+  assert.equal(own.games.find(x => x.id === 'leichte5').items.length, 1);
+});
+
+test('Krampus-Joker wirkt nur bei einer Frage, danach ist er weg', () => {
+  const { g, a, b } = setup();
+  start(g);
+  const k = g.games.findIndex(x => x.type === 'mc' && x.items.length > 1);
+  g.S.scores = [5, 0]; g.act('gm', null, 'jump', k);
+  assert.ok(g.act('player', b.id, 'krampus', 'mirror').ok);
+  g.act('gm', null, 'play');
+  assert.equal(g.view('player', a.id).krampus.me, true, 'erste Frage: Krampus wirkt');
+  g.act('gm', null, 'reveal'); assert.ok(g.view('tv').krampus, 'bei der Auflösung noch sichtbar');
+  g.act('gm', null, 'next');
+  assert.equal(g.view('player', a.id).krampus, null, 'zweite Frage: weg');
+  assert.equal(g.view('tv').krampus, null);
+  assert.equal(g.view('player', b.id).krampusOffer, undefined, 'im selben Block nicht nochmal');
+});
+
+test('Teams mit 7 gegen 8: es zählt der Anteil richtiger Antworten, nicht die Zahl', () => {
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  g.act('gm', null, 'lineupLength', 'alles');
+  const P = Array.from({ length: 15 }, (_, k) => g.join(null, 'P' + k, k < 7 ? 0 : 1).player);
+  start(g); const G = toGame(g, 'mc'), right = G.items[0].a, wrong = (right + 1) % G.items[0].o.length;
+  // Team 0: 4 von 7 richtig (57 %), Team 1: 4 von 8 (50 %). Früher hätte es 4 : 4 gestanden.
+  P.forEach((p, k) => g.act('player', p.id, 'mc', (k < 7 ? k < 4 : k < 11) ? right : wrong));
+  g.act('gm', null, 'reveal');
+  assert.deepEqual(g.S.res.team.raw, [4, 4]);
+  assert.deepEqual(g.S.res.team.size, [7, 8]);
+  assert.deepEqual(g.S.res.inc, [1, 0]);
+});
+
+test('Flunkern mit 15 Leuten: höchstens 8 Antworten auf dem Fernseher, die Wahrheit ist immer dabei', () => {
+  const { BLUFF_MAX } = require('../server/game');
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  g.act('gm', null, 'lineupLength', 'alles');
+  const P = Array.from({ length: 15 }, (_, k) => g.join(null, 'P' + k, k % 2).player);
+  start(g); toGame(g, 'bluff');
+  P.forEach((p, k) => g.act('player', p.id, 'bluffWrite', 'Flunkerei Nummer ' + k));
+  const Bl = g.S.bluff;
+  assert.equal(Bl.stage, 'vote');
+  assert.equal(Bl.opts.length, BLUFF_MAX);
+  assert.ok(Bl.opts.some(o => o.truth));
+  assert.equal(Bl.hidden.length, 15 - (BLUFF_MAX - 1));
+  // Nächste Runde: wer diesmal nicht gezeigt wurde, kommt zuerst dran
+  const hidden = Bl.hidden.slice();
+  g.act('gm', null, 'reveal'); g.act('gm', null, 'next');
+  P.forEach((p, k) => g.act('player', p.id, 'bluffWrite', 'Andere Flunkerei ' + k));
+  assert.ok(g.S.bluff.opts.filter(o => !o.truth).every(o => o.by.some(id => hidden.includes(id))));
+});
+
+test('Wechsel-Spiele: mit 15 Leuten kommt über Malen, Emojis und Vormachen jede Person dran, die Teams gleich oft', () => {
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  g.act('gm', null, 'lineupLength', '90');
+  const P = Array.from({ length: 15 }, (_, k) => g.join(null, 'P' + k, k < 7 ? 0 : 1).player);
+  start(g);
+  const turns = { 0: 0, 1: 0 };
+  for (const id of ['montagsmaler', 'emoji-filme', 'vormachen']) {
+    const k = g.games.findIndex(x => x.id === id); assert.equal(g.games[k].items.length, 6, id);
+    g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
+    for (let r = 0; r < 6; r++) { turns[g.player(g.S.draw.painter).team]++; g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); }
+  }
+  const drawn = new Set(g.S.drawn);
+  assert.deepEqual(P.filter(p => !drawn.has(p.id)).map(p => p.name), [], 'alle waren mindestens einmal dran');
+  assert.deepEqual(turns, { 0: 9, 1: 9 });
+});
+
+test('Wertung neu: jede gewonnene Runde gibt sofort 1 Punkt, Nachwerten rechnet mit, kein Finale', () => {
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  assert.equal(g.view('tv').scoring, 'round');
+  g.act('gm', null, 'lineupLength', 'alles');
+  const a = g.join(null, 'Mia', 0).player, b = g.join(null, 'Ben', 1).player;
+  start(g);
+  // Wahr oder gelogen, 3 Runden: Team 0 gewinnt zwei, Team 1 eine
+  const G = toGame(g, 'tf');
+  const right = () => g.item.a, wrong = () => !g.item.a;
+  g.act('player', a.id, 'tf', right()); g.act('player', b.id, 'tf', wrong()); g.act('gm', null, 'reveal');
+  assert.deepEqual(g.S.scores, [1, 0], 'Punkt sofort bei der Auflösung');
+  g.act('gm', null, 'next'); g.act('player', a.id, 'tf', right()); g.act('player', b.id, 'tf', right()); g.act('gm', null, 'reveal');
+  assert.deepEqual(g.S.scores, [2, 1], 'beide richtig: beide einen Punkt');
+  g.act('gm', null, 'next'); g.act('player', a.id, 'tf', wrong()); g.act('player', b.id, 'tf', wrong()); g.act('gm', null, 'reveal');
+  assert.deepEqual(g.S.scores, [2, 1]);
+  g.act('gm', null, 'next'); assert.equal(g.S.phase, 'result');
+  g.act('gm', null, 'award', null);
+  assert.deepEqual(g.S.scores, [2, 1], 'am Spielende gibt es keine Extrapunkte');
+  assert.equal(g.S.gameWinners[g.games.indexOf(G)], 0);
+  // 5 Leichte: Nachwerten nimmt den Punkt zurück und vergibt ihn neu
+  const k = g.games.findIndex(x => x.type === 'quick'); g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
+  const qs = g.item.qs; t += 1000; g.act('player', a.id, 'quick', { k: 0, v: 'falsch' }); t += 1000; g.act('player', b.id, 'quick', { k: 0, v: (qs[0].acc || [])[0] || 'x' });
+  g.act('gm', null, 'reveal');
+  assert.deepEqual(g.S.scores, [2, 2]);
+  g.act('gm', null, 'quickJudge', { pid: a.id, k: 0, ok: true }); // jetzt beide 1 richtig, Mia war schneller
+  assert.deepEqual(g.S.scores, [3, 1]);
+  // Einzelmodus: Punkte gehen an die Personen
+  const h = new Game({ show, themes, now: () => t }); h.act('gm', null, 'mode', 'solo');
+  const c = h.join(null, 'Cem').player, d = h.join(null, 'Dana').player;
+  start(h); toGame(h, 'tf'); h.act('player', c.id, 'tf', h.item.a); h.act('player', d.id, 'tf', !h.item.a); h.act('gm', null, 'reveal');
+  assert.deepEqual(h.S.pscores, { [c.id]: 1 });
+  assert.ok(!show.games.some(x => ['hunt', 'buzz', 'live'].includes(x.type)), 'Turm, Schnell-Buzzer und Baum-Jagd sind raus');
 });

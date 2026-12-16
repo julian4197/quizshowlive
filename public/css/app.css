@@ -667,3 +667,11 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 @keyframes stealfade{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @keyframes starfly{0%{transform:translate(-40cqw,-20cqw) scale(.3) rotate(-160deg)}70%{transform:translate(0,0) scale(1.15) rotate(10deg)}100%{transform:none}}
 @media (prefers-reduced-motion: reduce){.steal.on .ic,.krcall,.page-play .krbox.hit,.actcard .emo .wait .ic{animation:none}}
+.modes.lens{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.modes.lens .btn{flex-direction:column;gap:2px;line-height:1.15;padding-top:10px;padding-bottom:10px}
+.modes.lens .btn small{display:block;font-size:.72em;font-weight:400;opacity:.8}
+.teamshare{margin:.4em 0 0}
+/* Zwischenstand im Einzelmodus: Stern und Blockstern-Plakette dürfen die Zeile nicht umbrechen */
+.podium li{display:flex;position:relative}
+.podium li b{flex:1}
+.fx3d .podium .logo3d.lead{position:absolute;left:-6.2cqw;top:50%;transform:translateY(-50%);margin:0}

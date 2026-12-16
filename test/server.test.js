@@ -69,8 +69,10 @@ test('Spielleiter, Fernseher und 12 Handys spielen zusammen', async () => {
     assert.ok((await emit(tv, 'act', { type: 'start' })).error);
 
     // Zum Buzzer-Spiel springen, alle buzzern gleichzeitig: genau einer gewinnt
+    await emit(gm, 'act', { type: 'lineupLength', arg: 'alles' });
+    await emit(gm, 'act', { type: 'lineupAdd', arg: 'buzzer' }); // Schnell-Buzzer ist nicht mehr im Standard, aber in der Bibliothek
     await emit(gm, 'act', { type: 'start' });
-    await emit(gm, 'act', { type: 'jump', arg: show.games.findIndex(x => x.type === 'buzz') });
+    await emit(gm, 'act', { type: 'jump', arg: show.games.length });
     await emit(gm, 'act', { type: 'play' });
     const results = await Promise.all(players.map(p => emit(p.s, 'act', { type: 'buzz' })));
     assert.equal(results.filter(r => r.ok).length, 1, 'genau ein Buzz zählt');

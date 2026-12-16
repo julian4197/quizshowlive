@@ -9,7 +9,10 @@
   const L = { name: store.get('sq-name') || '', team: null, sort: [], sortKey: '', taps: 0, tapKey: '', sentTaps: 0, error: '', quick: {}, motion: '', emo: '' };
   const needsAsk = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
   L.motion = typeof DeviceMotionEvent === 'undefined' ? 'off' : needsAsk ? 'ask' : '';
-  let token = store.get('sq-token');
+  // Probelauf an einem Gerät: /play?test=2 ist ein eigener Spieler (eigener Speicherplatz), so lassen sich mehrere Handys in Tabs simulieren
+  const slot = (new URLSearchParams(location.search).get('test') || '').replace(/\W/g, '').slice(0, 8);
+  const TK = slot ? 'sq-token-' + slot : 'sq-token';
+  let token = store.get(TK);
 
   function itemKey() { return V ? `${V.g}-${V.i}-${V.playStart}` : ''; }
   function render() {
@@ -71,8 +74,8 @@
     state(v) { const prev = V; V = v; if (prev && prev.phase !== v.phase) L.error = ''; render();
       // Plätzchen-Alarm: genau zum Signal neu zeichnen, nicht erst beim nächsten Takt
       clearTimeout(fireTimer); if (v.phase === 'play' && v.fireAt && v.fireAt > now()) fireTimer = setTimeout(() => { render(); haptic(60); }, v.fireAt - now()); },
-    auth(a) { if (!a.ok && a.needJoin && token) { token = null; store.del('sq-token'); conn.setAuth({ role: 'player' }); } },
-    kicked() { token = null; store.del('sq-token'); conn.setAuth({ role: 'player' }); V = V && { ...V, me: null }; L.error = 'Der Spielleiter hat dich entfernt. Du kannst neu beitreten.'; render(); }
+    auth(a) { if (!a.ok && a.needJoin && token) { token = null; store.del(TK); conn.setAuth({ role: 'player' }); } },
+    kicked() { token = null; store.del(TK); conn.setAuth({ role: 'player' }); V = V && { ...V, me: null }; L.error = 'Der Spielleiter hat dich entfernt. Du kannst neu beitreten.'; render(); }
   });
   const act = conn.act;
 
@@ -95,7 +98,7 @@
       conn.emit('join', { name, team: L.team, token }).then(r => {
         if (!r || r.error) { L.error = (r && r.error) || 'Beitritt hat nicht geklappt'; render(); return; }
         // Nach einem Verbindungsabbruch mit dem gespeicherten Schlüssel zurückkommen
-        token = r.token; store.set('sq-token', token); conn.setAuth({ role: 'player', token });
+        token = r.token; store.set(TK, token); conn.setAuth({ role: 'player', token });
       });
       keepAwake();
     },
