@@ -252,6 +252,36 @@
 
   function tileOrder(seed){ let s = seed * 7919 + 13; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; const a = Array.from({length:40}, (_, k) => k);
     for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+  /* Bilderrätsel „Pixel“: Spaltenzahl des Mosaiks je Fortschritt (0..1). Erst grobe Quadrate, zum Schluss fast scharf. */
+  const PX_STEPS = [6, 8, 11, 15, 20, 27, 36, 48, 64, 90, 130];
+  function pixelCols(pr) { return PX_STEPS[Math.min(PX_STEPS.length - 1, Math.floor(Math.max(0, pr) * PX_STEPS.length))]; }
+  const pxImgs = new Map();
+  function pixelate(root) {
+    if (!root) return;
+    root.querySelectorAll('canvas.px').forEach(cv => {
+      const src = cv.dataset.src, cols = +cv.dataset.cols, w = cv.clientWidth, h = cv.clientHeight;
+      if (!src || !cols || !w || !h) return;
+      // Die Live-Ansicht gleicht Attribute ab und nimmt dabei width/height weg (das leert die Leinwand): dann neu malen
+      const d = Math.min(2, window.devicePixelRatio || 1), W2 = Math.round(w * d), H2 = Math.round(h * d);
+      const key = `${src}|${cols}|${W2}x${H2}`; if (cv._px === key && cv.width === W2 && cv.height === H2) return;
+      let im = pxImgs.get(src);
+      if (!im) { im = new Image(); im.src = src; pxImgs.set(src, im); }
+      if (!im.complete || !im.naturalWidth) { im.addEventListener('load', () => pixelate(root), { once: true }); return; }
+      cv._px = key;
+      const rows = Math.max(1, Math.round(cols * h / w)), sm = document.createElement('canvas'); sm.width = cols; sm.height = rows;
+      // wie object-fit:cover zuschneiden
+      const s = Math.max(cols / im.naturalWidth, rows / im.naturalHeight), sw = cols / s, sh = rows / s;
+      const sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high';
+      sx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, 0, 0, cols, rows);
+      cv.width = W2; cv.height = H2;
+      const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(sm, 0, 0, cv.width, cv.height);
+      // feine Fugen zwischen den Quadraten, damit es nach Mosaik aussieht
+      if (cols <= 48) { x.strokeStyle = 'rgba(0,0,0,.28)'; x.lineWidth = Math.max(1, d); x.beginPath();
+        for (let k = 1; k < cols; k++) { const xx = Math.round(k * cv.width / cols) + .5; x.moveTo(xx, 0); x.lineTo(xx, cv.height); }
+        for (let k = 1; k < rows; k++) { const yy = Math.round(k * cv.height / rows) + .5; x.moveTo(0, yy); x.lineTo(cv.width, yy); }
+        x.stroke(); }
+    });
+  }
   const GARLAND = (() => { const cols = ['#E8B04B','#C8372D','#7BC77A','#F6EBDD','#4FB3FF']; let b = '';
     for (let k = 0; k <= 18; k++) { const x = 20 + k * 53.3, y = 18 + Math.sin(k / 18 * Math.PI * 3) * 9 + 10; const c = cols[k % cols.length];
       b += `<line x1="${x}" y1="${y - 7}" x2="${x}" y2="${y - 2}" stroke="#2a2a2a" stroke-width="3"/><ellipse class="bulb" cx="${x}" cy="${y + 6}" rx="6" ry="9" fill="${c}" style="color:${c}"/>`; }
@@ -270,5 +300,5 @@
     return out;
   }
 
-  W.SQ = { resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, fitTV, fitWords, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, GARLAND, tvBox, cues };
+  W.SQ = { resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, fitTV, fitWords, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, pixelCols, pixelate, GARLAND, tvBox, cues };
 })(window);

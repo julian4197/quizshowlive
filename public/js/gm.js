@@ -14,8 +14,11 @@
     document.getElementById('login').addEventListener('submit', e => { e.preventDefault(); const p = document.getElementById('pin').value.trim(); if (p) start(p); });
   }
   function layout() {
-    app.innerHTML = `<header class="top"><div class="brand">Showquiz</div><span class="spacer"></span><a href="/tv" target="_blank" rel="noopener">Fernseher öffnen</a><a href="/play" target="_blank" rel="noopener">Test-Handy öffnen</a><button class="btn sm ghost" id="logout">Abmelden</button></header>
+    app.innerHTML = `<header class="top"><div class="brand">Showquiz</div><span class="spacer"></span><a href="/tv" target="_blank" rel="noopener">Fernseher öffnen</a><a href="/play?test=1" target="_blank" rel="noopener" id="testphone" title="Jeder Klick öffnet ein weiteres Test-Handy als eigenen Spieler">Test-Handy öffnen</a><button class="btn sm ghost" id="logout">Abmelden</button></header>
       <div class="v-gm"><div><h2 class="pane-h">Spielleiter</h2><div class="gm" id="r-gm"></div></div><div class="sticky"><h2 class="pane-h">Vorschau Fernseher</h2>${tvBox()}</div></div>`;
+    // Probelauf allein: jeder Klick öffnet ein neues Test-Handy (/play?test=1, 2, 3 …), jedes ist ein eigener Spieler
+    const tp = document.getElementById('testphone'); let tn = 1;
+    tp.addEventListener('click', () => { setTimeout(() => { tn++; tp.href = '/play?test=' + tn; tp.textContent = `Test-Handy ${tn} öffnen`; }, 0); });
     rGm = document.getElementById('r-gm'); rTv = document.getElementById('r-tv'); SQ.resetTheme();
     fx.attach(document.getElementById('fx'));
     document.getElementById('logout').addEventListener('click', () => { store.del('sq-pin'); conn && conn.close(); conn = null; V = null; rGm = null; login(); });
@@ -25,6 +28,7 @@
     applyTheme(V, { fx: true });
     setHTML(rGm, SQV.gmHTML(V, L));
     if (setHTML(rTv, SQV.tvHTML(V, { joinHost: L.joinUrl.replace(/^https?:\/\//, '') }))) SQ.fitTV(rTv);
+    SQ.pixelate(rTv);
   }
   function showError(msg) { L.error = msg || ''; render(); clearTimeout(errTimer); if (msg) errTimer = setTimeout(() => { L.error = ''; render(); }, 4000); }
 
@@ -63,6 +67,7 @@
       if (name === null) return; const r = await conn.act('lineupBlock', { k, name }); if (r && r.error) showError(r.error); return; }
     if (type === 'liveToggle') { const w = L.liveWin || (L.liveWin = []), k = w.indexOf(arg); if (k < 0) w.push(arg); else w.splice(k, 1); render(); return; }
     if (type === 'lineupDefault' && !confirm('Ablauf auf die Standard-Show zurücksetzen? Eigene Änderungen am Ablauf und an Fragen gehen verloren.')) return;
+    if (type === 'lineupLength' && !V.length && !confirm('Ablauf neu für diese Länge zusammenstellen? Deine eigenen Änderungen am Ablauf gehen verloren.')) return;
     if (type === 'lineupRemove' && !confirm('Dieses Spiel aus dem Ablauf nehmen?')) return;
     if (type === 'liveEval' && V.mode === 'solo') arg = (L.liveWin || []).slice();
     else if (type === 'liveEval') arg = [0, 1].map(t => (document.getElementById('live-' + t) || {}).value || '');
@@ -99,7 +104,7 @@
     buzz: () => ({ q: '', a: '' }), reveal: () => ({ img: '', a: '', mode: 'tiles' }), estimate: () => ({ q: '', a: '', unit: '' }),
     sort: () => ({ q: '', list: ['', '', '', '', ''], years: ['', '', '', '', ''] }), live: () => ({ unit: 'Punkte', seconds: 60 }),
     hunt: () => ({ trees: 60, perPoint: 3, max: 60, perStar: 10 }), draw: () => ({ a: '', secs: 60 }), who: () => ({ q: '' }),
-    act: () => ({ how: 'hum', a: '', hint: '', secs: 60 }), bet: () => ({ q: '', o: ['', '', '', ''], a: 0 }), bluff: () => ({ q: '', a: '', acc: '' }),
+    act: () => ({ how: 'mime', a: '', hint: '', secs: 60 }), bet: () => ({ q: '', o: ['', '', '', ''], a: 0 }), bluff: () => ({ q: '', a: '', acc: '' }),
     quick: () => ({ secs: 20, qs: Array.from({ length: 5 }, () => ({ q: '', acc: '' })) })
   };
   const inp = (f, v, lbl, attrs = '') => `<label class="ef"><span>${lbl}</span><input data-f="${f}" value="${esc(v ?? '')}" ${attrs}></label>`;
@@ -115,16 +120,17 @@
   function itemFields(type, x) {
     if (NO_FIELDS[type]) return '';
     if (type === 'mc') return area('q', x.q, 'Frage oder Filmzitat') + media(x, 'optional, z. B. Filmausschnitt oder Filmmusik') + optBlock('', x) + (x.img ? `<input type="hidden" data-f="img" value="${esc(x.img)}">` : '');
+    if (type === 'music' && x.audio) return `<p class="small muted" style="margin:0">Fester Liedermix-Clip (${esc(x.audio.split('/').pop())}, ${esc(x.secs || '')} s). Hier lassen sich nur die Antworten ändern.</p><input type="hidden" data-f="audio" value="${esc(x.audio)}"><input type="hidden" data-f="secs" value="${esc(x.secs || '')}">` + optBlock('', x);
     if (type === 'music') return media(x, 'der Song, der gespielt wird') + sel('melody', x.yt ? '' : x.melody, 'Oder Spieluhr-Melodie (ohne YouTube)', [['', '– keine –'], ...(V.melodies || []).map(m => [m, MELODY_NAMES[m] || m])]) + optBlock('', x);
     if (type === 'tf') return area('q', x.q, 'Behauptung') + sel('a', String(!!x.a), 'Stimmt das?', [['true', 'Wahr'], ['false', 'Gelogen']]);
     if (type === 'buzz') return area('q', x.q, 'Frage') + inp('a', x.a, 'Lösung (nur du siehst sie)', 'maxlength="80"');
-    if (type === 'reveal') return inp('img', x.img, 'Bild', 'list="ed-imgs" placeholder="/assets/figures/… oder https://…"') + inp('a', x.a, 'Lösung', 'maxlength="80"') + sel('mode', x.mode, 'Aufdecken', [['tiles', 'Kacheln verschwinden'], ['zoom', 'Bild zoomt heraus']]) + (x.focus ? `<input type="hidden" data-f="focus" value="${esc(x.focus)}">` : '');
+    if (type === 'reveal') return `<div class="ef eupl"><span>Bild</span><div class="row">${x.img ? `<img class="ethumb" src="${esc(x.img)}" alt="">` : ''}<input data-f="img" value="${esc(x.img ?? '')}" list="ed-imgs" placeholder="Bild hochladen oder https://… einfügen"><label class="btn sm">${ic('plus')} Hochladen<input type="file" accept="image/*" data-upload hidden></label></div><small class="muted" data-upmsg></small></div>` + inp('a', x.a, 'Lösung', 'maxlength="80"') + sel('mode', x.mode === 'pixel' ? 'pixel' : 'tiles', 'Aufdecken', [['tiles', 'Kacheln verschwinden'], ['pixel', 'Pixel werden feiner']]);
     if (type === 'estimate') return area('q', x.q, 'Frage') + `<div class="eopts">${inp('a', x.a, 'Richtige Zahl', 'inputmode="decimal"')}${inp('unit', x.unit, 'Einheit', 'placeholder="optional" maxlength="16"')}</div>`;
     if (type === 'sort') { const n = Math.max(5, (x.list || []).length);
       return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`
         + Array.from({ length: Math.min(6, n + ((x.list || []).length >= 6 ? 0 : 1)) }, (_, k) => `<div class="eopts erow">${inp(`list.${k}`, (x.list || [])[k], 'Eintrag ' + (k + 1), (k < 3 ? '' : 'placeholder="optional"') + ' maxlength="60"')}${inp(`years.${k}`, (x.years || [])[k], 'Jahr', 'inputmode="numeric"')}</div>`).join(''); }
     if (type === 'hunt') return `<div class="eopts">${inp('trees', x.trees, 'Anzahl Bäume im Haus', 'inputmode="numeric"')}${inp('perPoint', x.perPoint, 'Sekunden Wartezeit pro Punkt Rückstand', 'inputmode="decimal"')}${inp('max', x.max, 'Höchstens warten (Sekunden)', 'inputmode="numeric"')}${inp('perStar', x.perStar ?? 10, 'Sekunden weniger pro Stern (Blocksieg)', 'inputmode="numeric"')}</div><p class="small muted" style="margin:0">Jede Runde ist ein Durchgang mit einer neuen Nummer. Die Anzahl Bäume gilt aus der ersten Runde.</p>`;
-    if (type === 'act') return `<div class="eopts">${sel('how', x.how, 'So wird vorgemacht', [['hum', 'Summen'], ['gurgle', 'Gurgeln'], ['mix', 'Lieder-Mix (Text von Lied 1, Melodie von Lied 2)'], ['mime', 'Pantomime'], ['emoji', 'Drei Emojis']])}${inp('secs', x.secs || 60, 'Sekunden', 'inputmode="numeric"')}</div>`
+    if (type === 'act') return `<div class="eopts">${sel('how', x.how, 'So wird vorgemacht', [['mime', 'Pantomime'], ['gurgle', 'Gurgeln'], ['mix', 'Lieder-Mix (Text von Lied 1, Melodie von Lied 2)'], ['emoji', 'Drei Emojis'], ['hum', 'Summen']])}${inp('secs', x.secs || 60, 'Sekunden', 'inputmode="numeric"')}</div>`
       + inp('a', x.a, 'Lied, Film oder Begriff (nur wer vormacht und du sehen ihn)', 'maxlength="60"')
       + inp('b', x.b, 'Nur beim Lieder-Mix: Lied für die Melodie', 'maxlength="60" placeholder="z. B. Jingle Bells"')
       + inp('hint', x.hint, 'Tipp für alle (optional)', 'maxlength="40" placeholder="z. B. Weihnachtsfilm"');
@@ -134,8 +140,8 @@
     if (type === 'draw') return `<div class="eopts">${inp('a', x.a, 'Begriff zum Malen (nur Maler und du sehen ihn)', 'maxlength="40"')}${inp('secs', x.secs || 60, 'Sekunden zum Malen', 'inputmode="numeric"')}</div>`;
     if (type === 'who') return area('q', x.q, 'Frage an alle (jeder antwortet heimlich)', 160);
     if (type === 'live') return `<div class="eopts">${inp('unit', x.unit, 'Gemessen in', 'maxlength="16"')}${inp('seconds', x.seconds, 'Sekunden', 'inputmode="numeric"')}</div>`;
-    if (type === 'quick') return inp('secs', x.secs || 20, 'Sekunden pro Frage', 'inputmode="numeric"') + (x.qs || []).map((y, j) => `<div class="esub"><b class="small">Frage ${j + 1}</b>${inp(`qs.${j}.q`, y.q, 'Frage oder Aufgabe', 'maxlength="160"')}
-      <div class="eopts">${sel(`qs.${j}.draw`, y.draw ? 'true' : '', 'Art', [['', 'Antworten (tippen oder auswählen)'], ['true', 'Zeichnen aus dem Kopf']])}${inp(`qs.${j}.secs`, y.secs, 'Eigene Sekunden', 'inputmode="numeric" placeholder="optional"')}</div>
+    if (type === 'quick') return (x.qs || []).map((y, j) => `<div class="esub"><b class="small">Frage ${j + 1}</b>${inp(`qs.${j}.q`, y.q, 'Frage oder Aufgabe', 'maxlength="160"')}
+      <div class="eopts">${sel(`qs.${j}.draw`, y.draw ? 'true' : '', 'Art', [['', 'Antworten (tippen oder auswählen)'], ['true', 'Zeichnen aus dem Kopf']])}</div>
       ${inp(`qs.${j}.img`, y.img, 'Bild (optional)', 'list="ed-imgs" placeholder="/assets/… oder https://…"')}
       ${inp(`qs.${j}.acc`, Array.isArray(y.acc) ? y.acc.join(', ') : y.acc, 'Richtige Antwort (offen, mehrere mit Komma)', 'placeholder="z. B. Fichte, Rotfichte"')}
       <details ${y.o ? 'open' : ''}><summary class="small muted">Schwere Frage? Antwortmöglichkeiten statt offener Antwort</summary>${optBlock(`qs.${j}.`, y.o ? y : { o: ['', '', '', ''], a: 0 })}</details></div>`).join('');
@@ -171,7 +177,7 @@
     const g = V && V.games[k]; if (!g) return;
     Object.assign(ED, { k, type: g.type, items: JSON.parse(JSON.stringify(g.items)) });
     let dlg = document.getElementById('ed');
-    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); dlg.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') fitArea(e.target); }); }
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); dlg.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') fitArea(e.target); }); dlg.addEventListener('change', onUpload); }
     const imgs = [...new Set(V.games.flatMap(x => x.type === 'reveal' ? x.items.map(y => y.img) : x.type === 'quick' ? x.items.flatMap(y => (y.qs || []).map(z => z.img)) : []).filter(Boolean))];
     dlg.innerHTML = `<form method="dialog" class="stack" id="ed-form"><div class="row ehead"><h2>${esc(g.title)}</h2><span class="small muted">${esc(SQV.TYPE_NAMES[g.type])} · Spiel ${k + 1}</span></div>
       <label class="ef"><span>Titel auf dem Fernseher</span><input name="title" maxlength="40" value="${esc(g.title)}"></label>
@@ -183,6 +189,26 @@
       <div class="row efoot"><button type="button" class="btn ghost" data-ed="close">Abbrechen</button><button type="button" class="btn primary" data-ed="save">Speichern</button></div></form>`;
     dlg.showModal();
     renderItems();
+  }
+  /* Eigene Bilder (z. B. Filmstandbilder) vom Gerät hochladen: im Browser auf höchstens 1600 px verkleinern,
+     als JPEG an den Server schicken, der es unter /u/… ablegt. So braucht es keinen fremden Bild-Link. */
+  async function onUpload(e) {
+    const fi = e.target.closest('[data-upload]'); if (!fi || !fi.files || !fi.files[0]) return;
+    const box = fi.closest('.eupl'), msg = box.querySelector('[data-upmsg]'), field = box.querySelector('[data-f="img"]');
+    msg.textContent = 'Lädt hoch …';
+    try {
+      const bmp = await createImageBitmap(fi.files[0]);
+      const sc = Math.min(1, 1600 / bmp.width, 1000 / bmp.height), cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .84));
+      const res = await fetch('/upload', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-Pin': store.get('sq-pin') || '' }, body: blob });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.url) throw new Error(d.error || 'Hochladen hat nicht geklappt');
+      field.value = d.url; msg.textContent = 'Hochgeladen. Speichern nicht vergessen.';
+      let th = box.querySelector('.ethumb'); if (!th) { th = document.createElement('img'); th.className = 'ethumb'; th.alt = ''; field.before(th); } th.src = d.url;
+    } catch (err) { msg.textContent = err.message || 'Hochladen hat nicht geklappt'; }
+    fi.value = '';
   }
   async function onEditorClick(e) {
     const b = e.target.closest('[data-ed]'), dlg = document.getElementById('ed'); if (!b) return;

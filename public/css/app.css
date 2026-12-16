@@ -202,7 +202,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .eq.still i{animation-play-state:paused}
 /* Bilderrätsel */
 .puzzle{position:relative;width:min(58cqw,100%);aspect-ratio:16/10;border-radius:calc(var(--radius) * 1.2);overflow:hidden;background:#0d0d12;box-shadow:0 2cqw 5cqw -2cqw rgba(0,0,0,.85);border:1px solid var(--line)}
-.puzzle img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s linear}
+.puzzle img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.puzzle canvas.px{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0d0d12}
 .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,1fr)}
 .tiles i{background:var(--surface);border:1px solid color-mix(in srgb, var(--bg) 70%, transparent);transition:opacity .6s var(--ease), transform .6s var(--ease)}
 .tiles i.off{opacity:0;transform:scale(.6) rotate(8deg)}
@@ -401,6 +402,10 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .editor h2{margin:0;font-family:var(--font-display);font-size:22px}
 .ef{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
 .ef span{font-size:13px;font-weight:800;color:var(--muted)}
+.eupl .row{gap:8px;align-items:center;flex-wrap:nowrap}
+.eupl .row input{flex:1}
+.eupl .btn{white-space:nowrap;flex:none}
+.ethumb{width:72px;height:45px;object-fit:cover;border-radius:8px;flex:none;border:1px solid var(--line)}
 .ef input,.ef textarea,.ef select{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;padding:8px 10px;box-sizing:border-box}
 .ef textarea{resize:vertical;field-sizing:content;min-height:calc(2lh + 18px);max-height:calc(8lh + 18px)}
 .ef input:focus,.ef textarea:focus,.ef select:focus{outline:2px solid var(--accent);outline-offset:1px}
@@ -480,9 +485,15 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .ytwrap{position:absolute;z-index:-1;left:0;top:0;width:320px;height:180px;opacity:0;pointer-events:none}
 .ytwrap.on.audio{z-index:1;opacity:0}
 .ytwrap.on.video{z-index:6;inset:0;width:auto;height:auto;opacity:1;display:grid;place-items:center;background:color-mix(in srgb, var(--bg) 88%, black);animation:ytin .4s ease-out}
-.ytwrap .ytbox{width:100%;height:100%}
-.ytwrap.on.video .ytbox{width:78cqw;aspect-ratio:16/9;height:auto;border-radius:1.2cqw;overflow:hidden;box-shadow:0 2cqw 6cqw -1cqw rgba(0,0,0,.8),0 0 0 .25cqw var(--accent)}
-.ytwrap iframe{width:100%;height:100%;border:0;display:block}
+.ytwrap .ytbox{position:relative;width:100%;height:100%;overflow:hidden;background:#000}
+.ytwrap.on.video .ytbox{width:78cqw;aspect-ratio:16/9;height:auto;border-radius:1.2cqw;box-shadow:0 2cqw 6cqw -1cqw rgba(0,0,0,.8),0 0 0 .25cqw var(--accent)}
+/* Kein Spoiler: YouTube blendet oben Titel und Kanal, unten „Weitere Videos“ ein. Der Player ist deshalb 1,5-mal so hoch
+   wie der sichtbare Rahmen: das Bild füllt genau die Mitte, die Einblendungen oben und unten liegen außerhalb und werden abgeschnitten.
+   Mausbewegungen kommen nicht durch (sonst erscheinen die Einblendungen beim Drüberfahren). */
+.ytwrap iframe{position:absolute;left:0;top:-25%;width:100%;height:150%;border:0;display:block;pointer-events:none}
+/* Bis der Film wirklich läuft (Vorschaubild, Laden) und sobald er pausiert oder endet, liegt ein Vorhang davor */
+.ytwrap .ytbox::after{content:'';position:absolute;inset:0;z-index:1;background:#000;transition:opacity .35s ease}
+.ytwrap.playing .ytbox::after{opacity:0}
 @keyframes ytin{from{opacity:0}to{opacity:1}}
 
 /* Baum-Jagd */
@@ -656,3 +667,11 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 @keyframes stealfade{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @keyframes starfly{0%{transform:translate(-40cqw,-20cqw) scale(.3) rotate(-160deg)}70%{transform:translate(0,0) scale(1.15) rotate(10deg)}100%{transform:none}}
 @media (prefers-reduced-motion: reduce){.steal.on .ic,.krcall,.page-play .krbox.hit,.actcard .emo .wait .ic{animation:none}}
+.modes.lens{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.modes.lens .btn{flex-direction:column;gap:2px;line-height:1.15;padding-top:10px;padding-bottom:10px}
+.modes.lens .btn small{display:block;font-size:.72em;font-weight:400;opacity:.8}
+.teamshare{margin:.4em 0 0}
+/* Zwischenstand im Einzelmodus: Stern und Blockstern-Plakette dürfen die Zeile nicht umbrechen */
+.podium li{display:flex;position:relative}
+.podium li b{flex:1}
+.fx3d .podium .logo3d.lead{position:absolute;left:-6.2cqw;top:50%;transform:translateY(-50%);margin:0}

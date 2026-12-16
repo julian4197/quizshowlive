@@ -14,6 +14,7 @@
     if (!V) return;
     applyTheme(V, { fx: true });
     if (setHTML(region, SQV.tvHTML(V, { joinHost }))) SQ.fitTV(region);
+    SQ.pixelate(region);
     // Show-Effekte (showfx.js) erfahren so von jedem neuen Bild
     SQ.lastTV = V; document.dispatchEvent(new CustomEvent('sq:tv', { detail: V }));
   }
@@ -44,11 +45,25 @@
       await new Promise(res => { yt.player = new YT.Player('ytp', { width: '100%', height: '100%', videoId: m.yt,
         playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, start: m.start || 0, end: m.end || undefined },
         events: { onReady: e => { try { e.target.unMute(); e.target.setVolume(100); e.target.loadVideoById(opts); } catch {} res(); },
-          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) stopMedia(); },
+          onStateChange: e => { const P = YT.PlayerState;
+            // Vorhang erst weg, wenn das Bild läuft; bei Pause, Ende oder neuem Video sofort wieder davor (da zeigt YouTube Titel und Vorschläge).
+            // Kurzes Nachladen mitten im Clip lässt den Vorhang, wie er ist.
+            if (yt.el && e.data !== P.BUFFERING) yt.el.classList.toggle('playing', e.data === P.PLAYING && !!yt.key);
+            if (e.data === P.ENDED) stopMedia(); },
           onError: e => { stopMedia(); conn.emit('tvError', { text: 'YouTube: ' + (ERR[e.data] || 'Fehler ' + e.data) + '. Bitte im Editor einen anderen Link eintragen.' }); } } }); });
     } else { try { yt.player.unMute(); yt.player.loadVideoById(opts); } catch {} }
     const ms = ((m.end || (m.start || 0) + 20) - (m.start || 0)) * 1000 + 2500;
     yt.stopT = setTimeout(stopMedia, ms);
+  }
+
+  /* ---------- Liedermix: fertige Audiodatei direkt im Fernseher-Browser ---------- */
+  const au = { el: null, key: '' };
+  function stopAudio() { au.key = ''; if (au.el) { au.el.pause(); au.el.removeAttribute('src'); au.el.load(); } }
+  function playAudio(m) {
+    if (!au.el) { au.el = new Audio(); au.el.preload = 'auto'; au.el.addEventListener('error', () => { if (au.key) conn.emit('tvError', { text: 'Der Liedermix ließ sich nicht laden.' }); }); }
+    stopMedia(); au.key = m.key; au.el.src = m.audio; au.el.currentTime = 0;
+    if (!sound.on) return;
+    au.el.play().catch(() => conn.emit('tvError', { text: 'Ton am Fernseher ist noch gesperrt. Einmal auf „Ton an“ klicken.' }));
   }
 
   /* ---------- Der Stern wandert: Führungswechsel als Einblendung ----------
@@ -82,6 +97,7 @@
       // Bei der Auflösung den Filmausschnitt wegnehmen, damit die Lösung sichtbar ist (Ton läuft bei Songs weiter)
       else if (yt.key && v.phase === 'reveal' && yt.phase === 'play' && yt.el && yt.el.classList.contains('video')) stopMedia();
       yt.phase = v.phase;
+      if (au.key && (au.key !== `${v.g}-${v.i}` || (v.phase !== 'play' && v.phase !== 'reveal'))) stopAudio();
       for (const c of cues(V)) {
         if (c === 'buzz') SFX.buzz();
         else if (c === 'reveal') SFX.reveal();
@@ -90,7 +106,7 @@
       }
     },
     melody(m) { playMelody(m); },
-    media(m) { playMedia(m); }
+    media(m) { if (m.audio) playAudio(m); else playMedia(m); }
   });
   setInterval(() => { if (V && V.phase === 'play') render(); }, 50);
 

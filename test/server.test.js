@@ -69,8 +69,10 @@ test('Spielleiter, Fernseher und 12 Handys spielen zusammen', async () => {
     assert.ok((await emit(tv, 'act', { type: 'start' })).error);
 
     // Zum Buzzer-Spiel springen, alle buzzern gleichzeitig: genau einer gewinnt
+    await emit(gm, 'act', { type: 'lineupLength', arg: 'alles' });
+    await emit(gm, 'act', { type: 'lineupAdd', arg: 'buzzer' }); // Schnell-Buzzer ist nicht mehr im Standard, aber in der Bibliothek
     await emit(gm, 'act', { type: 'start' });
-    await emit(gm, 'act', { type: 'jump', arg: show.games.findIndex(x => x.type === 'buzz') });
+    await emit(gm, 'act', { type: 'jump', arg: show.games.length });
     await emit(gm, 'act', { type: 'play' });
     const results = await Promise.all(players.map(p => emit(p.s, 'act', { type: 'buzz' })));
     assert.equal(results.filter(r => r.ok).length, 1, 'genau ein Buzz zählt');
@@ -93,4 +95,21 @@ test('Spielleiter, Fernseher und 12 Handys spielen zusammen', async () => {
     socks.forEach(s => s.close());
     await srv.close();
   }
+});
+
+test('Spielleiter lädt eigene Bilder hoch, nur mit PIN und nur JPEG', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'showquiz-'));
+  const port = 3800 + Math.floor(Math.random() * 500);
+  const srv = createServer({ port, dataDir: dir, pin: '4242', quiet: true });
+  await srv.listen();
+  const base = `http://localhost:${port}`;
+  const jpg = Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), Buffer.alloc(400, 7)]);
+  const up = (body, pin) => fetch(base + '/upload', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-Pin': pin }, body });
+  assert.equal((await up(jpg, '0000')).status, 403);
+  assert.equal((await up(Buffer.from('<svg/>'.padEnd(200)), '4242')).status, 400);
+  const r = await up(jpg, '4242'); assert.equal(r.status, 200);
+  const { url } = await r.json(); assert.match(url, /^\/u\/[a-f0-9]{32}\.jpg$/);
+  const got = await fetch(base + url); assert.equal(got.status, 200);
+  assert.equal(Buffer.compare(Buffer.from(await got.arrayBuffer()), jpg), 0);
+  await srv.close();
 });

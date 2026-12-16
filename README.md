@@ -71,7 +71,7 @@ Lokal testen lässt sich die Cloudflare-Variante mit `npm run dev`. Die PIN steh
 | `tap` | 10 Sekunden so oft wie möglich tippen, die Schlitten fahren auf dem Fernseher mit |
 | `live` | Aufgabe im Raum, der Spielleiter trägt das Ergebnis ein |
 
-Innerhalb eines Spiels sammeln die Teams Rundensiege. Am Ende schlägt die App den Sieger vor, der Spielleiter vergibt die Punkte und kann jederzeit korrigieren, Spiele überspringen oder zu einem Spiel springen.
+Jede gewonnene Runde bringt sofort 1 Punkt (`"scoring": "round"` in der Show). Wer am Ende die meisten Punkte hat, gewinnt. Mit `"scoring": "position"` gilt die frühere Wertung: Spiel n bringt n Punkte, der Spielleiter vergibt sie am Spielende. Der Spielleiter kann jederzeit korrigieren, Spiele überspringen oder zu einem Spiel springen.
 
 ## Eigene Inhalte
 
@@ -79,7 +79,10 @@ Inhalte und Aussehen sind reine Daten, dafür muss kein Code angepasst werden.
 
 - **Themes** stehen in `content/themes.json`: Farben, Schriften, Teamnamen, Icons, Hintergrundbilder und Effekte (Schnee, Glut, Funken). Mitgeliefert sind Weihnachten (Kaminabend), Silvester (Mitternacht) und Winter (Polarnacht). Der Spielleiter wechselt das Theme live.
 - **Shows** liegen in `content/shows/`. Eine Show ist eine Liste von Spielen mit Titel, Regeln und Runden (`items`). Kopiere `weihnachten.json`, passe die Fragen an und starte mit `SHOW=meineshow npm start`.
+- **Showlängen** stehen in der Show unter `lengths`: pro Länge die Spiele (`id`), wie viele Runden (`n`, werden zufällig gezogen) und wo ein Block beginnt (`block`). `defaultLength` ist die Länge einer neuen Show, `alles` nimmt den kompletten Ablauf aus `games`. Der Spielleiter wählt die Länge in der Lobby und sieht die geschätzte Dauer.
 - **Bilder** gehören nach `public/assets/` und werden mit `/assets/...` eingebunden.
+
+Probelauf allein: Im Spielleiter öffnet „Test-Handy öffnen“ bei jedem Klick ein weiteres Handy als eigenen Spieler (`/play?test=1`, `/play?test=2` …), alles in einem Browser.
 
 Ein Beispiel für eine Runde je Spieltyp:
 

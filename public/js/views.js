@@ -20,9 +20,8 @@
   const EMOJIS = '🎄 🎅 🤶 ⛄ ❄️ 🦌 🎁 🔔 ⭐ 🕯️ 🍪 🥛 🍷 🔥 🏠 🏰 👦 👧 👨 👩 👴 👵 👶 👼 👑 💰 🐑 🐴 🐟 🦃 🍗 🥔 🍫 🚂 ✈️ 🛷 ⛸️ 🎿 🎶 🎤 📺 🎬 📖 ✉️ 💚 💔 😱 😂 😍 😴 😡 🤢 🙈 🏃 💤 🕰️ 🗽 🌍 🎆 🧦 🧤 🦴 🪵 🍭'.split(' ');
   // Krampus-Joker: was die führende Seite erwartet
   const KR = {
-    mitts: { label: 'Ofenhandschuhe', icon: 'mitts', tv: 'spielt mit Ofenhandschuhen oder Topflappen an den Händen.', me: 'Zieht Ofenhandschuhe oder Topflappen an. Damit wird gespielt!' },
-    mirror: { label: 'Spiegelschrift', icon: 'mirror', tv: 'sieht auf dem Handy alles spiegelverkehrt.', me: 'Auf euren Handys steht dieses Spiel alles spiegelverkehrt.' },
-    hop: { label: 'Hüpfende Knöpfe', icon: 'hop', tv: 'muss Knöpfe treffen, die ständig die Plätze tauschen.', me: 'Eure Antwortknöpfe tauschen ständig die Plätze. Genau hinschauen!' }
+    mirror: { label: 'Spiegelschrift', icon: 'mirror', tv: 'sieht bei der ersten Frage auf dem Handy alles spiegelverkehrt.', me: 'Bei der ersten Frage steht auf euren Handys alles spiegelverkehrt.' },
+    hop: { label: 'Hüpfende Knöpfe', icon: 'hop', tv: 'muss bei der ersten Frage Knöpfe treffen, die ständig die Plätze tauschen.', me: 'Bei der ersten Frage tauschen eure Antwortknöpfe ständig die Plätze. Genau hinschauen!' }
   };
   // Lücke im Flunker-Satz hervorheben, bei der Auflösung mit der Wahrheit gefüllt
   const gapHTML = (q, fill) => esc(q).replace(/_{2,}/, fill ? `<span class="gap fill">${esc(fill)}</span>` : '<span class="gap">?</span>');
@@ -53,9 +52,9 @@
     const answeredCount = () => `${joined.filter(p => answered(p.id)).length} von ${joined.length} haben geantwortet`;
     const winner = () => V.scores[0] === V.scores[1] ? null : (V.scores[0] > V.scores[1] ? 0 : 1);
     // Die 5 Leichten: welche Frage gerade läuft und wie viel Zeit noch bleibt
-    const quickAt = () => { const e = elapsed(), qs = item.qs || [], base = (Number(item.secs) || V.consts.QUICK_SECS || 20) * 1000; let t = 0, k = qs.length, Q = base, st = 0;
-      for (let j = 0; j < qs.length; j++) { const d = qs[j].secs ? qs[j].secs * 1000 : base; if (e < t + d) { k = j; Q = d; st = t; break; } t += d; }
-      return { k: e < 0 ? 0 : k, n: qs.length, Q, left: Q - (Math.max(0, e) - st), over: k >= qs.length }; };
+    // Die 5 Leichten: welche Frage gerade läuft. Der Spielleiter schaltet weiter, die Zeit läuft nicht ab.
+    const quickAt = () => { const qs = item.qs || [], k = Math.min(V.qk || 0, Math.max(0, qs.length - 1));
+      return { k, n: qs.length, over: false, n1: (V.qAnswered || []).length }; };
     const fired = () => V.fireAt && now() >= V.fireAt;
     // Einzelspieler-Modus: jede Person hat eigene Farbe und eigene Punkte
     const solo = V.mode === 'solo';
@@ -84,11 +83,14 @@
     const painter = () => V.draw && player(V.draw.painter);
     /* Spannung für die Show-Effekte am Fernseher: wer vorne liegt (Farbe für den Flammenrahmen),
        Abstand zum Zweiten und ob das anstehende Spiel (g + 1 Punkte) noch alles drehen kann */
+    // Punkte: pro Runde 1 Punkt (neu) oder Spiel n bringt n Punkte (früher)
+    const round = V.scoring === 'round';
+    const gp = () => round ? '1 Punkt pro Runde' : pts(V.g + 1);
     const standing = () => {
       let lead = null, gap = 0, any = false;
       if (solo) { const R = ranking(), a = R[0] ? ps(R[0]) : 0, b = R[1] ? ps(R[1]) : 0; any = a > 0; gap = a - b; if (a > b) lead = { color: pc(R[0]), name: R[0].name, id: R[0].id }; }
       else { const [a, b] = V.scores; any = a + b > 0; gap = Math.abs(a - b); if (a !== b) { const t = a > b ? 0 : 1; lead = { color: tcol(t), name: teamName(t), team: t }; } }
-      return { lead, gap, any, tie: any && gap === 0, close: any && gap <= V.g + 1 };
+      return { lead, gap, any, tie: any && gap === 0, close: any && gap <= (round ? 2 : V.g + 1) };
     };
     // Seiten: im Teammodus '0'/'1', sonst Spieler-IDs (Plätzchendose, Krampus, Sterne)
     const sideKeys = () => solo ? joined.map(p => p.id) : ['0', '1'];
@@ -98,12 +100,17 @@
     const sidesName = list => (list || []).map(sideName).join(', ').replace(/, ([^,]*)$/, ' und $1');
     const starsOf = k => (V.stars && V.stars.n && V.stars.n[k]) || 0;
     const mySide = p => !p ? null : solo ? p.id : String(p.team);
-    return { standing, blocks, blockOf, drawLeft, painter, huntWait, huntLeft, huntKey, T, game, item, player, joined, teamName, tic, tcol, elapsed, revealProgress, answered, art, thumb, answeredCount, winner, quickAt, fired, solo, pc, pi, ps, ranking, names, gameLeaders, soloWinners,
+    return { round, gp, standing, blocks, blockOf, drawLeft, painter, huntWait, huntLeft, huntKey, T, game, item, player, joined, teamName, tic, tcol, elapsed, revealProgress, answered, art, thumb, answeredCount, winner, quickAt, fired, solo, pc, pi, ps, ranking, names, gameLeaders, soloWinners,
       sideKeys, sideName, sideCol, sideIcon, sidesName, starsOf, mySide };
   }
   // Sterne (Blocksiege) als kleine Plakette
   const starBadge = n => n ? `<span class="stars" aria-label="${n} ${n === 1 ? 'Stern' : 'Sterne'}">${ic('star')}${n > 1 ? `<b class="num">${n}</b>` : ''}</span>` : '';
 
+  // Teammodus: Anteil richtig je Team (bei unterschiedlich großen Teams zählt der Anteil, nicht die Zahl)
+  function shareLine(R, c) { const T = R.team;
+    const one = t => T.pts ? `${esc(c.teamName(t))} ${String(T.share[t]).replace('.', ',')} Punkte pro Kopf` : `${esc(c.teamName(t))} ${T.raw[t]} von ${T.size[t]} richtig`;
+    const w = R.inc[0] && !R.inc[1] ? 0 : R.inc[1] && !R.inc[0] ? 1 : null;
+    return `<span class="nw">${one(0)}</span> · <span class="nw">${one(1)}</span>${w !== null ? ` · <span class="nw">Runde an ${esc(c.teamName(w))}</span>` : R.inc[0] ? ' · Gleichstand' : ''}`; }
   // Beschriftung vor dem Ergebnis: bei Geschick-Spielen der Name des Siegers, sonst die Lösung
   const solLabel = t => t === 'live' || t === 'who' ? '' : t === 'react' || t === 'tap' || t === 'shake' ? 'Gewonnen hat: ' : t === 'bluff' ? 'Die Wahrheit: ' : 'Lösung: ';
   // Zeichnung aus Strichen (Raster 0 bis 200) als SVG
@@ -128,7 +135,7 @@
     }
     const roundTxt = (V.phase === 'play' || V.phase === 'reveal') && g.n > 1 ? ` · Runde ${V.i + 1} von ${g.n}` : '';
     const K = V.krampus && ['intro', 'play', 'reveal'].includes(V.phase) ? V.krampus : null;
-    const top = `<div class="tv-top"><span class="show">${esc(title)}</span>${K ? `<span class="kr">${ic('krampus')} ${esc(K.label)}: ${esc(c.sidesName(K.target))}</span>` : ''}<span class="num">Spiel ${V.g + 1} von ${V.show.total}${roundTxt} · ${pts(V.g + 1)}</span></div>`;
+    const top = `<div class="tv-top"><span class="show">${esc(title)}</span>${K ? `<span class="kr">${ic('krampus')} ${esc(K.label)}: ${K.target.length > 3 ? K.target.length + ' Führende' : esc(c.sidesName(K.target))}</span>` : ''}<span class="num">Spiel ${V.g + 1} von ${V.show.total}${roundTxt}${c.round ? '' : ' · ' + c.gp()}</span></div>`;
     let main = '', cls = '';
     if (V.phase === 'break') { const B = c.blockOf(V.g), first = V.g === 0;
       const prog = `<ol class="prog">${B.all.map((b, n) => `<li class="${n < B.n ? 'done' : n === B.n ? 'now' : ''}"><span class="num">${n + 1}</span>${esc(b.name)}</li>`).join('')}</ol>`;
@@ -143,7 +150,7 @@
       const SB = (V.stars && V.stars.list || []).find(x => x.block === B.n - 1);
       const starline = first || !SB ? '' : `<p class="starline">${ic('star')}<span>Blockstern „${esc(SB.name)}“: <b>${esc(c.sidesName(SB.win))}</b>${V.games.some(x => x.type === 'hunt') ? ' · jeder Stern spart im Finale Wartezeit' : ''}</span></p>`;
       // Vor der Baum-Jagd: wer wie lange warten muss
-      const HP = V.huntPreview, who = !HP ? [] : c.solo ? c.joined.filter(p => HP[p.id]).sort((a, b) => HP[a.id] - HP[b.id]).slice(0, 6).map(p => `${esc(p.name)} ${HP[p.id]} s`) : [0, 1].filter(t => HP[t]).map(t => `${esc(c.teamName(t))} ${HP[t]} s`);
+      const HP = V.huntPreview, who = !HP ? [] : c.solo ? c.joined.filter(p => HP[p.id]).sort((a, b) => HP[a.id] - HP[b.id]).slice(0, 4).map(p => `${esc(p.name)} ${HP[p.id]} s`).concat(c.joined.filter(p => HP[p.id]).length > 4 ? ['…'] : []) : [0, 1].filter(t => HP[t]).map(t => `${esc(c.teamName(t))} ${HP[t]} s`);
       const hp = HP ? `<p class="sub">${who.length ? `Im Finale warten: ${who.join(' · ')}. ${c.solo ? 'Alle anderen suchen' : esc(c.teamName(HP[0] ? 1 : 0)) + ' sucht'} sofort.` : 'Im Finale suchen alle gleichzeitig los.'}</p>` : '';
       const drama = first || !St.any ? '' : St.tie ? `<span class="pill drama" data-flame="#FF8A3D">Gleichstand! Alles ist offen</span>`
         : St.close ? `<span class="pill drama" data-flame="#FF8A3D">Kopf an Kopf! ${esc(St.lead.name)} führt nur mit ${St.gap} ${St.gap === 1 ? 'Punkt' : 'Punkten'}</span>` : '';
@@ -153,17 +160,18 @@
       const F = V.krampusFree, Kn = V.krampus && KR[V.krampus.kind];
       const kr = Kn ? `<div class="krcall" data-k="kr-${V.krampus.kind}" data-flame="#C0392B">${ic('krampus')}<div><b class="disp">Der Krampus kommt!</b><span>${esc(c.sideName(V.krampus.side))} schickt ihn los: <b>${esc(c.sidesName(V.krampus.target))}</b> ${esc(Kn.tv)}</span></div></div>`
         : F ? `<p class="krhint">${ic('krampus')}<span>${c.solo ? `Alle hinter ${esc(c.sidesName(F.leaders))}` : esc(c.teamName(F.leaders[0] === '0' ? 1 : 0))} ${c.solo ? 'dürfen' : 'darf'} jetzt den Krampus-Joker ziehen.</span></p>` : '';
-      main = `<div class="intro"><div class="art">${c.art(g)}</div><div class="txt"><h1 class="disp h-xl">${esc(g.title)}</h1><p class="sub" style="text-align:left">${esc(g.shownRules || g.rules)}</p><div class="row" style="gap:1.6cqw"><span class="pill"${(St => St.any && St.close ? ` data-flame="#FF8A3D"` : '')(c.standing())}>Um ${pts(V.g + 1)}</span><span class="meta">Spiel ${V.g + 1} von ${V.show.total} · ${esc(g.cat)}</span></div>${kr}</div></div>`;
+      main = `<div class="intro"><div class="art">${c.art(g)}</div><div class="txt"><h1 class="disp h-xl">${esc(g.title)}</h1><p class="sub" style="text-align:left">${esc(g.shownRules || g.rules)}</p><div class="row" style="gap:1.6cqw"><span class="pill"${(St => St.any && St.close ? ` data-flame="#FF8A3D"` : '')(c.standing())}>${c.round ? '1 Punkt pro gewonnener Runde' : 'Um ' + pts(V.g + 1)}</span><span class="meta">Spiel ${V.g + 1} von ${V.show.total} · ${esc(g.cat)}</span></div>${kr}</div></div>`;
     } else if (V.phase === 'play' || V.phase === 'reveal') {
       const rev = V.phase === 'reveal', R = V.res;
       const optsHTML = () => `<div class="opts">${it.o.map((o, k) => `<div class="opt ${rev ? (k === it.a ? 'right' : 'dim') : ''}"><span class="L">${'ABCD'[k]}</span>${esc(o)}</div>`).join('')}</div>`;
       const eq = () => rev ? '' : `<div class="eq ${now() < V.musicUntil ? '' : 'still'}">${'<i></i>'.repeat(11)}</div>`;
-      if (g.type === 'music') main = `<p class="q">${it.yt ? 'Welches Lied ist das?' : 'Welches Lied spielt die Spieluhr?'}</p>` + eq() + optsHTML();
+      if (g.type === 'music') main = `<p class="q">${it.audio ? 'Welcher Text, welche Melodie?' : it.yt ? 'Welches Lied ist das?' : 'Welches Lied spielt die Spieluhr?'}</p>` + eq() + optsHTML();
       else if (g.type === 'reveal') { cls = 'rev';
         const pr = c.revealProgress(), b = V.buzz && c.player(V.buzz), order = W.SQ.tileOrder(V.g * 10 + V.i), shown = Math.floor(pr * 40);
-        const zoom = it.mode === 'zoom' ? `transform:scale(${(5 - 4 * pr).toFixed(3)});transform-origin:${esc(it.focus || '50% 40%')}` : '';
-        main = `<div class="puzzle"><img src="${esc(it.img)}" alt="" style="${zoom}">${it.mode === 'tiles' ? `<div class="tiles">${order.map(k => `<i class="${k < shown ? 'off' : ''}"></i>`).join('')}</div>` : ''}</div>`
-          + (rev ? '' : `<div class="bar"><b style="width:${(pr * 100).toFixed(1)}%"></b></div>` + (b ? `<div class="who" data-k="who-${b.id}" style="background:${c.pc(b)}" data-flame="${c.pc(b)}">${c.pi(b)} ${esc(b.name)} hat gebuzzert</div>` : `<p class="sub">Wer ist das? Buzzer drücken!</p>`)); }
+        // Zwei Arten aufzudecken, beide in Quadraten: Kacheln verschwinden, oder grobe Pixel werden immer feiner
+        const px = it.mode === 'pixel' && !rev ? W.SQ.pixelCols(pr) : 0;
+        main = `<div class="puzzle"><img src="${esc(it.img)}" alt="">${px ? `<canvas class="px" data-k="px-${V.g}-${V.i}" data-src="${esc(it.img)}" data-cols="${px}"></canvas>` : ''}${it.mode !== 'pixel' ? `<div class="tiles">${order.map(k => `<i class="${k < shown ? 'off' : ''}"></i>`).join('')}</div>` : ''}</div>`
+          + (rev ? '' : `<div class="bar"><b style="width:${(pr * 100).toFixed(1)}%"></b></div>` + (b ? `<div class="who" data-k="who-${b.id}" style="background:${c.pc(b)}" data-flame="${c.pc(b)}">${c.pi(b)} ${esc(b.name)} hat gebuzzert</div>` : `<p class="sub">${esc(g.ask || 'Wer ist das?')} Buzzer drücken!</p>`)); }
       else if (g.type === 'mc') main = `<p class="q">${esc(it.q)}</p>` + (it.yt && !it.video ? eq() : '') + optsHTML();
       else if (g.type === 'tf') main = `<p class="q">${esc(it.q)}</p><div class="tf">${[true,false].map(v => `<div class="opt ${rev ? (v === it.a ? 'right' : 'dim') : ''}">${ic(v ? 'check' : 'cross')} ${v ? 'Wahr' : 'Gelogen'}</div>`).join('')}</div>`;
       else if (g.type === 'buzz') { const b = V.buzz && c.player(V.buzz);
@@ -183,7 +191,7 @@
         else { const x = qs[q.k];
           main = `<span class="pill num" data-k="qk-${q.k}">Frage ${q.k + 1} von ${q.n}</span>${x.img && !W.SQ.badImg.has(x.img) ? `<div class="qimg" data-k="qi-${q.k}"><img src="${esc(x.img)}" alt="" onerror="SQ.badImg.add(this.getAttribute('src'));this.parentNode.style.display='none'"></div>` : ''}<p class="q" data-k="qq-${q.k}">${esc(x.q)}</p>`
             + (x.draw ? `<div class="drawhint">${ic('edit')}<span>Jetzt auf dem Handy malen!</span></div>` : x.o ? `<div class="opts">${x.o.map((o, k) => `<div class="opt"><span class="L">${'ABCD'[k]}</span>${esc(o)}</div>`).join('')}</div>` : `<p class="sub">Antwort ins Handy tippen</p>`)
-            + `<div class="bar quickbar"><b style="width:${Math.max(0, Math.min(100, q.left / q.Q * 100)).toFixed(1)}%"></b></div>`; } }
+            + `<p class="sub num">${q.n1} von ${c.joined.length} haben geantwortet</p>`; } }
       else if (g.type === 'react') {
         if (rev) main = `<h1 class="disp h-l">${esc(g.title)}</h1>`;
         else if (c.fired()) main = `<div class="react go" data-k="go">${ic('react')}<span class="disp">Jetzt!</span></div><p class="sub num">${c.answeredCount().replace('geantwortet', 'gedrückt')}</p>`;
@@ -225,6 +233,7 @@
         main = rev ? `<h1 class="disp h-l">${esc(g.title)}</h1>` : `<div class="clock">${left > 0 ? `${m}:${String(s).padStart(2, '0')}` : 'Zeit!'}</div><p class="sub">${esc(g.shownRules || g.rules)}</p>`; }
       if (!rev && ANSWER_TYPES.includes(g.type) && g.type !== 'react') main += `<p class="sub num">${c.answeredCount()}</p>`;
       if (rev && R) {
+        if (R.team && !c.solo) main += `<p class="sub num teamshare">${shareLine(R, c)}</p>`;
         if (g.type !== 'quick' && g.type !== 'bluff') main += `<div class="sol">${solLabel(g.type)}${g.type === 'sort' ? String(R.answer).split(/\s*·\s*/).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ') : esc(R.answer)}</div>`;
         if (!R.live && !PUSH_TYPES.includes(g.type) && g.type !== 'bet') {
           const winLbl = ['who','hunt','estimate','stop10','tap','shake','sort','quick','react'].includes(g.type) ? 'Rundensieg' : 'Richtig';
@@ -232,7 +241,7 @@
           const lbl = (p, r) => g.type === 'bluff' ? (R.pts && R.pts[p.id] ? `+${R.pts[p.id]}` : '0') : r.ok ? winLbl : 'Daneben';
           // Wer im Teammodus vormacht oder malt, rät nicht mit: kein „Daneben“, nur das Symbol
           const perf = p => !c.solo && R.painter && R.painter === p.id;
-          main += `<div class="cards">${c.joined.filter(p => R.players[p.id]).map(p => { const r = R.players[p.id];
+          main += `<div class="cards">${c.joined.filter(p => R.players[p.id] && !R.players[p.id].watch).map(p => { const r = R.players[p.id];
             const chip = perf(p) ? `<span class="res m">${ic(g.type === 'act' ? 'act' : 'draw')}</span>` : `<span class="res ${r.ok ? 'y' : 'n'}">${ic(r.ok ? 'check' : 'cross')} <span class="rl">${lbl(p, r)}</span></span>`;
             return `<div class="pcard"><span class="dot" style="background:${c.pc(p)}">${c.pi(p)}</span><b>${esc(p.name)}</b><span class="t">${esc(r.text)}</span>${chip}</div>`; }).join('')}</div>`;
         }
@@ -241,14 +250,14 @@
       const best = Math.max(0, ...keys.map(k => J[k])), top = keys.filter(k => best > 0 && J[k] === best);
       main = `<h1 class="disp h-l">${esc(g.title)}</h1>` + (c.solo ? `<ol class="podium">${keys.slice().sort((a, b) => J[b] - J[a]).slice(0, 5).map((k, n) => `<li style="--c:${c.sideCol(k)}"><span class="rk num">${n + 1}</span><b>${esc(c.sideName(k))}</b><span class="num">${J[k]} Plätzchen</span></li>`).join('')}</ol>`
         : `<p class="rscore">${[0,1].map(t => `<span class="tm" style="--c:${c.tcol(t)}">${c.tic(t)}${esc(c.teamName(t))}</span>`).join(`<b class="disp num" aria-label="${J[0] || 0} zu ${J[1] || 0} Plätzchen">${J[0] || 0} : ${J[1] || 0}</b>`)}</p>`)
-        + `<p class="sub">${top.length ? `Die meisten Plätzchen: <b>${esc(c.sidesName(top))}</b>.` : 'Alle Dosen sind leer.'} Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.</p>`;
+        + `<p class="sub">${top.length ? `Die meisten Plätzchen: <b>${esc(c.sidesName(top))}</b>.` : 'Alle Dosen sind leer.'} ${c.round ? '' : `${c.round ? 'Die Punkte gab es schon pro Runde.' : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}`}</p>`;
     } else if (V.phase === 'result') {
-      if (c.solo) { const L = c.gameLeaders(); main = `<h1 class="disp h-l">${esc(g.title)}</h1><p class="sub">${L.length ? `Die meisten Runden: <b>${esc(c.names(L))}</b> (${(V.pwins || {})[L[0].id]}).` : 'Diesmal hat niemand eine Runde gewonnen.'} Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.</p>`; }
+      if (c.solo) { const L = c.gameLeaders(); main = `<h1 class="disp h-l">${esc(g.title)}</h1><p class="sub">${L.length ? `Die meisten Runden: <b>${esc(c.names(L))}</b> (${(V.pwins || {})[L[0].id]}).` : 'Diesmal hat niemand eine Runde gewonnen.'} ${c.round ? 'Die Punkte gab es schon pro Runde.' : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`; }
       else { const [a, b] = V.itemWins;
         // Titel und Spielstand getrennt, sonst liest sich „Stopp bei 10: 0 : 0“ wie eine Uhrzeit
         main = `<h1 class="disp h-l">${esc(g.title)}</h1>` + (a + b
-          ? `<p class="rscore">${[0,1].map(t => `<span class="tm" style="--c:${c.tcol(t)}">${c.tic(t)}${esc(c.teamName(t))}</span>`).join(`<b class="disp num" aria-label="${a} zu ${b} Runden">${a} : ${b}</b>`)}</p><p class="sub">Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.</p>`
-          : `<p class="sub">Diesmal hat kein Team eine Runde gewonnen. Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.</p>`); }
+          ? `<p class="rscore">${[0,1].map(t => `<span class="tm" style="--c:${c.tcol(t)}">${c.tic(t)}${esc(c.teamName(t))}</span>`).join(`<b class="disp num" aria-label="${a} zu ${b} Runden">${a} : ${b}</b>`)}</p><p class="sub">${c.round ? 'Die Punkte gab es schon pro Runde.' : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`
+          : `<p class="sub">Diesmal hat kein Team eine Runde gewonnen. ${c.round ? 'Die Punkte gab es schon pro Runde.' : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`); }
     } else if (V.phase === 'final') {
       if (c.solo) { const W = c.soloWinners(), R = c.ranking().slice(0, 5);
         main = `<div class="logo3d final" aria-hidden="true"></div><h1 class="disp h-xl"${W.length === 1 ? ` data-flame="${c.pc(W[0])}"` : ''}>${W.length ? esc(c.names(W)) + (W.length > 1 ? ' gewinnen!' : ' gewinnt!') : 'Unentschieden!'}</h1><ol class="podium">${R.map((p, k) => `<li style="--c:${c.pc(p)}"><span class="rk num">${k + 1}</span><b>${esc(p.name)}</b><span class="num">${pts(c.ps(p))}</span></li>`).join('')}</ol>`; }
@@ -294,22 +303,23 @@
     const waitBox = (t1, sub) => `<div class="center"><div class="bigic okc">${ic('check')}</div><p class="ph-q">${t1}</p><p class="muted small">${sub}</p></div>`;
     // Krampus-Joker: Hinweis vor dem Spiel, Wirkung im Spiel (Spiegelschrift, hüpfende Knöpfe) für die führende Seite
     const Kp = V.krampus, KK = Kp && Kp.me && V.phase === 'play' ? Kp.kind : '', hop = n => hopOrder(n, KK === 'hop');
-    const krLine = KK ? `<p class="krline">${ic('krampus')} Krampus: ${esc(KR[KK].label)}${KK === 'mitts' ? ' an!' : ''}</p>` : '';
+    const krLine = KK ? `<p class="krline">${ic('krampus')} Krampus: ${esc(KR[KK].label)}</p>` : '';
     if (V.phase === 'lobby') b = `<div class="center"><h2 class="ph-title">Du bist dabei, ${esc(p.name)}!</h2><p class="muted">Schau auf den Fernseher. Gleich startet die Show.</p>`
       // Kommt ein Schüttel-Spiel, schon jetzt einmal den Bewegungssensor freigeben (iPhone fragt nur nach einem Tipp)
       + (L.motion === 'ask' && V.games.some(x => x.type === 'shake') ? `<button class="pbtn primary" data-act="motion">${ic('shake')} Schütteln schon mal erlauben</button><p class="muted small" style="margin:0">Später kommt ein Spiel, bei dem du das Handy schüttelst.</p>` : '') + '</div>';
     else if (V.phase === 'break') { const B = c.blockOf(V.g);
       b = `<div class="center"><p class="muted small" style="margin:0">${V.g === 0 ? 'Gleich geht es los' : 'Kurze Pause'}</p><h2 class="ph-title">Block ${B.n + 1}: ${esc(B.name)}</h2><p class="small" style="margin:0">${esc(B.games.map(x => x.title).join(' · '))}</p>`
         + (V.g === 0 ? '' : `<p class="muted">${c.solo ? (anyPts ? `Du bist auf Platz ${rank}${tied ? ' (geteilt)' : ''}.` : 'Noch hat niemand Punkte.') : `Stand ${V.scores[p.team]} : ${V.scores[1 - p.team]} ${V.scores[p.team] > V.scores[1 - p.team] ? 'für euch' : V.scores[p.team] < V.scores[1 - p.team] ? 'gegen euch' : ''}`.trim()}</p>`) + '</div>'; }
-    else if (V.phase === 'intro') b = `<div class="ph-art">${c.art(g)}</div><div class="ph-intro"><h2 class="ph-title">${esc(g.title)}</h2><p style="margin:0">${esc(g.shownRules || g.rules)}</p><p class="muted small" style="margin:0">Spiel ${V.g + 1} · ${esc(g.cat)} · ${pts(V.g + 1)}</p>`
+    // Krampus-Angebot: ohne Spielbild, damit beide Knöpfe ohne Scrollen zu sehen sind
+    else if (V.phase === 'intro') b = (V.krampusOffer && !Kp ? '' : `<div class="ph-art">${c.art(g)}</div>`) + `<div class="ph-intro"><h2 class="ph-title">${esc(g.title)}</h2><p style="margin:0">${esc(g.shownRules || g.rules)}</p><p class="muted small" style="margin:0">Spiel ${V.g + 1} · ${esc(g.cat)} · ${c.gp()}</p>`
       + (g.type === 'shake' && L.motion === 'ask' ? `<button class="pbtn primary" data-act="motion">${ic('shake')} Schütteln erlauben</button><p class="muted small" style="margin:0">Dein Handy fragt einmal nach dem Bewegungssensor.</p>` : '')
       + (g.type === 'shake' && L.motion === 'ok' ? `<p class="small okt" style="margin:0">${ic('check')} Bewegungssensor ist bereit.</p>` : '')
       + (Kp ? `<div class="krbox ${Kp.me ? 'hit' : ''}">${ic('krampus')}<div><b>${Kp.me ? (c.solo ? 'Der Krampus kommt zu dir!' : 'Der Krampus kommt zu euch!') : c.mySide(p) === Kp.side ? (c.solo ? 'Du hast den Krampus geschickt!' : 'Ihr habt den Krampus geschickt!') : 'Der Krampus ist unterwegs!'}</b><span>${Kp.me ? esc(KR[Kp.kind].me) : esc(c.sidesName(Kp.target)) + ' ' + esc(KR[Kp.kind].tv)}</span></div></div>`
-        : V.krampusOffer ? `<div class="krbox offer">${ic('krampus')}<div><b>Krampus-Joker</b><span>${c.solo ? 'Du liegst hinten. Einmal pro Block darfst du' : 'Ihr liegt hinten. Einmal pro Block dürft ihr'} ${esc(c.sidesName((V.krampusFree || {}).leaders))} ein Spiel schwerer machen:</span></div>${V.krampusOffer.map(k => `<button class="pbtn" data-act="krampus" data-arg="${k}">${ic(KR[k].icon)}<span>${esc(KR[k].label)}<small>${esc(KR[k].tv.replace(/\.$/, ''))}</small></span></button>`).join('')}</div>` : '') + '</div>';
+        : V.krampusOffer ? `<div class="krbox offer">${ic('krampus')}<div><b>Krampus-Joker</b><span>${c.solo ? 'Du liegst hinten. Einmal pro Block darfst du' : 'Ihr liegt hinten. Einmal pro Block dürft ihr'} ${esc(c.sidesName((V.krampusFree || {}).leaders))} die erste Frage dieses Spiels schwerer machen:</span></div>${V.krampusOffer.map(k => `<button class="pbtn" data-act="krampus" data-arg="${k}">${ic(KR[k].icon)}<span>${esc(KR[k].label)}<small>${esc(KR[k].tv.replace(/\.$/, ''))}</small></span></button>`).join('')}</div>` : '') + '</div>';
     else if (V.phase === 'play') {
       if (g.type === 'react' && done) b = mine < 0 ? `<div class="center"><div class="bigic badc">${ic('cross')}</div><p class="ph-q">Zu früh! Verbrannt.</p><p class="muted small">Nächstes Mal auf „Jetzt!“ warten.</p></div>` : waitBox('Gedrückt!', 'Deine Zeit kommt bei der Auflösung.');
       else if (ANSWER_TYPES.includes(g.type) && done) b = waitBox(g.type === 'stop10' ? 'Gestoppt!' : 'Antwort ist drin.', g.type === 'stop10' && typeof mine === 'number' ? 'Deine Zeit kommt bei der Auflösung.' : 'Gleich kommt die Auflösung.');
-      else if (g.type === 'mc' || g.type === 'music') b = `<p class="ph-q">${g.type === 'music' ? 'Welches Lied ist das?' : esc(it.q)}</p>` + hop(it.o.length).map(k => `<button class="pbtn" data-act="mc" data-arg="${k}"><span class="L">${'ABCD'[k]}</span>${esc(it.o[k])}</button>`).join('');
+      else if (g.type === 'mc' || g.type === 'music') b = `<p class="ph-q">${g.type === 'music' ? (it.audio ? 'Welcher Text, welche Melodie?' : 'Welches Lied ist das?') : esc(it.q)}</p>` + hop(it.o.length).map(k => `<button class="pbtn" data-act="mc" data-arg="${k}"><span class="L">${'ABCD'[k]}</span>${esc(it.o[k])}</button>`).join('');
       else if (g.type === 'tf') { const tfb = [`<button class="pbtn" style="justify-content:center" data-act="tf" data-arg="1">${ic('check')} Wahr</button>`, `<button class="pbtn" style="justify-content:center" data-act="tf" data-arg="0">${ic('cross')} Gelogen</button>`];
         b = `<p class="ph-q">${esc(it.q)}</p>` + hop(2).map(k => tfb[k]).join(''); }
       else if (g.type === 'act' && V.draw && V.draw.painter === p.id) { const H = howOf(it);
@@ -332,7 +342,7 @@
           : `<p class="ph-q">${gapHTML(it.q)}</p><p class="small muted" style="margin:0">Erfinde eine Antwort, die echt klingt. Wer darauf hereinfällt, bringt dir Punkte.</p><input id="bl" class="pin" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Deine Flunkerei"><p class="err" role="alert">${esc(L.error || '')}</p><button class="pbtn primary" data-act="bluffWrite">Abschicken</button>`;
         else if (done) b = waitBox('Getippt!', 'Gleich kommt die Auflösung.');
         else b = `<p class="ph-q">${gapHTML(it.q)}</p><p class="small muted" style="margin:0">Was ist die Wahrheit?</p>` + hop((Bl.opts || []).length).map(k => { const o = Bl.opts[k], own = (Bl.own || []).includes(k);
-            return `<button class="pbtn" ${own ? 'disabled' : `data-act="bluffPick" data-arg="${k}"`}><span class="L">${LET[k]}</span>${esc(o.t)}${own ? ' <span class="small muted">(deine)</span>' : ''}</button>`; }).join('') + `<p class="err" role="alert">${esc(L.error || '')}</p>`; }
+            return `<button class="pbtn" ${own ? 'disabled' : `data-act="bluffPick" data-arg="${k}"`}><span class="L">${LET[k]}</span>${esc(o.t)}${own ? ' <span class="small muted nw">(deine)</span>' : ''}</button>`; }).join('') + `<p class="err" role="alert">${esc(L.error || '')}</p>`; }
       else if (g.type === 'draw' && V.draw && V.draw.painter === p.id) b = `<p class="small muted num" style="margin:0">Du malst! Nicht sprechen, keine Buchstaben. Noch ${Math.ceil(c.drawLeft() / 1000)} s</p><p class="ph-q" style="margin:0">Male: <b>${esc(V.draw.word || '')}</b></p><div class="pad" data-k="dpad-${V.g}-${V.i}-${p.id}"><canvas id="drawpad" width="600" height="600" aria-label="Zeichenfläche"></canvas></div><div class="row padbtns"><button class="pbtn" data-act="drawClear">${ic('reset')} Alles löschen</button></div>`;
       else if (g.type === 'who') { const Wh = V.who || {}, others = c.joined.filter(x => x.id !== p.id);
         if (Wh.stage === 'write') b = Wh.mine ? waitBox('Antwort ist drin.', 'Gleich zeigt der Fernseher eine Antwort. Dann wird geraten.')
@@ -344,8 +354,10 @@
         if (V.locked.includes(p.id)) b = `<div class="center"><div class="bigic badc">${ic('cross')}</div><p class="ph-q">Leider falsch.</p><p class="muted small">Jetzt dürfen die anderen.</p></div>`;
         else if (V.buzz === p.id) b = `<div class="center"><h2 class="ph-title">Du bist dran!</h2><p>Sag die Antwort laut.</p></div>`;
         else if (V.buzz) b = `<div class="center"><p class="ph-q">${esc((c.player(V.buzz) || {}).name || 'Jemand')} hat gebuzzert.</p><p class="muted small">Warte ab, ob es stimmt.</p></div>`;
+        else if (!c.solo && (g.type === 'draw' || g.type === 'act') && c.painter() && c.painter().team !== p.team) { const pa = c.painter();
+          b = `<div class="center"><div class="bigic">${ic(g.type === 'draw' ? 'draw' : 'act')}</div><p class="ph-q">Jetzt rät ${esc(c.teamName(pa.team))}.</p><p class="muted">${esc(pa.name)} ${g.type === 'draw' ? 'malt' : howOf(it).verb} für das eigene Team. Ihr schaut zu, in der nächsten Runde seid ihr dran.</p></div>`; }
         else { const pn = esc((c.painter() || {}).name || 'da jemand'), emo = V.draw && V.draw.emo;
-          const q = g.type === 'reveal' ? 'Wer ist auf dem Bild?' : g.type === 'draw' ? `Was malt ${pn}?`
+          const q = g.type === 'reveal' ? (g.ask || 'Wer ist auf dem Bild?') : g.type === 'draw' ? `Was malt ${pn}?`
             : g.type === 'act' ? (it.how === 'emoji' ? (emo ? `Was meint ${pn} mit <span class="emosm">${esc(emo)}</span>?` : `${pn} sucht Emojis aus …`) : howOf(it).ask(pn)) + (it.hint ? `<br><span class="small muted">Tipp: ${esc(it.hint)}</span>` : '') : esc(it.q);
           b = `<p class="ph-q center">${q}</p><button class="buzzer" style="--c:${col}" data-act="buzz">Buzz!</button>`; }
       }
@@ -354,9 +366,8 @@
       else if (g.type === 'sort') { const o = L.sort;
         b = `<p class="ph-q">${esc(it.q)}</p>` + o.map((k, j) => `<div class="srow"><span>${esc(it.list[k])}</span><button aria-label="nach oben" data-act="move" data-arg="${j}:-1" ${j === 0 ? 'disabled' : ''}>${ic('up')}</button><button aria-label="nach unten" data-act="move" data-arg="${j}:1" ${j === o.length - 1 ? 'disabled' : ''}>${ic('down')}</button></div>`).join('') + `<button class="pbtn primary" data-act="sortSend">Reihenfolge abgeben</button>`; }
       else if (g.type === 'quick') { const q = c.quickAt(), x = (it.qs || [])[q.k], mineQ = (mine && typeof mine === 'object' ? mine : {}), sent = L.quick || {};
-        if (q.over) b = waitBox('Geschafft!', 'Gleich kommt die Auflösung.');
-        else if (mineQ[q.k] || sent[q.k] !== undefined) b = `<div class="center" data-k="qw-${q.k}"><div class="bigic okc">${ic('check')}</div><p class="ph-q">Antwort ist drin.</p><p class="muted small num">Frage ${q.k + 1} von ${q.n} · nächste kommt gleich</p></div>`;
-        else b = `<p class="small muted num" style="margin:0" data-k="qn-${q.k}">Frage ${q.k + 1} von ${q.n} · noch ${Math.max(0, Math.ceil(q.left / 1000))} s</p><p class="ph-q">${esc(x.q)}</p>`
+        if (mineQ[q.k] || sent[q.k] !== undefined) b = `<div class="center" data-k="qw-${q.k}"><div class="bigic okc">${ic('check')}</div><p class="ph-q">Antwort ist drin.</p><p class="muted small num">Frage ${q.k + 1} von ${q.n} · ${q.k + 1 < q.n ? 'die nächste kommt, wenn der Spielleiter weiterschaltet' : 'gleich kommt die Auflösung'}</p></div>`;
+        else b = `<p class="small muted num" style="margin:0" data-k="qn-${q.k}">Frage ${q.k + 1} von ${q.n} · kein Zeitdruck, aber Schnelle gewinnen bei Gleichstand</p><p class="ph-q">${esc(x.q)}</p>`
           + (x.img ? '<p class="small muted" style="margin:0">Das Bild siehst du auf dem Fernseher.</p>' : '')
           + (x.draw ? `<div class="pad" data-k="pad-${V.g}-${V.i}-${q.k}"><canvas id="drawpad" width="600" height="600" aria-label="Zeichenfläche"></canvas></div><p class="err" role="alert">${esc(L.error || '')}</p><div class="row padbtns"><button class="pbtn" data-act="drawClear">${ic('reset')} Neu</button><button class="pbtn primary" data-act="drawSend" data-arg="${q.k}">Abschicken</button></div>`
           : x.o ? hop(x.o.length).map(k => `<button class="pbtn" data-act="quick" data-arg="${q.k}:${k}"><span class="L">${'ABCD'[k]}</span>${esc(x.o[k])}</button>`).join('')
@@ -386,8 +397,8 @@
       else { const r = V.res.players[p.id] || {ok:false, text:'nicht dabei'};
         b = `<div class="center"><div class="bigic ${r.ok ? 'okc' : 'badc'}">${ic(r.ok ? 'check' : 'cross')}</div><p class="ph-q">${r.ok ? 'Stark!' : 'Diesmal nicht.'}</p><p class="muted small">Du: ${esc(r.text)}</p><p class="small">${solLabel(g.type)}${esc(V.res.answer).replace(/(^|· )(\d+\.) /g, '$1$2\u00a0')}</p></div>`; }
     }
-    else if (V.phase === 'result' && c.solo) b = `<div class="center"><p class="muted small">${esc(g.title)}</p><div class="ph-title num">${(V.pwins || {})[p.id] || 0}</div><p class="small" style="margin:0">${((V.pwins || {})[p.id] || 0) === 1 ? 'Runde' : 'Runden'} gewonnen</p><p class="muted">Der Spielleiter vergibt die Punkte.</p></div>`;
-    else if (V.phase === 'result') b = `<div class="center"><p class="muted small">${esc(g.title)}</p><div class="ph-title num">${V.itemWins[0]} : ${V.itemWins[1]}</div><p class="muted">Der Spielleiter vergibt die Punkte.</p></div>`;
+    else if (V.phase === 'result' && c.solo) b = `<div class="center"><p class="muted small">${esc(g.title)}</p><div class="ph-title num">${(V.pwins || {})[p.id] || 0}</div><p class="small" style="margin:0">${((V.pwins || {})[p.id] || 0) === 1 ? 'Runde' : 'Runden'} gewonnen</p><p class="muted">${c.round ? 'Gleich geht es weiter.' : 'Der Spielleiter vergibt die Punkte.'}</p></div>`;
+    else if (V.phase === 'result') b = `<div class="center"><p class="muted small">${esc(g.title)}</p><div class="ph-title num">${V.itemWins[0]} : ${V.itemWins[1]}</div><p class="muted">${c.round ? 'Gleich geht es weiter.' : 'Der Spielleiter vergibt die Punkte.'}</p></div>`;
     else if (V.phase === 'final' && c.solo) { const W = c.soloWinners(), me = W.some(x => x.id === p.id);
       b = `<div class="center"><h2 class="ph-title">${me ? 'Du hast gewonnen!' : W.length ? esc(c.names(W)) + (W.length > 1 ? ' gewinnen.' : ' gewinnt.') : 'Unentschieden!'}</h2><p class="muted num">${anyPts ? `Du bist auf Platz ${rank}${tied ? ' (geteilt)' : ''} mit ${pts(c.ps(p))}.` : 'Niemand hat Punkte geholt.'}</p></div>`; }
     else if (V.phase === 'final') { const w = c.winner();
@@ -417,7 +428,7 @@
       else if (g.type === 'bet') s = `${'ABCD'[it.a]}: ${it.o[it.a]}`;
       else if (g.type === 'bluff') s = `Die Wahrheit: ${it.a}`;
       else if (g.type === 'who') s = V.who && V.who.author ? `„${V.who.text}“ ist von ${(c.player(V.who.author) || {}).name || '?'}` : 'Erst schreiben alle, dann zeigst du eine Antwort';
-      else if (g.type === 'quick') { const q = c.quickAt(), x = (it.qs || [])[q.k]; s = q.over ? 'Alle Fragen durch' : `Frage ${q.k + 1}: ${x.draw ? 'Zeichnen, du wertest bei der Auflösung' : x.o ? x.o[x.a] : (x.acc || []).join(' / ')}`; }
+      else if (g.type === 'quick') { const q = c.quickAt(), x = (it.qs || [])[q.k] || {}; s = `Frage ${q.k + 1}: ${x.draw ? 'Zeichnen, du wertest bei der Auflösung' : x.o ? x.o[x.a] : (x.acc || []).join(' / ')}`; }
       else s = 'Höchster Wert gewinnt';
       return `<div class="solution"><span class="muted small">Lösung, nur für dich</span><br><b>${esc(s)}</b></div>`; };
     const ansList = () => `<ul class="answers">${J.map(p => { const v = V.ans[p.id]; let t = v === undefined ? 'wartet' : 'abgegeben';
@@ -430,7 +441,7 @@
         <p class="small muted" style="margin:0">${c.solo ? 'Jede Person sammelt eigene Punkte. Wer am Ende vorne liegt, gewinnt.' : 'Zwei Teams spielen gegeneinander, die Punkte gehen ans Team.'}</p><div class="joinbox"><img class="qr" src="/qr.svg" alt="QR-Code"><div><span class="small muted">Handys öffnen</span><br><b>${esc(L.joinUrl || '').replace(/\//g, '/<wbr>')}</b></div></div>
         <ul class="answers plist">${V.players.map(p => `<li><span class="pname" title="${esc(p.name)}"><i class="dot" style="background:${c.pc(p)}"></i><span class="nm">${esc(p.name)}</span><span class="small ${p.online ? 'on' : 'off'}">${p.online ? 'online' : 'offline'}</span></span><span class="row">${c.solo ? '' : `<button class="btn sm" data-act="swapTeam" data-arg="${p.id}">Team wechseln</button>`}<button class="btn sm ghost" data-act="kick" data-arg="${p.id}" aria-label="${esc(p.name)} entfernen">${ic('cross')}</button></span></li>`).join('') || '<li><span class="muted">Noch niemand beigetreten</span></li>'}</ul>
         ${V.players.some(p => !p.online) ? `<button class="btn sm ghost" data-act="kickOffline">${ic('cross')} Alle Offline-Spieler entfernen (${V.players.filter(p => !p.online).length})</button>` : ''}
-        <div class="krgm">${ic('krampus')}<span><b>Krampus-Joker ${V.krampusOff ? 'aus' : 'an'}.</b> ${V.krampusOff ? 'Niemand kann den Krampus schicken.' : 'Wer hinten liegt, darf dem führenden Team einmal pro Block ein Spiel schwerer machen.'}</span><button class="btn sm ghost" data-act="krampusToggle" aria-pressed="${!V.krampusOff}">${V.krampusOff ? 'Einschalten' : 'Ausschalten'}</button></div>
+        <div class="krgm">${ic('krampus')}<span><b>Krampus-Joker ${V.krampusOff ? 'aus' : 'an'}.</b> ${V.krampusOff ? 'Niemand kann den Krampus schicken.' : 'Wer hinten liegt, darf dem führenden Team einmal pro Block eine Frage schwerer machen. Danach ist er bis zum nächsten Block weg.'}</span><button class="btn sm ghost" data-act="krampusToggle" aria-pressed="${!V.krampusOff}">${V.krampusOff ? 'Einschalten' : 'Ausschalten'}</button></div>
         ${V.show.title !== V.show.baseTitle ? `<div class="krgm star">${ic('star')}<span>Diese Show heißt <b>${esc(V.show.title)}</b>, weil die letzten Gewinner sie übernommen haben.</span><button class="btn sm ghost" data-act="titleReset">Alter Name</button></div>` : ''}
         <button class="btn primary" data-act="start" ${J.length ? '' : 'disabled'}>Show starten</button>
         ${J.length ? '' : '<p class="tip" style="margin:0">Sobald das erste Handy beigetreten ist, kannst du starten. Neue Spieler dürfen auch später noch dazukommen.</p>'}</div>`;
@@ -438,12 +449,12 @@
       act = `<div class="stack"><p class="small" style="margin:0">${V.g === 0 ? 'Der Fernseher zeigt das Programm der Show.' : 'Pause: Der Fernseher zeigt den Zwischenstand. Zeit für Getränke und Plätzchen.'}</p><p class="small muted" style="margin:0">Block ${B.n + 1}: ${esc(B.games.map(x => x.title).join(', '))}</p><button class="btn primary" data-act="go">Weiter zu „${esc(B.name)}“</button></div>`;
     } else if (V.phase === 'intro') {
       const Kg = V.krampus, Fg = V.krampusFree;
-      const krg = Kg ? `<div class="krgm">${ic('krampus')}<span><b>Krampus-Joker:</b> ${esc(c.sideName(Kg.side))} schickt ${esc(Kg.label)} zu ${esc(c.sidesName(Kg.target))}.${Kg.kind === 'mitts' ? ' Ofenhandschuhe oder Topflappen bereitlegen!' : ''}</span><button class="btn sm ghost" data-act="krampusClear">Zurücknehmen</button></div>`
+      const krg = Kg ? `<div class="krgm">${ic('krampus')}<span><b>Krampus-Joker:</b> ${esc(c.sideName(Kg.side))} schickt ${esc(Kg.label)} zu ${esc(c.sidesName(Kg.target))}.</span><button class="btn sm ghost" data-act="krampusClear">Zurücknehmen</button></div>`
         : Fg ? `<p class="small muted" style="margin:0">${ic('krampus')} ${c.solo ? 'Alle hinter ' + esc(c.sidesName(Fg.leaders)) + ' können' : esc(c.teamName(Fg.leaders[0] === '0' ? 1 : 0)) + ' kann'} jetzt auf dem Handy den Krampus-Joker ziehen. Warte kurz, bevor du startest.</p>` : '';
-      act = `<div class="stack"><p class="small muted" style="margin:0">${esc(TYPE_NAMES[g.type])} · ${g.items.length} ${g.items.length === 1 ? 'Runde' : 'Runden'} · ${pts(V.g + 1)}</p><p class="small" style="margin:0">${esc(g.shownRules || g.rules)}</p>${krg}
+      act = `<div class="stack"><p class="small muted" style="margin:0">${esc(TYPE_NAMES[g.type])} · ${g.items.length} ${g.items.length === 1 ? 'Runde' : 'Runden'} · ${c.gp()}</p><p class="small" style="margin:0">${esc(g.shownRules || g.rules)}</p>${krg}
         <div class="row"><button class="btn primary" data-act="play">Spiel starten</button><button class="btn ghost" data-act="skip">Spiel überspringen</button></div></div>`;
     } else if (V.phase === 'play') {
-      const playBtn = () => `<button class="btn primary" data-act="melody">${ic('play')} ${it.yt ? (it.video ? 'Filmausschnitt' : g.type === 'music' ? 'Song' : 'Ausschnitt') + ' auf dem Fernseher abspielen' : 'Melodie auf dem Fernseher abspielen'}</button>`
+      const playBtn = () => `<button class="btn primary" data-act="melody">${ic('play')} ${it.audio ? 'Liedermix auf dem Fernseher abspielen' : it.yt ? (it.video ? 'Filmausschnitt' : g.type === 'music' ? 'Song' : 'Ausschnitt') + ' auf dem Fernseher abspielen' : 'Melodie auf dem Fernseher abspielen'}</button>`
         + (it.yt ? `<p class="small muted" style="margin:0">YouTube ${fmtT(it.start || 0)}${it.end ? ' bis ' + fmtT(it.end) : ''}${it.video ? ', mit Bild' : ', nur Ton'}. Nochmal drücken spielt es erneut.</p>` : '');
       if (g.type === 'music') act = solution() + playBtn() + `<p class="small muted num" style="margin:0">${c.answeredCount()}</p>` + ansList() + `<button class="btn" data-act="reveal">Antworten schließen und auflösen</button>`;
       else if (g.type === 'bet') { const B = V.bet || {}, keys = c.sideKeys().filter(k => (B.jar || {})[k] !== undefined);
@@ -454,7 +465,7 @@
         if (Bl.stage === 'write') act = solution() + `<ul class="answers">${J.map(p => `<li><span><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}${p.online ? '' : ' <span class="small off">offline</span>'}</span><span class="muted">${(Bl.fakes || {})[p.id] ? 'geflunkert' : 'schreibt …'}</span></li>`).join('')}</ul>`
           + (wrote.length ? `<details ${det('blufftexts')}><summary class="small muted">Alle Flunkereien ansehen (nur für dich)</summary><ul class="answers">${Object.entries(Bl.fakes || {}).map(([id, t]) => `<li><span>${esc((c.player(id) || {}).name || '?')}</span><span class="small">${esc(t)}</span></li>`).join('')}</ul></details>` : '')
           + `<button class="btn primary" data-act="bluffShow" ${wrote.length ? '' : 'disabled'}>Antworten zum Tippen zeigen</button><p class="small muted" style="margin:0">Haben alle geflunkert, geht es von selbst weiter.</p>`;
-        else act = solution() + `<ul class="answers">${(Bl.opts || []).map((o, k) => { const n = J.filter(p => V.ans[p.id] === k).length; return `<li><span><b>${LET[k]}</b> ${esc(o.t)}</span><span class="small muted">${o.truth ? 'Wahrheit' : esc(c.names((o.by || []).map(c.player).filter(Boolean)))}${n ? ` · ${n}× getippt` : ''}</span></li>`; }).join('')}</ul><p class="small muted num" style="margin:0">${c.answeredCount().replace('geantwortet', 'getippt')}</p><button class="btn primary" data-act="reveal">Auflösen</button>`; }
+        else act = solution() + `<ul class="answers">${(Bl.opts || []).map((o, k) => { const n = J.filter(p => V.ans[p.id] === k).length; return `<li><span><b>${LET[k]}</b> ${esc(o.t)}</span><span class="small muted">${o.truth ? 'Wahrheit' : esc(c.names((o.by || []).map(c.player).filter(Boolean)))}${n ? ` · ${n}× getippt` : ''}</span></li>`; }).join('')}</ul><p class="small muted num" style="margin:0">${c.answeredCount().replace('geantwortet', 'getippt')}</p>${(Bl.hidden || []).length ? `<p class="small muted" style="margin:0">Damit es übersichtlich bleibt, zeigt der Fernseher höchstens 7 Flunkereien. Diesmal nicht dabei: ${esc(c.names(Bl.hidden.map(c.player).filter(Boolean)))}. Sie kommen nächste Runde zuerst dran.</p>` : ''}<button class="btn primary" data-act="reveal">Auflösen</button>`; }
       else if (g.type === 'who') { const Wh = V.who || {}, wrote = Wh.wrote || [];
         const list = `<ul class="answers">${J.map(p => `<li><span><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}${p.online ? '' : ' <span class="small off">offline</span>'}</span><span class="muted">${Wh.stage === 'write' ? (wrote.includes(p.id) ? 'geschrieben' : 'schreibt …') : p.id === Wh.author ? 'Autor' : V.ans[p.id] !== undefined ? 'getippt' : 'rät …'}</span></li>`).join('')}</ul>`;
         const texts = Object.keys(Wh.texts || {}).length ? `<details ${det('whotexts')}><summary class="small muted">Alle Antworten ansehen (nur für dich)</summary><ul class="answers">${Object.entries(Wh.texts).map(([id, t]) => `<li><span>${esc((c.player(id) || {}).name || '?')}</span><span class="small">${esc(t)}</span></li>`).join('')}</ul></details>` : '';
@@ -467,7 +478,10 @@
         act = `<div class="solution"><span class="muted small">Gesucht, nur für dich</span><br><b>Baum ${H.target} · Code ${esc(H.code || '')}</b></div>`
           + `<p class="small" style="margin:0">Wer findet ihn zuerst? Kinder ohne Handy: tippe hier an, wer ihn gebracht hat.</p><div class="row">${J.map(p => { const l = c.huntLeft(c.huntKey(p)); return `<button class="btn sm" data-act="huntFound" data-arg="${p.id}"><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}${l > 0 ? ` <span class="small muted num">${Math.ceil(l / 1000)} s</span>` : ''}</button>`; }).join('')}</div>`
           + `<button class="btn" data-act="reveal">Niemand findet ihn: auflösen</button>`; }
-      else if (PUSH_TYPES.includes(g.type) || g.type === 'quick' || g.type === 'react') act = solution() + ansList() + `<button class="btn primary" data-act="reveal">Ergebnis zeigen</button>`;
+      else if (g.type === 'quick') { const q = c.quickAt(), lastQ = q.k >= q.n - 1;
+        act = solution() + `<p class="small num" style="margin:0"><b>Frage ${q.k + 1} von ${q.n}</b> · ${q.n1} von ${J.length} haben geantwortet. Die Zeit läuft nicht ab, du schaltest weiter.</p>`
+          + `<button class="btn primary" data-act="quickNext">${lastQ ? 'Frage schließen und auflösen' : `Frage schließen, weiter zu Frage ${q.k + 2}`}</button>` + ansList(); }
+      else if (PUSH_TYPES.includes(g.type) || g.type === 'react') act = solution() + ansList() + `<button class="btn primary" data-act="reveal">Ergebnis zeigen</button>`;
       else act = solution() + (g.type === 'mc' && it.yt ? playBtn() : '') + `<p class="small muted num" style="margin:0">${c.answeredCount()}</p>` + ansList() + `<button class="btn primary" data-act="reveal">Antworten schließen und auflösen</button>`;
     } else if (V.phase === 'reveal') {
       const last = V.i >= g.items.length - 1;
@@ -477,7 +491,10 @@
           return r.draw ? `<button class="btn sm drawj ${r.ok ? 'ok' : 'no'}" data-act="quickJudge" data-arg="${p.id}:${k}:${r.ok ? 0 : 1}" aria-label="Zeichnung von ${esc(p.name)} ist ${r.ok ? 'richtig' : 'falsch'}">${drawSVG(r.v)}<span>${ic(r.ok ? 'check' : 'cross')} ${esc(p.name)}</span></button>`
             : `<button class="btn sm ${r.ok ? 'ok' : 'no'}" data-act="quickJudge" data-arg="${p.id}:${k}:${r.ok ? 0 : 1}" aria-label="${esc(p.name)}: ${esc(r.v)} ist ${r.ok ? 'richtig' : 'falsch'}">${ic(r.ok ? 'check' : 'cross')} ${esc(p.name)}: ${esc(r.v)}</button>`; }).join('') || '<span class="small muted">keine Antworten</span>'}</div></div>`).join('')}</details>` : '';
       if (c.solo) act = judge + `<p class="small" style="margin:0">Diese Runde: ${won.length ? esc(c.names(won)) : 'niemand'}.</p><button class="btn primary" data-act="next">${last ? 'Zur Wertung' : 'Nächste Runde'}</button>`;
-      else act = judge + `<p class="small num" style="margin:0">Diese Runde: ${esc(c.teamName(0))} +${V.res.inc[0]}, ${esc(c.teamName(1))} +${V.res.inc[1]}. Stand im Spiel ${V.itemWins[0]} : ${V.itemWins[1]}.</p><button class="btn primary" data-act="next">${last ? 'Zur Wertung' : 'Nächste Runde'}</button>`;
+      else act = judge + `<p class="small num" style="margin:0">${V.res.team ? shareLine(V.res, c) + '.' : `Diese Runde: ${esc(c.teamName(0))} +${V.res.inc[0]}, ${esc(c.teamName(1))} +${V.res.inc[1]}.`} Stand im Spiel ${V.itemWins[0]} : ${V.itemWins[1]}.</p><button class="btn primary" data-act="next">${last ? 'Zur Wertung' : 'Nächste Runde'}</button>`;
+    } else if (V.phase === 'result' && c.round) {
+      act = `<p class="small num" style="margin:0">${c.solo ? (c.gameLeaders().length ? 'Die meisten Runden: ' + esc(c.names(c.gameLeaders())) + '.' : 'Niemand hat eine Runde gewonnen.') : `Runden in diesem Spiel ${V.itemWins[0]} : ${V.itemWins[1]}.`} Die Punkte sind schon verteilt (1 pro gewonnener Runde). Korrigieren kannst du unten.</p>
+        <button class="btn primary" data-act="award" data-arg="">${V.g < V.games.length - 1 ? 'Weiter zum nächsten Spiel' : 'Zum Ergebnis'}</button>`;
     } else if (V.phase === 'result') {
       const sug = V.itemWins[0] > V.itemWins[1] ? 0 : V.itemWins[1] > V.itemWins[0] ? 1 : null;
       const lead = c.gameLeaders();
@@ -500,12 +517,15 @@
  + (lobby && !x.block && k > 0 ? `<button class="btn sm ghost" data-act="blockSet" data-arg="${k}" aria-label="Ab hier neuer Block mit Pause" title="Ab hier neuer Block mit Pause">${ic('flag')}</button>` : '')
         + (lobby ? `<button class="btn sm ghost" data-act="lineupMove" data-arg="${k}:-1" aria-label="früher" ${k === 0 ? 'disabled' : ''}>${ic('up')}</button><button class="btn sm ghost" data-act="lineupMove" data-arg="${k}:1" aria-label="später" ${k === n - 1 ? 'disabled' : ''}>${ic('down')}</button><button class="btn sm ghost" data-act="lineupRemove" data-arg="${k}" aria-label="${esc(x.title)} entfernen" ${n === 1 ? 'disabled' : ''}>${ic('cross')}</button>` : '');
       const head = x.block ? `<li class="blk" data-k="blk-${k}"><span>${esc(x.block)}</span>${lobby ? `<button class="btn sm ghost" data-act="blockSet" data-arg="${k}" aria-label="Block umbenennen oder entfernen">${ic('edit')}</button>` : ''}</li>` : '';
-      return head + `<li data-k="ag-${x.id || k}" class="${k === V.g && !lobby && V.phase !== 'final' ? 'cur' : ''}"><span class="th">${c.thumb(x)}</span><span>${esc(x.title)}<span class="typ">${esc(TYPE_NAMES[x.type])} · ${x.items.length} ${x.items.length === 1 ? 'Runde' : 'Runden'}</span></span><span class="pts">${res}${pts(k + 1)}</span>${tools ? `<span class="tools">${tools}</span>` : ''}</li>`; }).join('')}</ol>`;
+      return head + `<li data-k="ag-${x.id || k}" class="${k === V.g && !lobby && V.phase !== 'final' ? 'cur' : ''}"><span class="th">${c.thumb(x)}</span><span>${esc(x.title)}<span class="typ">${esc(TYPE_NAMES[x.type])} · ${x.items.length} ${x.items.length === 1 ? 'Runde' : 'Runden'}</span></span><span class="pts">${res}${c.round ? '' : pts(k + 1)}</span>${tools ? `<span class="tools">${tools}</span>` : ''}</li>`; }).join('')}</ol>`;
     const library = lobby && V.library ? `<details ${det('lib')} class="lib"><summary>Spiel hinzufügen</summary><ul>${V.library.map(x => `<li><span class="th">${c.thumb(x)}</span><span><b>${esc(x.title)}</b><span class="typ">${esc(TYPE_NAMES[x.type])} · ${x.n} ${x.n === 1 ? 'Runde' : 'Runden'}</span><span class="small muted">${esc(x.rules)}</span></span><button class="btn sm" data-act="lineupAdd" data-arg="${esc(x.id)}">${ic('plus')} Dazu</button></li>`).join('')}</ul></details>
       <button class="btn sm ghost" data-act="lineupDefault">${ic('reset')} Standard-Ablauf wiederherstellen</button>` : '';
     const themes = `<div class="themes">${Object.entries(V.themes).map(([k, t]) => `<button class="thm" aria-pressed="${k === V.theme}" data-act="theme" data-arg="${k}"><i class="pv" style="background-image:url('${t.img.tv}')"></i><span>${esc(t.label)}</span><small>${esc(t.name)}</small></button>`).join('')}</div>`;
     const jump = V.phase !== 'lobby' ? `<details ${det('jump')}><summary class="small muted">Zu einem Spiel springen</summary><div class="row" style="margin-top:8px">${V.games.map((x, k) => `<button class="btn sm ${k === V.g ? 'primary' : ''}" data-act="jump" data-arg="${k}">${k + 1}</button>`).join('')}</div></details>` : '';
-    const ablauf = `<section class="stack"><h3>Ablauf · ${n} Spiele · ${V.games.reduce((a, _, k) => a + k + 1, 0)} Punkte gesamt</h3>${lobby ? '<p class="small muted" style="margin:0">Stell dir die Show zusammen: Spiele dazunehmen, sortieren, entfernen. Mit dem Stift siehst du alle Fragen und kannst eigene anlegen. Mit der Fahne beginnt ab diesem Spiel ein neuer Block, davor zeigt der Fernseher den Zwischenstand.</p>' : ''}${agenda}${library}${jump}</section>`;
+    const est = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' Min.' : ''}` : `${m} Min.`;
+    const lengths = lobby && V.lengths && V.lengths.length ? `<div class="stack"><span class="small muted">Wie lange soll die Show gehen?</span><div class="modes lens" role="group" aria-label="Showlänge">${V.lengths.map(x => `<button class="btn ${V.length === x.key ? 'primary' : 'ghost'}" data-act="lineupLength" data-arg="${esc(x.key)}" aria-pressed="${V.length === x.key}">${esc(x.label)}<small class="num">${x.games} Spiele${x.key === 'alles' ? ' · ca. ' + est(x.est) : ''}</small></button>`).join('')}</div>
+      <p class="small muted" style="margin:0">Geschätzt mit Zeit zum Reden und Auflösen. Bei mehreren Runden pro Spiel werden die Fragen zufällig gezogen, so ist es nicht jedes Mal dasselbe. Nochmal tippen zieht neu.</p></div>` : '';
+    const ablauf = `<section class="stack"><h3>Ablauf · ${n} Spiele · ${lobby ? 'ca. ' + est(V.estimate || 0) + ' · ' : V.estimate ? 'noch ca. ' + est(V.estimate) + ' · ' : ''}${c.round ? V.games.reduce((a, x) => a + x.items.length, 0) + ' Runden, je 1 Punkt' : V.games.reduce((a, _, k) => a + k + 1, 0) + ' Punkte'}</h3>${lengths}${lobby ? '<p class="small muted" style="margin:0">Stell dir die Show zusammen: Spiele dazunehmen, sortieren, entfernen. Mit dem Stift siehst du alle Fragen und kannst eigene anlegen. Mit der Fahne beginnt ab diesem Spiel ein neuer Block, davor zeigt der Fernseher den Zwischenstand.</p>' : ''}${agenda}${library}${jump}</section>`;
     return `<div><span class="phase">${PHASES[V.phase]}</span><div class="status">${status}</div></div>
       <p class="err" role="alert" style="margin:-10px 0 -10px">${esc(L.error || '')}</p>
       <section class="stack">${act}</section>
