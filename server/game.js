@@ -127,6 +127,13 @@ class Game {
       if (g.id === 'schaetzen' && est) g.items = g.items.map((it, k) => it.q === 'Wie viele Rentiere ziehen den Schlitten, Rudolph mitgezählt?' && est.items[k] ? clone(est.items[k]) : it);
       if (g.id === 'zeitstrahl' && line) g.items.forEach(it => { if (it.q === 'Welches Lied ist am ältesten?') it.q = line.items[0].q; });
     });
+    // „Wer steckt dahinter?“ mit den vier Holzfiguren unverändert im Ablauf: durch „Welcher Film ist das?“ ersetzen (Figuren bleiben als Zusatzspiel)
+    const scenes = this.library.find(g => g.id === 'filmszenen');
+    if (scenes && this.S.phase === 'lobby') this.S.games.forEach((g, k) => {
+      if (g.id === 'figuren' && g.items.length === 4 && g.items.every(it => /^\/assets\/figures\//.test(it.img || ''))) { const n = clone(scenes); if (g.block) n.block = g.block; else delete n.block; this.S.games[k] = n; }
+    });
+    // Zoomen gibt es nicht mehr: alte Einträge decken mit Kacheln auf
+    this.S.games.forEach(g => { if (g.type === 'reveal') g.items.forEach(it => { if (it.mode === 'zoom') it.mode = 'tiles'; delete it.focus; }); });
     if (this.S.g >= this.S.games.length) this.S.g = 0;
     // Der Schlüssel für die Baum-Codes bleibt über Neustarts gleich, damit gedruckte Bäume gültig bleiben
     if (!this.S.huntSeed) this.S.huntSeed = crypto.randomBytes(8).toString('hex');
@@ -470,7 +477,7 @@ class Game {
     const oldImg = lib.icon && g.img === '/assets/games/live.webp';
     // Gespeicherte Abläufe sind Kopien: Spiele ohne eigenes Bild bekommen das Bild aus der Bibliothek
     const img = (oldImg ? null : g.img) || lib.img || null;
-    return { shownRules: this.solo && rulesSolo ? rulesSolo : g.rules, icon: g.icon || (oldImg ? lib.icon : null), img };
+    return { ask: g.ask || lib.ask || null, shownRules: this.solo && rulesSolo ? rulesSolo : g.rules, icon: g.icon || (oldImg ? lib.icon : null), img };
   }
 
   publicGame(g, k, role) {
@@ -907,7 +914,7 @@ function cleanMedia(it, out, need) {
   if (it.video === true || it.video === 'true' || it.video === '1') out.video = true;
   return null;
 }
-const imgPath = v => { v = str(v, 300); return /^\/assets\/[\w\-/.]+$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; };
+const imgPath = v => { v = str(v, 300); return /^\/assets\/[\w\-/.]+$/.test(v) || /^\/u\/[a-f0-9]{16,64}\.jpg$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; };
 function cleanItem(type, it, n) {
   it = it && typeof it === 'object' ? it : {};
   const lbl = `Runde ${n}`, out = {};
@@ -923,7 +930,7 @@ function cleanItem(type, it, n) {
     out.a = it.a === true || it.a === 'true' || it.a === 1 || it.a === '1';
   } else if (type === 'buzz' || type === 'reveal') {
     if (type === 'buzz') { out.q = str(it.q, 200); const e = need(out.q, 'Frage fehlt'); if (e) return e; }
-    else { out.img = imgPath(it.img); const e = need(out.img, 'Bild fehlt'); if (e) return e; out.mode = it.mode === 'zoom' ? 'zoom' : 'tiles'; if (it.focus) out.focus = str(it.focus, 20); }
+    else { out.img = imgPath(it.img); const e = need(out.img, 'Bild fehlt'); if (e) return e; out.mode = it.mode === 'pixel' ? 'pixel' : 'tiles'; }
     out.a = str(it.a, 80); const e = need(out.a, 'Lösung fehlt'); if (e) return e;
   } else if (type === 'estimate') {
     out.q = str(it.q, 200); out.a = num(it.a); out.unit = str(it.unit, 16);

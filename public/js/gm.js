@@ -25,6 +25,7 @@
     applyTheme(V, { fx: true });
     setHTML(rGm, SQV.gmHTML(V, L));
     if (setHTML(rTv, SQV.tvHTML(V, { joinHost: L.joinUrl.replace(/^https?:\/\//, '') }))) SQ.fitTV(rTv);
+    SQ.pixelate(rTv);
   }
   function showError(msg) { L.error = msg || ''; render(); clearTimeout(errTimer); if (msg) errTimer = setTimeout(() => { L.error = ''; render(); }, 4000); }
 
@@ -118,7 +119,7 @@
     if (type === 'music') return media(x, 'der Song, der gespielt wird') + sel('melody', x.yt ? '' : x.melody, 'Oder Spieluhr-Melodie (ohne YouTube)', [['', '– keine –'], ...(V.melodies || []).map(m => [m, MELODY_NAMES[m] || m])]) + optBlock('', x);
     if (type === 'tf') return area('q', x.q, 'Behauptung') + sel('a', String(!!x.a), 'Stimmt das?', [['true', 'Wahr'], ['false', 'Gelogen']]);
     if (type === 'buzz') return area('q', x.q, 'Frage') + inp('a', x.a, 'Lösung (nur du siehst sie)', 'maxlength="80"');
-    if (type === 'reveal') return inp('img', x.img, 'Bild', 'list="ed-imgs" placeholder="/assets/figures/… oder https://…"') + inp('a', x.a, 'Lösung', 'maxlength="80"') + sel('mode', x.mode, 'Aufdecken', [['tiles', 'Kacheln verschwinden'], ['zoom', 'Bild zoomt heraus']]) + (x.focus ? `<input type="hidden" data-f="focus" value="${esc(x.focus)}">` : '');
+    if (type === 'reveal') return `<div class="ef eupl"><span>Bild</span><div class="row">${x.img ? `<img class="ethumb" src="${esc(x.img)}" alt="">` : ''}<input data-f="img" value="${esc(x.img ?? '')}" list="ed-imgs" placeholder="Bild hochladen oder https://… einfügen"><label class="btn sm">${ic('plus')} Hochladen<input type="file" accept="image/*" data-upload hidden></label></div><small class="muted" data-upmsg></small></div>` + inp('a', x.a, 'Lösung', 'maxlength="80"') + sel('mode', x.mode === 'pixel' ? 'pixel' : 'tiles', 'Aufdecken', [['tiles', 'Kacheln verschwinden'], ['pixel', 'Pixel werden feiner']]);
     if (type === 'estimate') return area('q', x.q, 'Frage') + `<div class="eopts">${inp('a', x.a, 'Richtige Zahl', 'inputmode="decimal"')}${inp('unit', x.unit, 'Einheit', 'placeholder="optional" maxlength="16"')}</div>`;
     if (type === 'sort') { const n = Math.max(5, (x.list || []).length);
       return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`
@@ -171,7 +172,7 @@
     const g = V && V.games[k]; if (!g) return;
     Object.assign(ED, { k, type: g.type, items: JSON.parse(JSON.stringify(g.items)) });
     let dlg = document.getElementById('ed');
-    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); dlg.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') fitArea(e.target); }); }
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); dlg.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') fitArea(e.target); }); dlg.addEventListener('change', onUpload); }
     const imgs = [...new Set(V.games.flatMap(x => x.type === 'reveal' ? x.items.map(y => y.img) : x.type === 'quick' ? x.items.flatMap(y => (y.qs || []).map(z => z.img)) : []).filter(Boolean))];
     dlg.innerHTML = `<form method="dialog" class="stack" id="ed-form"><div class="row ehead"><h2>${esc(g.title)}</h2><span class="small muted">${esc(SQV.TYPE_NAMES[g.type])} · Spiel ${k + 1}</span></div>
       <label class="ef"><span>Titel auf dem Fernseher</span><input name="title" maxlength="40" value="${esc(g.title)}"></label>
@@ -183,6 +184,26 @@
       <div class="row efoot"><button type="button" class="btn ghost" data-ed="close">Abbrechen</button><button type="button" class="btn primary" data-ed="save">Speichern</button></div></form>`;
     dlg.showModal();
     renderItems();
+  }
+  /* Eigene Bilder (z. B. Filmstandbilder) vom Gerät hochladen: im Browser auf höchstens 1600 px verkleinern,
+     als JPEG an den Server schicken, der es unter /u/… ablegt. So braucht es keinen fremden Bild-Link. */
+  async function onUpload(e) {
+    const fi = e.target.closest('[data-upload]'); if (!fi || !fi.files || !fi.files[0]) return;
+    const box = fi.closest('.eupl'), msg = box.querySelector('[data-upmsg]'), field = box.querySelector('[data-f="img"]');
+    msg.textContent = 'Lädt hoch …';
+    try {
+      const bmp = await createImageBitmap(fi.files[0]);
+      const sc = Math.min(1, 1600 / bmp.width, 1000 / bmp.height), cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .84));
+      const res = await fetch('/upload', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-Pin': store.get('sq-pin') || '' }, body: blob });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.url) throw new Error(d.error || 'Hochladen hat nicht geklappt');
+      field.value = d.url; msg.textContent = 'Hochgeladen. Speichern nicht vergessen.';
+      let th = box.querySelector('.ethumb'); if (!th) { th = document.createElement('img'); th.className = 'ethumb'; th.alt = ''; field.before(th); } th.src = d.url;
+    } catch (err) { msg.textContent = err.message || 'Hochladen hat nicht geklappt'; }
+    fi.value = '';
   }
   async function onEditorClick(e) {
     const b = e.target.closest('[data-ed]'), dlg = document.getElementById('ed'); if (!b) return;

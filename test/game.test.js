@@ -208,7 +208,7 @@ test('YouTube-Links im Editor: Link-Formen, Zeiten und Fehler', () => {
 
 test('Gespeicherter alter Ablauf bekommt echte Songs, Filme raten, neue Spiele und Blöcke', () => {
   const OLD = 'welt leichte5 lieder wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm'.split(' ');
-  const oldGames = OLD.map(id => { const x = JSON.parse(JSON.stringify(show.games.find(y => y.id === id))); delete x.block; return x; });
+  const oldGames = OLD.map(id => { const x = JSON.parse(JSON.stringify([...show.games, ...show.extra].find(y => y.id === id))); delete x.block; return x; });
   oldGames.find(x => x.id === 'lieder').items = show.extra.find(x => x.id === 'spieluhr').items;
   oldGames.find(x => x.id === 'welt').items[0].q = 'Eigene Frage';
   const g = new Game({ show, themes, state: { players: [], games: oldGames, phase: 'lobby' } });
@@ -637,7 +637,7 @@ test('Editor: Montagsmaler und Wer war\'s? prüfen ihre Felder', () => {
 
 test('Gespeicherter Standard-Ablauf mit 16 Spielen bekommt die neuen Spiele, eigene Fragen bleiben', () => {
   const OLD = 'welt wahr leichte5 lieder filme-raten figuren montagsmaler werwars schaetzen zeitstrahl stopp10 plaetzchen buzzer schlitten turm baumjagd'.split(' ');
-  const oldGames = OLD.map(id => JSON.parse(JSON.stringify(show.games.find(y => y.id === id))));
+  const oldGames = OLD.map(id => JSON.parse(JSON.stringify([...show.games, ...show.extra].find(y => y.id === id))));
   oldGames[0].items[0].q = 'Eigene Frage';
   const g = new Game({ show, themes, state: { players: [], games: oldGames, phase: 'lobby' } });
   assert.deepEqual(g.games.map(x => x.id), show.games.map(x => x.id));
@@ -872,4 +872,23 @@ test('Editor: Vormachen, Plätzchendose und Flunkern prüfen ihre Felder', () =>
   assert.ok(g.act('gm', null, 'gameSave', { k: k('bluff'), items: [{ q: 'In ___ isst man Fisch.', a: '' }] }).error);
   g.act('gm', null, 'gameSave', { k: k('bluff'), items: [{ q: 'In ___ isst man Fisch.', a: 'Polen', acc: 'Polska, Polenland' }] });
   assert.deepEqual(g.games[k('bluff')].items, [{ q: 'In ___ isst man Fisch.', a: 'Polen', acc: ['Polska', 'Polenland'] }]);
+});
+
+test('Bilderrätsel: Figuren im gespeicherten Ablauf werden zu Filmszenen, Zoom wird zu Kacheln, Pixel bleibt', () => {
+  const { cleanItems } = require('../server/game');
+  const games = JSON.parse(JSON.stringify(show.games));
+  const at = games.findIndex(x => x.id === 'filmszenen');
+  const fig = JSON.parse(JSON.stringify(show.extra.find(x => x.id === 'figuren')));
+  fig.items[1].mode = 'zoom'; fig.items[1].focus = '50% 38%'; fig.block = games[at].block;
+  games[at] = fig;
+  const own = { ...JSON.parse(JSON.stringify(fig)), id: 'figuren-2', items: [{ img: '/u/0123456789abcdef0123.jpg', a: 'Eigenes Bild', mode: 'zoom', focus: '1% 1%' }] };
+  games.push(own);
+  const g = new Game({ show, themes, state: { players: [], games, phase: 'lobby' } });
+  assert.equal(g.games[at].id, 'filmszenen');
+  assert.equal(g.games[at].block, show.games[at].block);
+  const mine = g.games.find(x => x.id === 'figuren-2');
+  assert.equal(mine.items[0].mode, 'tiles'); assert.equal(mine.items[0].focus, undefined);
+  assert.equal(cleanItems('reveal', [{ img: '/u/0123456789abcdef0123.jpg', a: 'X', mode: 'pixel' }])[0].mode, 'pixel');
+  assert.equal(cleanItems('reveal', [{ img: '/assets/a.webp', a: 'X', mode: 'zoom' }])[0].mode, 'tiles');
+  assert.ok(cleanItems('reveal', [{ img: '/u/../x.jpg', a: 'X' }]).error);
 });

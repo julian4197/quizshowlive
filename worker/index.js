@@ -35,7 +35,22 @@ export class Room extends DurableObject {
   }
 
   async fetch(request) {
-    this.origin = new URL(request.url).origin;
+    const url = new URL(request.url);
+    this.origin = url.origin;
+    // Eigene Bilder aus dem Spielleiter: im Speicher des Durable Objects, je Bild ein Eintrag
+    if (url.pathname === '/upload' && request.method === 'POST') {
+      if (!this.env.GM_PIN || request.headers.get('X-Pin') !== String(this.env.GM_PIN)) return Response.json({ error: 'Falsche PIN' }, { status: 403 });
+      const b = new Uint8Array(await request.arrayBuffer());
+      if (b.length < 100 || b.length > 1900000 || b[0] !== 0xFF || b[1] !== 0xD8) return Response.json({ error: 'Bitte ein Bild wählen (höchstens 1,9 MB)' }, { status: 400 });
+      const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 32);
+      await this.ctx.storage.put('img:' + h, b);
+      return Response.json({ url: `/u/${h}.jpg` });
+    }
+    const m = url.pathname.match(/^\/u\/([a-f0-9]{16,64})\.jpg$/);
+    if (m) {
+      const b = await this.ctx.storage.get('img:' + m[1]);
+      return b ? new Response(b, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=2592000, immutable' } }) : new Response('Bild nicht gefunden', { status: 404 });
+    }
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Erwartet WebSocket', { status: 426 });
     if (!this.env.GM_PIN) console.warn('GM_PIN ist nicht gesetzt: npx wrangler secret put GM_PIN');
     const [client, server] = Object.values(new WebSocketPair());
@@ -54,7 +69,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const room = () => env.ROOM.get(env.ROOM.idFromName('main'));
-    if (url.pathname === '/ws') return room().fetch(request);
+    if (url.pathname === '/ws' || url.pathname === '/upload' || url.pathname.startsWith('/u/')) return room().fetch(request);
     if (url.pathname === '/info.json') {
       const showId = env.SHOW && SHOWS[env.SHOW] ? env.SHOW : 'weihnachten';
       return Response.json({ joinUrl: url.origin + '/play', title: SHOWS[showId].title });

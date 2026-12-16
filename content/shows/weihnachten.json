@@ -322,35 +322,48 @@
     },
     {
       "type": "reveal",
-      "title": "Wer steckt dahinter?",
+      "title": "Welcher Film ist das?",
       "cat": "Bilderrätsel",
-      "rules": "Das Bild deckt sich Stück für Stück auf. Wer die Figur erkennt, buzzert und antwortet laut. Je früher, desto mutiger.",
+      "ask": "Aus welchem Film ist diese Szene?",
+      "rules": "Eine berühmte Szene aus einem Weihnachtsfilm deckt sich Quadrat für Quadrat auf. Wer den Film erkennt, buzzert und sagt ihn laut. Je früher, desto mutiger.",
       "items": [
         {
-          "img": "/assets/figures/schneemann.webp",
-          "a": "Der Schneemann",
+          "img": "/assets/szenen/szene-1.webp",
+          "a": "Kevin – Allein zu Haus",
           "mode": "tiles"
         },
         {
-          "img": "/assets/figures/nussknacker.webp",
-          "a": "Der Nussknacker",
-          "mode": "zoom",
-          "focus": "50% 38%"
+          "img": "/assets/szenen/szene-2.webp",
+          "a": "Schöne Bescherung",
+          "mode": "pixel"
         },
         {
-          "img": "/assets/figures/weihnachtsmann.webp",
-          "a": "Der Weihnachtsmann",
+          "img": "/assets/szenen/szene-3.webp",
+          "a": "Drei Haselnüsse für Aschenbrödel",
           "mode": "tiles"
         },
         {
-          "img": "/assets/figures/engel.webp",
-          "a": "Der Weihnachtsengel",
-          "mode": "zoom",
-          "focus": "50% 32%"
+          "img": "/assets/szenen/szene-4.webp",
+          "a": "Der Polarexpress",
+          "mode": "pixel"
+        },
+        {
+          "img": "/assets/szenen/szene-5.webp",
+          "a": "Buddy – Der Weihnachtself",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/szenen/szene-6.webp",
+          "a": "Der Grinch",
+          "mode": "pixel"
+        },
+        {
+          "img": "/assets/szenen/szene-7.webp",
+          "a": "Tatsächlich … Liebe",
+          "mode": "tiles"
         }
       ],
-      "img": "/assets/games/figuren.webp",
-      "id": "figuren"
+      "id": "filmszenen"
     },
     {
       "id": "montagsmaler",
@@ -899,6 +912,36 @@
       ],
       "img": "/assets/games/einpacken.webp",
       "icon": "gift"
+    },
+    {
+      "type": "reveal",
+      "title": "Wer steckt dahinter?",
+      "cat": "Bilderrätsel",
+      "rules": "Das Bild deckt sich Stück für Stück auf. Wer die Figur erkennt, buzzert und antwortet laut. Je früher, desto mutiger.",
+      "items": [
+        {
+          "img": "/assets/figures/schneemann.webp",
+          "a": "Der Schneemann",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/figures/nussknacker.webp",
+          "a": "Der Nussknacker",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/figures/weihnachtsmann.webp",
+          "a": "Der Weihnachtsmann",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/figures/engel.webp",
+          "a": "Der Weihnachtsengel",
+          "mode": "tiles"
+        }
+      ],
+      "img": "/assets/games/figuren.webp",
+      "id": "figuren"
     }
   ]
 }
