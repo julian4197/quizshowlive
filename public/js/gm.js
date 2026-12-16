@@ -120,6 +120,7 @@
   function itemFields(type, x) {
     if (NO_FIELDS[type]) return '';
     if (type === 'mc') return area('q', x.q, 'Frage oder Filmzitat') + media(x, 'optional, z. B. Filmausschnitt oder Filmmusik') + optBlock('', x) + (x.img ? `<input type="hidden" data-f="img" value="${esc(x.img)}">` : '');
+    if (type === 'music' && x.audio) return `<p class="small muted" style="margin:0">Fester Liedermix-Clip (${esc(x.audio.split('/').pop())}, ${esc(x.secs || '')} s). Hier lassen sich nur die Antworten ändern.</p><input type="hidden" data-f="audio" value="${esc(x.audio)}"><input type="hidden" data-f="secs" value="${esc(x.secs || '')}">` + optBlock('', x);
     if (type === 'music') return media(x, 'der Song, der gespielt wird') + sel('melody', x.yt ? '' : x.melody, 'Oder Spieluhr-Melodie (ohne YouTube)', [['', '– keine –'], ...(V.melodies || []).map(m => [m, MELODY_NAMES[m] || m])]) + optBlock('', x);
     if (type === 'tf') return area('q', x.q, 'Behauptung') + sel('a', String(!!x.a), 'Stimmt das?', [['true', 'Wahr'], ['false', 'Gelogen']]);
     if (type === 'buzz') return area('q', x.q, 'Frage') + inp('a', x.a, 'Lösung (nur du siehst sie)', 'maxlength="80"');

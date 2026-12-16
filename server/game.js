@@ -871,6 +871,12 @@ const GM = {
       this.S.musicUntil = this.now() + (end - start) * 1000 + 1500;
       return { ok: true, media: { yt: it.yt, start, end, video: !!it.video, key: `${this.S.g}-${this.S.i}` } };
     }
+    // Liedermix und eigene Aufnahmen: Audiodatei aus /assets, läuft direkt im Fernseher-Browser
+    if (it.audio && type === 'music') {
+      const secs = Number(it.secs) > 0 ? Number(it.secs) : 25;
+      this.S.musicUntil = this.now() + secs * 1000 + 800;
+      return { ok: true, media: { audio: it.audio, secs, key: `${this.S.g}-${this.S.i}` } };
+    }
     if (type !== 'music' || !MELODIES[it.melody]) return { error: 'Keine Melodie' };
     this.S.musicUntil = this.now() + melodyMs(it.melody);
     return { ok: true, melody: it.melody };
@@ -1021,6 +1027,7 @@ function cleanMedia(it, out, need) {
   if (it.video === true || it.video === 'true' || it.video === '1') out.video = true;
   return null;
 }
+const audioPath = v => { v = str(v, 300); return /^\/assets\/[\w\-/.]+\.(mp3|m4a|ogg|wav)$/.test(v) ? v : ''; };
 const imgPath = v => { v = str(v, 300); return /^\/assets\/[\w\-/.]+$/.test(v) || /^\/u\/[a-f0-9]{16,64}\.jpg$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; };
 function cleanItem(type, it, n) {
   it = it && typeof it === 'object' ? it : {};
@@ -1029,6 +1036,7 @@ function cleanItem(type, it, n) {
   if (type === 'mc' || type === 'music') {
     const me = cleanMedia(it, out, need); if (me) return me;
     if (type === 'mc') { out.q = str(it.q, 200); const e = need(out.q, 'Frage fehlt'); if (e) return e; const img = imgPath(it.img); if (img) out.img = img; }
+    else if (!out.yt && audioPath(it.audio)) { out.audio = audioPath(it.audio); const n = Number(it.secs); out.secs = Number.isFinite(n) && n > 0 ? Math.min(600, Math.round(n * 10) / 10) : 25; }
     else if (!out.yt) { out.melody = String(it.melody || ''); const e = need(MELODIES[out.melody], 'YouTube-Link eintragen oder Spieluhr-Melodie auswählen'); if (e) return e; }
     const o = opts(it.o, lbl); if (o.error) return o; out.o = o;
     out.a = Number(it.a); const e = need(Number.isInteger(out.a) && out.a >= 0 && out.a < o.length, 'richtige Antwort wählen'); if (e) return e;
