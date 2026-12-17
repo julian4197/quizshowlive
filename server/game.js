@@ -481,10 +481,20 @@ class Game {
     const opts = [{ t: cap(str(it.a, 60)), truth: true, by: [] }];
     ids.forEach(id => { const t = Bl.fakes[id], same = opts.find(o => !o.truth && norm(o.t) === norm(t)); if (same) same.by.push(id); else opts.push({ t: cap(t), by: [id] }); });
     // Viele Leute: höchstens BLUFF_MAX Antworten. Wessen Flunkerei schon mal gezeigt wurde, kommt seltener dran.
+    // Teammodus: die Plätze werden nach Teamgröße geteilt (gleich große Teams: gleich viele Flunkereien),
+    // damit kein Team mehr Chancen zum Reinlegen bekommt, nur weil beim Weglassen zufällig das andere traf.
     let list = opts;
-    if (opts.length > BLUFF_MAX) { const used = S.bluffShown || (S.bluffShown = []), fakes = shuffle(opts.slice(1));
+    if (opts.length > BLUFF_MAX) { const used = S.bluffShown || (S.bluffShown = []), fakes = shuffle(opts.slice(1)), slots = BLUFF_MAX - 1;
       const fresh = o => o.by.some(id => !used.includes(id)); fakes.sort((a, b) => fresh(b) - fresh(a));
-      list = [opts[0], ...fakes.slice(0, BLUFF_MAX - 1)]; Bl.hidden = fakes.slice(BLUFF_MAX - 1).reduce((a, o) => a.concat(o.by), []); }
+      let pick;
+      if (this.solo) pick = fakes.slice(0, slots);
+      else {
+        const size = [0, 1].map(t => this.joined().filter(p => p.team === t).length), all = size[0] + size[1] || 1;
+        const q0 = Math.round(slots * size[0] / all), quota = [q0, slots - q0], took = [0, 0];
+        const teams = o => [...new Set(o.by.map(id => (this.player(id) || {}).team).filter(t => t === 0 || t === 1))];
+        pick = fakes.filter(o => { const ts = teams(o); if (!ts.length || ts.some(t => took[t] >= quota[t])) return false; ts.forEach(t => took[t]++); return true; });
+      }
+      list = [opts[0], ...pick]; Bl.hidden = fakes.filter(o => !pick.includes(o)).reduce((a, o) => a.concat(o.by), []); }
     list.forEach(o => o.by.forEach(id => { const used = S.bluffShown || (S.bluffShown = []); if (!used.includes(id)) used.push(id); }));
     Bl.opts = shuffle(list); Bl.stage = 'vote'; S.ans = {}; S.playStart = this.now();
   }

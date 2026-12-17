@@ -1041,10 +1041,22 @@ test('Flunkern mit 15 Leuten: alle Flunkereien kommen auf Fernseher und Handys, 
   Bl = g.S.bluff;
   assert.equal(Bl.opts.length, BLUFF_MAX);
   assert.equal(Bl.hidden.length, N - (BLUFF_MAX - 1));
+  // Teams bekommen beim Weglassen gleich viele Plätze (13 gegen 12 Leute: 10 gegen 10 Flunkereien)
+  const per = B => [0, 1].map(t => B.opts.filter(o => !o.truth && o.by.some(id => g.player(id).team === t)).length);
+  assert.deepEqual(per(Bl), [10, 10]);
   const hidden = Bl.hidden.slice();
   g.act('gm', null, 'reveal'); g.act('gm', null, 'next');
   P.forEach((p, k) => g.act('player', p.id, 'bluffWrite', 'Andere Flunkerei ' + k));
   assert.ok(hidden.every(id => g.S.bluff.opts.some(o => o.by.includes(id))));
+  assert.deepEqual(per(g.S.bluff), [10, 10]);
+  // Ein Team schreibt lauter gleiche Flunkereien: das andere Team bekommt trotzdem nicht mehr als seinen Anteil
+  t = 1; g = new Game({ show, themes, now: () => t });
+  g.act('gm', null, 'lineupLength', 'alles');
+  P = Array.from({ length: 40 }, (_, k) => g.join(null, 'P' + k, k % 2).player);
+  start(g); toGame(g, 'bluff');
+  P.forEach((p, k) => g.act('player', p.id, 'bluffWrite', p.team === 0 ? 'Flunkerei Nummer ' + k : 'Alle gleich'));
+  assert.deepEqual(per(g.S.bluff), [10, 1]);
+  assert.equal(g.S.bluff.hidden.length, 10);
 });
 
 test('Wechsel-Spiele: mit 15 Leuten kommt über Malen, Emojis und Vormachen jede Person dran, die Teams gleich oft', () => {
