@@ -113,7 +113,10 @@
     move(arg) { const [k, d] = arg.split(':').map(Number); const o = L.sort; const j = k + d; if (j < 0 || j >= o.length) return; [o[k], o[j]] = [o[j], o[k]]; render(); },
     sortSend() { send('sort', L.sort.slice()); },
     buzz() { haptic(80); send('buzz'); },
-    tap() { if (now() - V.playStart > V.consts.TAP_MS) return; L.taps++; haptic(8); render(); },
+    tap() { const e = now() - V.playStart; if (e > V.consts.TAP_MS) return;
+      // gleicher Riegel wie auf dem Server, damit Handy und Fernseher dieselbe Zahl zeigen
+      if (V.consts.TAP_RATE && L.taps >= Math.ceil(Math.max(0, e) / 1000 * V.consts.TAP_RATE) + 2) return;
+      L.taps++; haptic(8); render(); },
     quick(arg) { const [k, v] = arg.split(':').map(Number); if (L.quick[k] !== undefined) return; L.quick[k] = v; haptic(20); render(); send('quick', { k, v }); },
     async quickText(arg) { const k = Number(arg), el = document.getElementById('qa-' + k), v = el ? el.value.trim() : '';
       if (!v) { L.error = 'Bitte eine Antwort eintippen.'; render(); return; }

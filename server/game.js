@@ -38,7 +38,9 @@ const MIRROR_TYPES = ['mc', 'music', 'tf', 'estimate', 'sort', 'quick', 'who', '
 const HOP_TYPES = ['mc', 'music', 'tf', 'quick', 'who', 'bluff', 'bet'];
 const krampusKinds = type => !type || type === 'hunt' ? [] : [...(MIRROR_TYPES.includes(type) ? ['mirror'] : []), ...(HOP_TYPES.includes(type) ? ['hop'] : [])];
 const TAP_GRACE_MS = 800;
-const MAX_TAPS_PER_SEC = 25;
+// Nur ein Riegel gegen Schummeln per Skript: mit mehreren Fingern trommeln schafft man locker über 25 pro Sekunde,
+// deshalb großzügig (vorher 25, dann blieb die Wertung bei 252 stehen, obwohl auf dem Handy weitergezählt wurde)
+const MAX_TAPS_PER_SEC = 60;
 const MAX_PLAYERS = 40;
 // Baum-Jagd: Mini-Bäume mit Nummer und geheimem Code unter dem Fuß
 const HUNT_LOCK_MS = 8000; // nach falschem Code kurz warten, damit niemand Codes durchprobiert
@@ -690,7 +692,7 @@ class Game {
       itemWins: S.itemWins, playStart: S.playStart, pauseAt: S.pauseAt, paused: S.paused,
       taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil, fireAt: S.fireAt,
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
-      consts: { REVEAL_MS, TAP_MS, QUICK_SECS },
+      consts: { REVEAL_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
       // Lieder: welcher Ausschnitt schon lief (0 = noch keiner) und wie lang die Ausschnitte sind
       mstage: S.mstage || 0, stages: this.game && staged(this.game, this.item) ? MUSIC_STAGES : null,
       hunt: S.hunt ? { target: S.hunt.target, delays: S.hunt.delays, winner: S.hunt.winner || null } : null,

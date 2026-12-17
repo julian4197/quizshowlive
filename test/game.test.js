@@ -153,7 +153,7 @@ test('Schnell-Tippen: Zähler gedeckelt, nach Ablauf zählt nichts mehr', () => 
   toGame(g, 'tap');
   clock.add(2000);
   g.act('player', a.id, 'tap', 9999);
-  assert.ok(g.S.taps[a.id] <= 52, 'Deckel bei 25 pro Sekunde');
+  assert.ok(g.S.taps[a.id] <= 122, 'Deckel bei 60 pro Sekunde');
   g.act('player', b.id, 'tap', 20);
   clock.add(10000);
   assert.ok(g.act('player', b.id, 'tap', 80).error);
@@ -477,6 +477,18 @@ test('Plätzchen-Alarm: alle zu früh, dann gewinnt niemand', () => {
   g.act('gm', null, 'reveal');
   assert.deepEqual(g.S.res.inc, [0, 0]);
   assert.equal(g.S.res.answer, 'niemand');
+});
+
+test('Schlitten anschieben: wer mit mehreren Fingern über 25 pro Sekunde trommelt, wird voll gezählt (nicht bei 252 stehen)', () => {
+  const { g, a, b, clock } = setup();
+  toGame(g, 'tap');
+  // 40 Tipper pro Sekunde, alle 150 ms meldet das Handy den Zwischenstand
+  for (let t = 150; t <= 10000; t += 150) { clock.add(150); g.act('player', a.id, 'tap', Math.floor(t / 1000 * 40)); }
+  clock.add(300); g.act('player', a.id, 'tap', 400);
+  assert.equal(g.S.taps[a.id], 400);
+  g.act('player', b.id, 'tap', 0);
+  g.act('gm', null, 'reveal');
+  assert.equal(g.S.res.answer, 'Mia · 400× getippt');
 });
 
 test('Schneekugel: Schütteln zählt wie Tippen, aber gedeckelt', () => {
