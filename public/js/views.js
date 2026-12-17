@@ -5,7 +5,7 @@
   const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react'];
   const PUSH_TYPES = ['tap', 'shake'];
   const BUZZ_TYPES = ['buzz', 'reveal', 'draw', 'act'];
-  const TYPE_NAMES = {act:'Vormachen',bet:'Plätzchen setzen',bluff:'Flunkern',draw:'Montagsmaler',who:'Wer war\'s?',hunt:'Baum-Jagd',music:'Musik erraten',reveal:'Bilderrätsel',mc:'Multiple Choice',tf:'Wahr oder gelogen',buzz:'Buzzer-Frage',estimate:'Schätzfrage',stop10:'Stopp bei 10',sort:'Zeitstrahl',tap:'Schnell-Tippen',live:'Live-Aufgabe',quick:'Schnellrunde',react:'Reaktion',shake:'Schütteln'};
+  const TYPE_NAMES = {act:'Vormachen',bet:'Plätzchen setzen',bluff:'Flunkern',draw:'Montagsmaler',who:'Wer war\'s?',hunt:'Baum-Jagd',music:'Musik erraten',reveal:'Bilderrätsel',mc:'Multiple Choice',tf:'Wahr oder gelogen',buzz:'Buzzer-Frage',estimate:'Schätzfrage',stop10:'Stopp bei 10',sort:'Zeitstrahl',tap:'Schnell-Tippen',live:'Live-Aufgabe',quick:'Schnellrunde',react:'Reaktion',search:'Tannenbaum suchen',shake:'Schütteln'};
   const PHASES = {break:'Pause',lobby:'Lobby',intro:'Spielkarte',play:'Spielphase',reveal:'Auflösung',result:'Wertung',final:'Finale'};
   // Vormach-Runde: Name, Symbol, was die Person tut, was die anderen raten, Anleitung fürs Handy
   const HOW = {
@@ -114,7 +114,7 @@
     const w = R.inc[0] && !R.inc[1] ? 0 : R.inc[1] && !R.inc[0] ? 1 : null;
     return `<span class="nw">${one(0)}</span> · <span class="nw">${one(1)}</span>${w !== null ? ` · <span class="nw">Runde an ${esc(c.teamName(w))}</span>` : R.inc[0] ? ' · Gleichstand' : ''}`; }
   // Beschriftung vor dem Ergebnis: bei Geschick-Spielen der Name des Siegers, sonst die Lösung
-  const solLabel = t => t === 'live' || t === 'who' ? '' : t === 'react' || t === 'tap' || t === 'shake' ? 'Gewonnen hat: ' : t === 'bluff' ? 'Die Wahrheit: ' : 'Lösung: ';
+  const solLabel = t => t === 'live' || t === 'who' ? '' : t === 'react' || t === 'search' || t === 'tap' || t === 'shake' ? 'Gewonnen hat: ' : t === 'bluff' ? 'Die Wahrheit: ' : 'Lösung: ';
   // Zeichnung aus Strichen (Raster 0 bis 200) als SVG
   const drawSVG = st => `<svg class="drw" viewBox="0 0 200 200" aria-hidden="true">${(st || []).map(x => `<polyline points="${x.map(Number).join(' ')}"/>`).join('')}</svg>`;
   function scorebar(V, c) {
@@ -204,6 +204,13 @@
           main = `<span class="pill num" data-k="qk-${q.k}">Frage ${q.k + 1} von ${q.n}</span>${x.img && !W.SQ.badImg.has(x.img) ? `<div class="qimg" data-k="qi-${q.k}"><img src="${esc(x.img)}" alt="" onerror="SQ.badImg.add(this.getAttribute('src'));this.parentNode.style.display='none'"></div>` : ''}<p class="q" data-k="qq-${q.k}">${esc(x.q)}</p>`
             + (x.draw ? `<div class="drawhint">${ic('edit')}<span>Jetzt auf dem Handy malen!</span></div>` : x.o ? `<div class="opts">${x.o.map((o, k) => `<div class="opt"><span class="L">${'ABCD'[k]}</span>${esc(o)}</div>`).join('')}</div>` : `<p class="sub">Antwort ins Handy tippen</p>`)
             + `<p class="sub num">${q.n1} von ${c.joined.length} haben geantwortet</p>`; } }
+      else if (g.type === 'search') { const Se = V.search || {}, F = Se.found || [], sec = ms => (ms / 1000).toFixed(1).replace('.', ',');
+        // Der Wald auf dem Fernseher ist nur Kulisse (jedes Handy hat die Zahlen anders verteilt). Bei der Auflösung leuchtet die gesuchte Zahl.
+        const forest = `<div class="forest tvf" data-forest="tv-${V.g}-${V.i}-${V.playStart}" data-n="${Se.n || 100}" data-mode="${rev ? 'reveal' : 'deco'}" data-target="${Se.target || (R && R.target) || ''}" aria-hidden="true"></div>`;
+        main = rev ? `<div class="srch">${forest}<div class="srch-side"><p class="sub">Gesucht war</p><div class="treeno disp">${Se.target || (R && R.target) || '?'}</div></div></div>`
+          : `<div class="srch">${forest}<div class="srch-side"><p class="sub">Findet den Baum mit der Zahl</p><div class="treeno disp" data-k="sn-${Se.target}" data-flame="#FF8A3D" data-flame-h="l">${Se.target || '?'}</div>`
+            + `<ol class="srch-found">${F.slice(0, 6).map((x, k) => { const q = c.player(x.id); return q ? `<li data-k="sf-${x.id}" style="--c:${c.pc(q)}"><span class="rk num">${k + 1}</span><span class="dot" style="background:${c.pc(q)}">${c.pi(q)}</span><b>${esc(q.name)}</b><span class="num">${sec(x.ms)} s</span></li>` : ''; }).join('')}</ol>`
+            + `<p class="sub num">${F.length} von ${c.joined.length} haben ihn gefunden</p></div></div>`; }
       else if (g.type === 'react') {
         if (rev) main = `<h1 class="disp h-l">${esc(g.title)}</h1>`;
         else if (c.fired()) main = `<div class="react go" data-k="go">${ic('react')}<span class="disp">Jetzt!</span></div><p class="sub num">${c.answeredCount().replace('geantwortet', 'gedrückt')}</p>`;
@@ -267,7 +274,7 @@
           const est = listed.filter(p => typeof R.players[p.id].val === 'number').sort((a, b) => Math.abs(R.players[a.id].val - it.a) - Math.abs(R.players[b.id].val - it.a));
           main += `<ol class="estl${est.length > 8 ? ' two' : ''}">${est.map(p => { const r = R.players[p.id]; return `<li class="${r.ok ? 'win' : ''}"><span class="dot" style="background:${c.pc(p)}">${c.pi(p)}</span><b>${esc(p.name)}</b><span class="num">${esc(r.text)}</span></li>`; }).join('')}</ol>` + noneLine();
         } else if (!R.live && !PUSH_TYPES.includes(g.type) && g.type !== 'bet' && g.type !== 'bluff') {
-          const winLbl = ['who','hunt','estimate','stop10','tap','shake','sort','react'].includes(g.type) ? 'Rundensieg' : 'Richtig';
+          const winLbl = ['who','hunt','estimate','stop10','tap','shake','sort','react','search'].includes(g.type) ? 'Rundensieg' : 'Richtig';
           // 5 Leichte: jede Frage gibt einen Punkt
           if (g.type === 'quick' && R.award && !c.solo) main += `<p class="sub num">Punkte dieser Runde: ${[0, 1].map(t => `<span class="nw">${esc(c.teamName(t))} +${R.inc[t] || 0}</span>`).join(' · ')}</p>`;
           // Wer im Teammodus vormacht oder malt, rät nicht mit: kein „Daneben“, nur das Symbol
@@ -410,6 +417,11 @@
           + (x.draw ? `<div class="pad" data-k="pad-${V.g}-${V.i}-${q.k}"><canvas id="drawpad" width="600" height="600" aria-label="Zeichenfläche"></canvas></div><p class="err" role="alert">${esc(L.error || '')}</p><div class="row padbtns"><button class="pbtn" data-act="drawClear">${ic('reset')} Neu</button><button class="pbtn primary" data-act="drawSend" data-arg="${q.k}">Abschicken</button></div>`
           : x.o ? hop(x.o.length).map(k => `<button class="pbtn" data-act="quick" data-arg="${q.k}:${k}"><span class="L">${'ABCD'[k]}</span>${esc(x.o[k])}</button>`).join('')
             : `<input id="qa-${q.k}" class="pin" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" maxlength="60" placeholder="Deine Antwort"><p class="err" role="alert">${esc(L.error || '')}</p><button class="pbtn primary" data-act="quickText" data-arg="${q.k}">Abschicken</button>`); }
+      else if (g.type === 'search') { const Se = V.search || {}, mineN = Object.keys(Se.mine || {}).length;
+        // Gefunden: erst die Gold-Animation im Wald zu Ende spielen lassen, dann die Bestätigung
+        if (done && !(L.foundAt && performance.now() - L.foundAt < 1800)) { const ms = typeof mine === 'number' ? mine : 0;
+          b = waitBox('Gefunden!', `${(ms / 1000).toFixed(1).replace('.', ',')} s · ${mineN === 1 ? '1 Baum' : mineN + ' Bäume'} gedreht. Gleich kommt die Auflösung.`); }
+        else b = `<div class="srch-ph"><p class="srch-ask">Finde die <b class="disp num">${Se.target || '?'}</b></p><div class="forest phf" data-forest="ph-${V.g}-${V.i}-${V.playStart}" data-n="${Se.n || 100}" data-mode="play" data-gap="${Se.gap ?? 100}" data-target="${Se.target || ''}"></div><p class="muted small srch-hint">Baum antippen zum Umdrehen. Nach jedem Baum kurz warten.</p></div>`; }
       else if (g.type === 'react') b = c.fired() ? `<button class="reactbtn go" data-act="react">Jetzt!</button>` : `<button class="reactbtn wait" data-act="react">Warten …<span>Erst bei „Jetzt!“ drücken</span></button>`;
       else if (g.type === 'shake') { const left = V.consts.TAP_MS - c.elapsed(), n = Math.max(L.taps || 0, V.taps[p.id] || 0);
         b = left > 0 ? `<p class="ph-q center num">Noch ${Math.ceil(left / 1000)} Sekunden</p>${L.motion === 'ask' ? `<button class="shaker" style="--c:${col}" data-act="motion">${ic('shake')}<b class="num">${n}</b><span>Erst hier tippen, dann schütteln!</span></button>` : `<div class="shaker" style="--c:${col}">${ic('shake')}<b class="num">${n}</b><span>${L.motion === 'off' ? 'Kein Bewegungssensor. Tippe stattdessen unten.' : 'Schütteln!'}</span></div>`}${L.motion === 'off' ? `<button class="tapper" style="--c:${col}" data-act="tap">Tippen<span class="num">${n}</span></button>` : ''}`
@@ -460,6 +472,7 @@
       if (g.type === 'mc' || g.type === 'music') s = it.o[it.a]; else if (g.type === 'reveal' || g.type === 'buzz') s = it.a; else if (g.type === 'tf') s = it.a ? 'Wahr' : 'Gelogen';
       else if (g.type === 'estimate') s = `${fmt(it.a)} ${it.unit || ''}`; else if (g.type === 'sort') s = it.list.join(' → ');
       else if (g.type === 'stop10') s = 'Wer am nächsten an 10,00 s stoppt'; else if (g.type === 'tap') s = 'Wer am häufigsten tippt'; else if (g.type === 'shake') s = 'Wer am häufigsten schüttelt';
+      else if (g.type === 'search') s = `Zahl ${(V.search || {}).target || '?'} · wer sie zuerst unter einem Baum findet`;
       else if (g.type === 'react') s = c.fired() ? 'Signal ist raus: wer am schnellsten drückt' : 'Wartet auf das Signal …';
       else if (g.type === 'draw') s = `${it.a} · es malt ${(c.painter() || {}).name || 'niemand'}`;
       else if (g.type === 'act') s = `${it.how === 'mix' && it.b ? `Text: ${it.a} · Melodie: ${it.b}` : it.a} · ${howOf(it).label} · es macht vor: ${(c.painter() || {}).name || 'niemand'}`;
@@ -472,7 +485,8 @@
     const ansList = () => `<ul class="answers">${J.map(p => { const v = V.ans[p.id]; let t = v === undefined ? 'wartet' : 'abgegeben';
         if (PUSH_TYPES.includes(g.type)) t = (V.taps[p.id] || 0) + '×';
         if (g.type === 'quick') t = v ? Object.keys(v).length + ' beantwortet' : 'wartet';
-        if (g.type === 'react') t = v === undefined ? 'wartet' : v < 0 ? 'zu früh' : v + ' ms'; if (BUZZ_TYPES.includes(g.type)) t = V.draw && V.draw.painter === p.id ? (g.type === 'act' ? 'macht vor' : 'malt') : V.buzz === p.id ? 'hat gebuzzert' : V.locked.includes(p.id) ? 'gesperrt' : '–';
+        if (g.type === 'react') t = v === undefined ? 'wartet' : v < 0 ? 'zu früh' : v + ' ms';
+        if (g.type === 'search') t = v === undefined ? 'sucht' : 'gefunden · ' + (v / 1000).toFixed(1).replace('.', ',') + ' s'; if (BUZZ_TYPES.includes(g.type)) t = V.draw && V.draw.painter === p.id ? (g.type === 'act' ? 'macht vor' : 'malt') : V.buzz === p.id ? 'hat gebuzzert' : V.locked.includes(p.id) ? 'gesperrt' : '–';
         return `<li><span><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}${p.online ? '' : ' <span class="small off">offline</span>'}</span><span class="muted num">${t}</span></li>`; }).join('') || '<li><span class="muted">Noch keine Spieler</span></li>'}</ul>`;
     if (V.phase === 'lobby') {
       act = `<div class="stack"><div class="modes" role="group" aria-label="Spielmodus"><button class="btn ${c.solo ? 'ghost' : 'primary'}" data-act="mode" data-arg="teams" aria-pressed="${!c.solo}">Zwei Teams</button><button class="btn ${c.solo ? 'primary' : 'ghost'}" data-act="mode" data-arg="solo" aria-pressed="${c.solo}">Jeder gegen jeden</button></div>
@@ -522,7 +536,7 @@
       else if (g.type === 'quick') { const q = c.quickAt(), lastQ = q.k >= q.n - 1;
         act = solution() + `<p class="small num" style="margin:0"><b>Frage ${q.k + 1} von ${q.n}</b> · ${q.n1} von ${J.length} haben geantwortet. Die Zeit läuft nicht ab, du schaltest weiter.</p>`
           + `<button class="btn primary" data-act="quickNext">${lastQ ? 'Frage schließen und auflösen' : `Frage schließen, weiter zu Frage ${q.k + 2}`}</button>` + ansList(); }
-      else if (PUSH_TYPES.includes(g.type) || g.type === 'react') act = solution() + ansList() + `<button class="btn primary" data-act="reveal">Ergebnis zeigen</button>`;
+      else if (PUSH_TYPES.includes(g.type) || g.type === 'react' || g.type === 'search') act = solution() + ansList() + `<button class="btn primary" data-act="reveal">Ergebnis zeigen</button>`;
       else act = solution() + (g.type === 'mc' && it.yt ? playBtn() : '') + `<p class="small muted num" style="margin:0">${c.answeredCount()}</p>` + ansList() + `<button class="btn primary" data-act="reveal">Antworten schließen und auflösen</button>`;
     } else if (V.phase === 'reveal') {
       const last = V.i >= g.items.length - 1;

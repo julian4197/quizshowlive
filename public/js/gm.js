@@ -98,7 +98,7 @@
   /* ---------- Fragen-Editor ----------
      Eigenes Fenster außerhalb der Live-Ansicht, damit Server-Updates beim Tippen nichts überschreiben. */
   const MELODY_NAMES = { jingle: 'Jingle Bells', stille: 'Stille Nacht', morgen: 'Morgen kommt der Weihnachtsmann' };
-  const NO_FIELDS = { stop10: 'Stopp bei 10 braucht keine Fragen. Jede Runde ist ein neuer Versuch.', tap: 'Schnell-Tippen braucht keine Fragen. Jede Runde ist ein neues Rennen.', shake: 'Schütteln braucht keine Fragen. Jede Runde ist ein neuer Durchgang.', react: 'Der Plätzchen-Alarm braucht keine Fragen. Jede Runde kommt das Signal zu einem neuen, zufälligen Zeitpunkt.' };
+  const NO_FIELDS = { stop10: 'Stopp bei 10 braucht keine Fragen. Jede Runde ist ein neuer Versuch.', tap: 'Schnell-Tippen braucht keine Fragen. Jede Runde ist ein neues Rennen.', shake: 'Schütteln braucht keine Fragen. Jede Runde ist ein neuer Durchgang.', search: 'Tannenbaum suchen braucht keine Fragen. Jede Runde wird eine neue Zahl gesucht, die Bäume werden neu gemischt.', react: 'Der Plätzchen-Alarm braucht keine Fragen. Jede Runde kommt das Signal zu einem neuen, zufälligen Zeitpunkt.' };
   const ED = { k: -1, type: '', items: [] };
   const blank = {
     mc: () => ({ q: '', o: ['', '', '', ''], a: 0 }), music: () => ({ yt: '', start: 0, end: 20, o: ['', '', '', ''], a: 0 }), tf: () => ({ q: '', a: true }),

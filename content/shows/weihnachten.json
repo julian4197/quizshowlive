@@ -2488,6 +2488,20 @@
       "img": "/assets/games/tap.webp"
     },
     {
+      "id": "tannenbaum",
+      "type": "search",
+      "title": "Tannenbaum suchen",
+      "cat": "Handy-Geschick",
+      "rules": "Auf eurem Handy stehen 100 Tannenbäume. Unter jedem steht eine Zahl. Tippt Bäume an, um sie umzudrehen, und findet die Zahl vom Fernseher. Nach jedem Baum kurz warten! Wer zuerst fündig wird, gewinnt die Runde.",
+      "rulesSolo": "Auf deinem Handy stehen 100 Tannenbäume. Unter jedem steht eine Zahl. Tipp Bäume an, um sie umzudrehen, und finde die Zahl vom Fernseher. Nach jedem Baum kurz warten! Wer zuerst fündig wird, gewinnt die Runde.",
+      "items": [
+        {},
+        {},
+        {}
+      ],
+      "img": "/assets/games/tannenbaum.webp"
+    },
+    {
       "id": "plaetzchendose",
       "type": "bet",
       "title": "Die Plätzchendose",
