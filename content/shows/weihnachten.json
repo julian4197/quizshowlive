@@ -144,7 +144,7 @@
         },
         {
           "id": "vormachen",
-          "n": 6
+          "n": 8
         },
         {
           "id": "schaetzen",
@@ -367,12 +367,12 @@
       "type": "music",
       "title": "Lieder raten",
       "cat": "Musik",
-      "rules": "Ein echter Weihnachtssong läuft an. Welcher ist es? Alle tippen gleichzeitig aufs Handy.",
+      "rules": "Ein echter Weihnachtssong läuft an: erst 3 Sekunden, dann 5, dann 10. Welcher ist es? Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.",
       "items": [
         {
           "yt": "-YUH8Xfz-jg",
           "start": 0,
-          "end": 20,
+          "end": 30,
           "o": [
             "Driving Home for Christmas",
             "Last Christmas",
@@ -384,7 +384,7 @@
         {
           "yt": "uSjq7x67kzM",
           "start": 0,
-          "end": 20,
+          "end": 30,
           "o": [
             "Driving Home for Christmas",
             "Merry Christmas Everyone",
@@ -396,7 +396,7 @@
         {
           "yt": "yXQViqx6GMY",
           "start": 0,
-          "end": 20,
+          "end": 30,
           "o": [
             "Santa Tell Me",
             "Underneath the Tree",
@@ -408,7 +408,7 @@
         {
           "yt": "N8NcQzMQN_U",
           "start": 0,
-          "end": 15,
+          "end": 30,
           "o": [
             "Mary’s Boy Child",
             "Feliz Navidad",
@@ -416,17 +416,139 @@
             "Rockin’ Around the Christmas Tree"
           ],
           "a": 1
+        },
+        {
+          "yt": "1qYz7rfgLWE",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Jingle Bell Rock",
+            "Rockin’ Around the Christmas Tree",
+            "Let It Snow!",
+            "Run Rudolph Run"
+          ],
+          "a": 1
+        },
+        {
+          "yt": "ZnDmmiiFSUU",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Rockin’ Around the Christmas Tree",
+            "Jingle Bell Rock",
+            "Blue Christmas",
+            "Holly Jolly Christmas"
+          ],
+          "a": 1
+        },
+        {
+          "yt": "_WxUaTLtnEI",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Merry Christmas Everyone",
+            "Last Christmas",
+            "Step into Christmas",
+            "Wonderful Christmastime"
+          ],
+          "a": 0
+        },
+        {
+          "yt": "UiZvE4ISn6Q",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Let It Snow!",
+            "White Christmas",
+            "It’s Beginning to Look a Lot Like Christmas",
+            "Santa Baby"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "jnXxxKZ57Tw",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Underneath the Tree",
+            "Santa Tell Me",
+            "Mistletoe",
+            "Last Christmas"
+          ],
+          "a": 1
+        },
+        {
+          "yt": "-IHP9Acxa54",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Happy Xmas (War Is Over)",
+            "Wonderful Christmastime",
+            "Driving Home for Christmas",
+            "Step into Christmas"
+          ],
+          "a": 1
+        },
+        {
+          "yt": "bEY6stqWNeA",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "We Are the World",
+            "Do They Know It’s Christmas?",
+            "Last Christmas",
+            "Merry Xmas Everybody"
+          ],
+          "a": 1
+        },
+        {
+          "yt": "AN_R4pR1hck",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "It’s the Most Wonderful Time of the Year",
+            "Let It Snow!",
+            "Jingle Bell Rock",
+            "Sleigh Ride"
+          ],
+          "a": 0
+        },
+        {
+          "yt": "2TA3IKH8Y5c",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "White Christmas",
+            "Winter Wonderland",
+            "Let It Snow! Let It Snow! Let It Snow!",
+            "Baby, It’s Cold Outside"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "j9jbdgZidu8",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Fairytale of New York",
+            "Driving Home for Christmas",
+            "Stay Another Day",
+            "Merry Xmas Everybody"
+          ],
+          "a": 0
         }
       ],
       "block": "Musik & Film",
-      "img": "/assets/games/lieder.webp"
+      "img": "/assets/games/lieder.webp",
+      "rulesSolo": "Ein echter Weihnachtssong läuft an: erst 3 Sekunden, dann 5, dann 10. Welcher ist es? Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.",
+      "rounds": 4
     },
     {
       "id": "filme-raten",
       "type": "mc",
       "title": "Weihnachtsfilme raten",
       "cat": "Film & Musik",
-      "rules": "Filmszene, Filmmusik oder ein Zitat: Aus welchem Weihnachtsfilm ist das? Alle tippen gleichzeitig aufs Handy.",
+      "rules": "Filmszene, Filmmusik, ein Zitat oder eine kurze Beschreibung: Welcher Weihnachtsfilm ist das? Alle tippen gleichzeitig aufs Handy.",
       "icon": "film",
       "items": [
         {
@@ -479,9 +601,149 @@
             "Der Polarexpress"
           ],
           "a": 3
+        },
+        {
+          "q": "Zu welchem Film gehört diese Musik?",
+          "yt": "b27DylO-ucw",
+          "start": 0,
+          "end": 25,
+          "o": [
+            "Kevin – Allein zu Haus",
+            "Der Polarexpress",
+            "Der kleine Lord",
+            "Das Wunder von Manhattan"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Zu welchem Film gehört dieses Lied?",
+          "yt": "60CYXuc7ATk",
+          "start": 0,
+          "end": 20,
+          "o": [
+            "Shrek",
+            "Der Grinch",
+            "Die Muppets-Weihnachtsgeschichte",
+            "Arthur Weihnachtsmann"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Zu welchem Film gehört dieses Lied?",
+          "yt": "OBeVDXx1bIQ",
+          "start": 0,
+          "end": 20,
+          "o": [
+            "Corpse Bride",
+            "Die Addams Family",
+            "Nightmare Before Christmas",
+            "Coraline"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film stammt dieser Satz? „Yippie-Ya-Yeah, Schweinebacke!“",
+          "o": [
+            "Lethal Weapon",
+            "Stirb langsam",
+            "Kevin – Allein zu Haus",
+            "Schöne Bescherung"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Welcher Film ist das? Ein Postbote wird in ein Dorf im hohen Norden versetzt und freundet sich mit einem einsamen Spielzeugmacher an.",
+          "o": [
+            "Arthur Weihnachtsmann",
+            "Der Polarexpress",
+            "Klaus",
+            "Santa Clause"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Welcher Film ist das? Ein Engel zeigt einem verzweifelten Mann an Heiligabend, wie seine Stadt ohne ihn aussähe.",
+          "o": [
+            "Ist das Leben nicht schön?",
+            "Eine Weihnachtsgeschichte",
+            "Das Wunder von Manhattan",
+            "Der kleine Lord"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Welcher Film ist das? Ein armer Junge aus New York erfährt, dass er der Erbe eines englischen Grafen ist.",
+          "o": [
+            "Oliver Twist",
+            "Kevin – Allein in New York",
+            "Der kleine Lord",
+            "Ist das Leben nicht schön?"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Welcher Film ist das? Zwei Frauen tauschen über Weihnachten ihre Häuser in England und Kalifornien.",
+          "o": [
+            "Tatsächlich… Liebe",
+            "Liebe braucht keine Ferien",
+            "Notting Hill",
+            "Schlaflos in Seattle"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Welcher Film ist das? Ein Geizhals bekommt in einer einzigen Nacht Besuch von drei Geistern.",
+          "o": [
+            "Der Grinch",
+            "Ghostbusters",
+            "Schöne Bescherung",
+            "Eine Weihnachtsgeschichte"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Welcher Film ist das? Ein Junge steigt am Flughafen in den falschen Flieger und landet allein in New York.",
+          "o": [
+            "Kevin – Allein zu Haus",
+            "Kevin – Allein in New York",
+            "Buddy – Der Weihnachtself",
+            "Der Polarexpress"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Welcher Film ist das? Ein Kaufhaus-Weihnachtsmann behauptet, der echte zu sein, und landet vor Gericht.",
+          "o": [
+            "Bad Santa",
+            "Santa Clause",
+            "Das Wunder von Manhattan",
+            "Der Polarexpress"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Welcher Film ist das? Nach einem Sturz vom Dach zieht ein Vater den Mantel des Weihnachtsmanns an und muss dessen Job übernehmen.",
+          "o": [
+            "Santa Clause – Eine schöne Bescherung",
+            "Schöne Bescherung",
+            "Verrückte Weihnachten",
+            "Versprochen ist versprochen"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Welcher Film ist das? Ein Vater jagt an Heiligabend durch die Stadt, um die letzte Actionfigur für seinen Sohn zu ergattern.",
+          "o": [
+            "Schöne Bescherung",
+            "Versprochen ist versprochen",
+            "Santa Clause",
+            "Kevin – Allein zu Haus"
+          ],
+          "a": 1
         }
       ],
-      "img": "/assets/games/filme.webp"
+      "img": "/assets/games/filme.webp",
+      "rounds": 4
     },
     {
       "type": "reveal",
@@ -610,9 +872,82 @@
           "a": "Buddy – Der Weihnachtself",
           "hint": "Weihnachtsfilm",
           "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Kevin – Allein zu Haus",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Der Grinch",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Der Polarexpress",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Drei Haselnüsse für Aschenbrödel",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Stirb langsam",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Eine Weihnachtsgeschichte",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Das Wunder von Manhattan",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Klaus",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Santa Clause",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Liebe braucht keine Ferien",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Ist das Leben nicht schön?",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Arthur Weihnachtsmann",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
         }
       ],
-      "img": "/assets/games/emoji-filme.webp"
+      "img": "/assets/games/emoji-filme.webp",
+      "rounds": 6
     },
     {
       "id": "vormachen",
@@ -620,20 +955,20 @@
       "title": "Die Vormach-Runde",
       "cat": "Vormachen & Raten",
       "icon": "act",
-      "rules": "Eine Person bekommt heimlich ein Lied oder einen Begriff aufs Handy und macht es vor: gurgeln, zwei Lieder durcheinander singen oder pantomimisch. Nur ihr Team rät: wer es erkennt, buzzert und sagt es laut. Die Person wechselt jede Runde, die Teams abwechselnd. Für das Gurgeln ein Glas Wasser bereitstellen!",
+      "rules": "Eine Person bekommt heimlich ein Lied oder einen Begriff aufs Handy und macht es vor: gurgeln, zwei Lieder durcheinander singen oder pantomimisch. Nur ihr Team rät: wer es erkennt, buzzert und sagt es laut. Die Person wechselt jede Runde, die Teams abwechselnd. Für das Gurgeln Gläser mit Wasser bereitstellen!",
       "rulesSolo": "Eine Person bekommt heimlich ein Lied oder einen Begriff aufs Handy und macht es vor: gurgeln, zwei Lieder durcheinander singen oder pantomimisch. Wer es zuerst erkennt, buzzert. Richtig geraten: Runde für den Rater und für den Vormacher. Für das Gurgeln ein Glas Wasser bereitstellen!",
       "items": [
         {
           "how": "mime",
           "a": "Christbaum schmücken",
           "hint": "Weihnachtsbrauch",
-          "secs": 60
+          "secs": 90
         },
         {
           "how": "gurgle",
           "a": "O Tannenbaum",
           "hint": "Weihnachtslied",
-          "secs": 60
+          "secs": 75
         },
         {
           "how": "mix",
@@ -646,22 +981,187 @@
           "how": "mime",
           "a": "Geschenke einpacken",
           "hint": "Weihnachtsbrauch",
-          "secs": 60
+          "secs": 90
         },
         {
           "how": "gurgle",
           "a": "Alle Jahre wieder",
           "hint": "Weihnachtslied",
-          "secs": 60
+          "secs": 75
+        },
+        {
+          "how": "mix",
+          "a": "O Tannenbaum",
+          "b": "Alle Jahre wieder",
+          "hint": "Zwei Weihnachtslieder",
+          "secs": 90
         },
         {
           "how": "mime",
           "a": "Schneeballschlacht",
           "hint": "Winterspaß",
-          "secs": 60
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Stille Nacht",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mix",
+          "a": "Jingle Bells",
+          "b": "Morgen kommt der Weihnachtsmann",
+          "hint": "Zwei Weihnachtslieder",
+          "secs": 90
+        },
+        {
+          "how": "mime",
+          "a": "Plätzchen backen",
+          "hint": "Weihnachtsbrauch",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Jingle Bells",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Schlittschuh laufen",
+          "hint": "Winterspaß",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Kling, Glöckchen",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Schneemann bauen",
+          "hint": "Winterspaß",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Morgen kommt der Weihnachtsmann",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Lichterkette entwirren",
+          "hint": "Weihnachtsbrauch",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Leise rieselt der Schnee",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Weihnachtsmann bleibt im Kamin stecken",
+          "hint": "Weihnachtsmann",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "O du fröhliche",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Gans tranchieren",
+          "hint": "Festessen",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Last Christmas",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Schlitten fahren",
+          "hint": "Winterspaß",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Feliz Navidad",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Wunschzettel schreiben",
+          "hint": "Weihnachtsbrauch",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Rudolph the Red-Nosed Reindeer",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Adventskalender öffnen",
+          "hint": "Weihnachtsbrauch",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Lasst uns froh und munter sein",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Rentier",
+          "hint": "Tier",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "We Wish You a Merry Christmas",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Glühwein trinken",
+          "hint": "Weihnachtsmarkt",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "Ihr Kinderlein, kommet",
+          "hint": "Weihnachtslied",
+          "secs": 75
         }
       ],
-      "img": "/assets/games/vormachen.webp"
+      "img": "/assets/games/vormachen.webp",
+      "rounds": 8,
+      "quota": {
+        "6": {
+          "gurgle": 3,
+          "mime": 2,
+          "mix": 1
+        },
+        "8": {
+          "gurgle": 4,
+          "mime": 3,
+          "mix": 1
+        }
+      }
     },
     {
       "type": "estimate",
@@ -989,7 +1489,7 @@
           "a": false
         },
         {
-          "q": "Lametta wurde früher aus echtem Silber hergestellt.",
+          "q": "Rudolph mit der roten Nase wurde für die Werbebroschüre eines Kaufhauses erfunden.",
           "a": true
         },
         {
@@ -1175,7 +1675,7 @@
       "title": "Liedermix",
       "cat": "Musik",
       "img": "/assets/games/liedermix.webp",
-      "rules": "Der Fernseher singt den Text von einem Weihnachtslied auf die Melodie von einem anderen. Welcher Text, welche Melodie? Alle tippen gleichzeitig.",
+      "rules": "Der Fernseher singt den Text von einem Weihnachtslied auf die Melodie von einem anderen: erst 3 Sekunden, dann 5, dann 10. Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.",
       "items": [
         {
           "audio": "/assets/mix/mix1.mp3",
@@ -1243,7 +1743,8 @@
           ],
           "a": 2
         }
-      ]
+      ],
+      "rulesSolo": "Der Fernseher singt den Text von einem Weihnachtslied auf die Melodie von einem anderen: erst 3 Sekunden, dann 5, dann 10. Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1."
     }
   ]
 }

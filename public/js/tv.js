@@ -57,11 +57,13 @@
   }
 
   /* ---------- Liedermix: fertige Audiodatei direkt im Fernseher-Browser ---------- */
-  const au = { el: null, key: '' };
-  function stopAudio() { au.key = ''; if (au.el) { au.el.pause(); au.el.removeAttribute('src'); au.el.load(); } }
+  const au = { el: null, key: '', limit: 0 };
+  function stopAudio() { au.key = ''; au.limit = 0; if (au.el) { au.el.pause(); au.el.removeAttribute('src'); au.el.load(); } }
   function playAudio(m) {
-    if (!au.el) { au.el = new Audio(); au.el.preload = 'auto'; au.el.addEventListener('error', () => { if (au.key) conn.emit('tvError', { text: 'Der Liedermix ließ sich nicht laden.' }); }); }
-    stopMedia(); au.key = m.key; au.el.src = m.audio; au.el.currentTime = 0;
+    if (!au.el) { au.el = new Audio(); au.el.preload = 'auto'; au.el.addEventListener('error', () => { if (au.key) conn.emit('tvError', { text: 'Der Liedermix ließ sich nicht laden.' }); });
+      // Lieder in Häppchen (3, 5, 10 Sekunden): nach der Länge anhalten
+      au.el.addEventListener('timeupdate', () => { if (au.limit && au.el.currentTime >= au.limit) { au.el.pause(); au.limit = 0; } }); }
+    stopMedia(); au.key = m.key; au.limit = Number(m.secs) > 0 && Number(m.secs) < 60 ? Number(m.secs) : 0; au.el.src = m.audio; au.el.currentTime = 0;
     if (!sound.on) return;
     au.el.play().catch(() => conn.emit('tvError', { text: 'Ton am Fernseher ist noch gesperrt. Einmal auf „Ton an“ klicken.' }));
   }
@@ -93,11 +95,13 @@
       if (kr && kr !== lastKr && lastKr !== null) SFX.krampus();
       lastKr = kr;
       // Neue Runde oder Spiel vorbei: laufenden Ausschnitt anhalten
-      if (yt.key && (yt.key !== `${v.g}-${v.i}` || (v.phase !== 'play' && v.phase !== 'reveal'))) stopMedia();
+      // Schlüssel der Ausschnitte: „Spiel-Runde“, bei Liedern mit angehängtem Häppchen („Spiel-Runde-Häppchen-…“)
+      const here = k => String(k).split('-').slice(0, 2).join('-') === `${v.g}-${v.i}`;
+      if (yt.key && (!here(yt.key) || (v.phase !== 'play' && v.phase !== 'reveal'))) stopMedia();
       // Bei der Auflösung den Filmausschnitt wegnehmen, damit die Lösung sichtbar ist (Ton läuft bei Songs weiter)
       else if (yt.key && v.phase === 'reveal' && yt.phase === 'play' && yt.el && yt.el.classList.contains('video')) stopMedia();
       yt.phase = v.phase;
-      if (au.key && (au.key !== `${v.g}-${v.i}` || (v.phase !== 'play' && v.phase !== 'reveal'))) stopAudio();
+      if (au.key && (!here(au.key) || (v.phase !== 'play' && v.phase !== 'reveal'))) stopAudio();
       for (const c of cues(V)) {
         if (c === 'buzz') SFX.buzz();
         else if (c === 'reveal') SFX.reveal();

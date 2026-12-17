@@ -24,7 +24,9 @@ Im Terminal erscheinen danach drei Adressen und die Spielleiter-PIN:
 2. Öffne die Spielleiter-Adresse auf deinem Laptop oder Handy und gib die PIN ein.
 3. Die Mitspieler scannen den QR-Code auf dem Fernseher. Alle Geräte müssen im selben WLAN sein.
 
-Die PIN bleibt gleich, bis du `data/gm-pin.txt` löschst. Der Spielstand wird laufend in `data/state.json` gespeichert, ein Neustart des Servers verliert also nichts. Handys, die kurz die Verbindung verlieren oder neu laden, landen automatisch wieder bei ihrem Namen und Team.
+Die PIN bleibt gleich, bis du `data/gm-pin.txt` löschst. Der Spielstand wird laufend in `data/state.json` gespeichert, ein Neustart des Servers verliert also nichts. Handys, die kurz die Verbindung verlieren oder neu laden, landen automatisch wieder bei ihrem Namen und Team. Jedes Gerät schickt alle paar Sekunden einen Herzschlag: Hängt eine Verbindung nur noch scheinbar (Handy im Standby, WLAN gewechselt), baut es sie selbst neu auf und holt den aktuellen Stand, statt einen alten Begriff oder eine alte Frage zu zeigen.
+
+Für Abwechslung merkt sich die Show, welche Runden schon liefen: „Neue Show“ mischt einen Ablauf mit Showlänge neu und nimmt zuerst, was noch nicht dran war. Ein Film, ein Lied oder ein Begriff kommt in einer Show nur einmal vor, auch über Spiele hinweg (Filmmusik, Emoji-Filme, Filmszenen). Bei „Lieder raten“ und „Liedermix“ spielt der Fernseher erst 3, dann 5, dann 10 Sekunden; wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.
 
 ### Einstellungen
 

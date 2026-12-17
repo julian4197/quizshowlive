@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { Game, MELODIES, BET_JAR, cleanEmoji } = require('../server/game');
+const { Game, MELODIES, BET_JAR, cleanEmoji, itemKey, topicOf } = require('../server/game');
 
 const ROOT = path.join(__dirname, '..');
 const themes = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/themes.json'), 'utf8'));
@@ -183,17 +183,29 @@ test('YouTube: Lieder raten spielt echte Songs, Spieler sehen die Video-ID nicht
   const { g, a, clock } = setup();
   const game = toGame(g, 'music');
   assert.equal(game.id, 'lieder');
+  // Vor dem ersten Ausschnitt kann niemand tippen
+  assert.match(g.act('player', a.id, 'mc', 0).error, /Erst hören/);
   const r = g.act('gm', null, 'melody');
   assert.equal(r.media.yt, game.items[0].yt);
   assert.equal(r.media.video, false);
-  assert.ok(g.S.musicUntil >= clock.now() + 20000);
+  // Erst 3 Sekunden, dann 5, dann 10, jedes Mal von vorn
+  assert.equal(r.media.end - r.media.start, 3);
+  assert.ok(g.S.musicUntil >= clock.now() + 3000 && g.S.musicUntil < clock.now() + 5000);
+  assert.equal(g.act('gm', null, 'melody', 1).media.end - r.media.start, 5);
+  assert.equal(g.act('gm', null, 'melody', '2').media.end - r.media.start, 10);
+  assert.equal(g.S.mstage, 3);
+  assert.deepEqual(g.view('player', a.id).stages, [3, 5, 10]);
   const pv = g.view('player', a.id).games[g.S.g].items[0];
   assert.equal(pv.yt, undefined); assert.equal(pv.start, undefined);
   assert.equal(g.view('tv').games[g.S.g].items[0].yt, game.items[0].yt);
   // Filme raten: Filmszene mit Bild, Zitat ohne Video
   const k = g.games.findIndex(x => x.id === 'filme-raten'); g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
+  g.game.items = JSON.parse(JSON.stringify(show.games.find(x => x.id === 'filme-raten').items));
+  g.S.i = g.game.items.findIndex(x => x.video); assert.ok(g.S.i >= 0);
   assert.equal(g.act('gm', null, 'melody').media.video, true);
-  g.S.i = 2; assert.match(g.act('gm', null, 'melody').error, /Melodie/);
+  // Filmszenen laufen ganz (nur Lieder kommen in Häppchen)
+  assert.ok(g.S.musicUntil > clock.now() + 10000);
+  g.S.i = g.game.items.findIndex(x => !x.yt); assert.match(g.act('gm', null, 'melody').error, /Melodie/);
 });
 
 test('Liedermix: Fernseher spielt den Clip, alle raten Text und Melodie gleichzeitig', () => {
@@ -204,10 +216,11 @@ test('Liedermix: Fernseher spielt den Clip, alle raten Text und Melodie gleichze
   assert.equal(game.items.length, 6);
   const r = g.act('gm', null, 'melody');
   assert.equal(r.media.audio, it.audio);
-  assert.ok(g.S.musicUntil >= clock.now() + it.secs * 1000);
+  assert.equal(r.media.secs, 3);
+  assert.ok(g.S.musicUntil >= clock.now() + 3000);
   g.act('player', a.id, 'mc', it.a); g.act('player', b.id, 'mc', (it.a + 1) % 4);
   g.act('gm', null, 'reveal');
-  assert.deepEqual(g.S.res.inc, [1, 0]);
+  assert.deepEqual(g.S.res.inc, [3, 0]);
   assert.match(g.S.res.answer, /^Text: .+ · Melodie: .+$/);
   // Editor behält den Clip, eigene Pfade nur aus /assets
   const { cleanItems } = require('../server/game');
@@ -1031,13 +1044,13 @@ test('Wechsel-Spiele: mit 15 Leuten kommt über Malen, Emojis und Vormachen jede
   start(g);
   const turns = { 0: 0, 1: 0 };
   for (const id of ['montagsmaler', 'emoji-filme', 'vormachen']) {
-    const k = g.games.findIndex(x => x.id === id); assert.equal(g.games[k].items.length, 6, id);
+    const k = g.games.findIndex(x => x.id === id), n = g.games[k].items.length; assert.equal(n, id === 'vormachen' ? 8 : 6, id);
     g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
-    for (let r = 0; r < 6; r++) { turns[g.player(g.S.draw.painter).team]++; g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); }
+    for (let r = 0; r < n; r++) { turns[g.player(g.S.draw.painter).team]++; g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); }
   }
   const drawn = new Set(g.S.drawn);
   assert.deepEqual(P.filter(p => !drawn.has(p.id)).map(p => p.name), [], 'alle waren mindestens einmal dran');
-  assert.deepEqual(turns, { 0: 9, 1: 9 });
+  assert.deepEqual(turns, { 0: 10, 1: 10 });
 });
 
 test('Wertung neu: jede gewonnene Runde gibt sofort 1 Punkt, Nachwerten rechnet mit, kein Finale', () => {
@@ -1072,4 +1085,80 @@ test('Wertung neu: jede gewonnene Runde gibt sofort 1 Punkt, Nachwerten rechnet 
   start(h); toGame(h, 'tf'); h.act('player', c.id, 'tf', h.item.a); h.act('player', d.id, 'tf', !h.item.a); h.act('gm', null, 'reveal');
   assert.deepEqual(h.S.pscores, { [c.id]: 1 });
   assert.ok(!show.games.some(x => ['hunt', 'buzz', 'live'].includes(x.type)), 'Turm, Schnell-Buzzer und Baum-Jagd sind raus');
+});
+
+test('Lieder: wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1; spät oder falsch gibt nichts', () => {
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  g.act('gm', null, 'mode', 'solo');
+  const P = ['Anna', 'Ben', 'Cem', 'Dora', 'Emil'].map(n => g.join(null, n).player);
+  start(g);
+  const k = g.games.findIndex(x => x.id === 'lieder'); g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
+  const a = g.item.a;
+  assert.match(g.act('player', P[0].id, 'mc', a).error, /Erst hören/);
+  g.act('gm', null, 'melody', 0);
+  t += 500; g.act('player', P[3].id, 'mc', (a + 1) % 4); // falsch, aber schnell
+  t += 500; g.act('player', P[2].id, 'mc', a);
+  t += 900; g.act('gm', null, 'melody', 1);
+  t += 300; g.act('player', P[0].id, 'mc', a);
+  t += 400; g.act('player', P[4].id, 'mc', a);
+  t += 400; g.act('player', P[1].id, 'mc', a); // auch richtig, aber Vierter
+  assert.match(g.act('player', P[1].id, 'mc', a).error, /Schon/);
+  g.act('gm', null, 'reveal');
+  const R = g.S.res;
+  assert.deepEqual(R.rank.map(id => g.player(id).name), ['Cem', 'Anna', 'Emil']);
+  assert.deepEqual([P[2], P[0], P[4], P[1], P[3]].map(p => g.S.pscores[p.id] || 0), [3, 2, 1, 0, 0]);
+  assert.equal(R.players[P[1].id].right, true); assert.equal(R.players[P[1].id].pts, 0);
+  // Die Auflösung zeigt, wer was getippt hat
+  assert.equal(g.view('tv').res.players[P[3].id].pick, (a + 1) % 4);
+  // Nach der Auflösung darf das ganze Stück laufen
+  const full = g.act('gm', null, 'melody');
+  assert.ok(full.media.end - full.media.start > 10);
+});
+
+test('Lieder im Teammodus: die Punkte der drei Schnellsten gehen an ihre Teams', () => {
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  const A = g.join(null, 'A1', 0).player, A2 = g.join(null, 'A2', 0).player, B = g.join(null, 'B1', 1).player, B2 = g.join(null, 'B2', 1).player;
+  start(g);
+  const k = g.games.findIndex(x => x.id === 'lieder'); g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
+  const a = g.item.a; g.act('gm', null, 'melody');
+  for (const p of [B, A, B2, A2]) { t += 100; g.act('player', p.id, 'mc', a); }
+  g.act('gm', null, 'reveal');
+  assert.deepEqual(g.S.res.inc, [2, 4]);
+  assert.deepEqual(g.S.scores, [2, 4]);
+});
+
+test('Abwechslung: kein Film doppelt in einer Show, die nächste Show nimmt zuerst, was noch nicht lief', () => {
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  const topics = () => { const all = []; g.games.forEach(x => x.items.forEach(it => { const s = topicOf(x, it); if (s && ['lieder', 'filme-raten', 'emoji-filme', 'filmszenen'].includes(x.id.replace(/-[0-9a-f]{8}$/, ''))) all.push(s); })); return all; };
+  for (let n = 0; n < 20; n++) { g.act('gm', null, 'lineupLength', '90'); const T = topics(); assert.equal(new Set(T).size, T.length, T.join(', ')); }
+  // Vormach-Runde: 8 Runden, davon 4 Gurgeln, 3 Pantomime, 1 Lieder-Mix
+  const V = g.games.find(x => x.id === 'vormachen');
+  assert.deepEqual(['gurgle', 'mime', 'mix'].map(h => V.items.filter(it => it.how === h).length), [4, 3, 1]);
+  assert.ok(V.items.filter(it => it.how === 'mime').every(it => it.secs >= 90));
+  // Eine Show spielen: alle Runden von „Emoji-Filme“ laufen
+  const p = g.join(null, 'Mia', 0).player; g.join(null, 'Ben', 1);
+  start(g);
+  const k = g.games.findIndex(x => x.id === 'emoji-filme'); g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
+  const played = new Set(g.game.items.map(itemKey));
+  for (let r = 0; r < g.game.items.length; r++) { g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); }
+  assert.equal(g.S.seen['emoji-filme'].length, played.size);
+  // Neue Show: frisch gemischt, keine der eben gespielten Emoji-Runden (18 im Topf, 6 gespielt)
+  g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(g.S.phase, 'lobby'); assert.ok(g.player(p.id));
+  const again = g.games.find(x => x.id === 'emoji-filme').items.map(itemKey);
+  assert.equal(again.filter(x => played.has(x)).length, 0);
+  assert.equal(g.S.seen['emoji-filme'].length, played.size, 'was lief, bleibt gemerkt');
+});
+
+test('Abwechslung: von Hand dazugeholtes Spiel tauscht doppelte Filme beim Start aus', () => {
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  g.act('gm', null, 'lineupLength', '90');
+  g.act('gm', null, 'lineupAdd', 'filmszenen');
+  // Emoji-Filme bekommt absichtlich einen Film, den es auch als Filmszene gibt
+  const E = g.games.find(x => x.id === 'emoji-filme'), lib = show.games.find(x => x.id === 'emoji-filme');
+  E.items[0] = JSON.parse(JSON.stringify(lib.items.find(it => it.a === 'Der Grinch')));
+  g.join(null, 'Mia', 0); start(g);
+  const T = []; g.games.forEach(x => { if (/^(emoji-filme|filmszenen|filme-raten)/.test(x.id)) x.items.forEach(it => T.push(topicOf(x, it))); });
+  assert.equal(new Set(T).size, T.length, T.join(', '));
+  assert.ok(g.games.find(x => x.id.startsWith('filmszenen')).items.some(it => it.a === 'Der Grinch'), 'die Filmszene hat keinen Ersatz und behält ihren Film');
 });

@@ -69,23 +69,25 @@
   /* ---------- Verbindung ---------- */
   // Eigene kleine WebSocket-Verbindung mit automatischem Wiederverbinden. Läuft gleich mit dem Node-Server und auf Cloudflare.
   function connect(auth, handlers) {
-    let ws = null, closed = false, tries = 0, seq = 0, banner = null, everOpen = false;
+    let ws = null, closed = false, tries = 0, seq = 0, banner = null, everOpen = false, lastRev = -1, beat = 0;
     const pending = new Map();
     const showOffline = on => {
       if (on && !banner) { banner = document.createElement('div'); banner.className = 'offline'; banner.setAttribute('role', 'status'); banner.textContent = 'Verbindung weg, verbinde neu …'; document.body.appendChild(banner); }
       if (!on && banner) { banner.remove(); banner = null; }
     };
     function open() {
-      ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
-      ws.onopen = () => { tries = 0; everOpen = true; showOffline(false); ws.send(JSON.stringify({ e: 'hello', d: auth })); };
-      ws.onmessage = ev => {
+      const me = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+      me.onopen = () => { if (ws !== me) return; tries = 0; everOpen = true; showOffline(false); me.send(JSON.stringify({ e: 'hello', d: auth })); };
+      me.onmessage = ev => {
+        if (ws !== me) return;
         let m; try { m = JSON.parse(ev.data); } catch { return; }
         if (m.ack !== undefined) { const f = pending.get(m.ack); if (f) { pending.delete(m.ack); f(m.d); } return; }
-        if (m.e === 'state') syncClock(m.d.serverNow);
+        if (m.e === 'state') { syncClock(m.d.serverNow); lastRev = m.d.rev; }
         if (m.e === 'auth' && m.d && !m.d.ok && m.d.error) closed = true;
         const h = handlers[m.e]; if (h) h(m.d);
       };
-      ws.onclose = () => {
+      me.onclose = () => {
+        if (ws !== me) return;
         for (const f of pending.values()) f({ error: 'Verbindung unterbrochen' });
         pending.clear();
         if (closed) return;
@@ -93,22 +95,39 @@
         setTimeout(open, Math.min(5000, 400 * 2 ** tries++));
       };
     }
-    function emit(e, d) {
+    // Eine Verbindung, die nur noch so aussieht, als wäre sie offen (Handy war im Standby, WLAN gewechselt), sofort ersetzen
+    function renew() { const old = ws; if (!old || closed) return; ws = null; try { old.close(); } catch {} for (const f of pending.values()) f({ error: 'Verbindung unterbrochen' }); pending.clear(); tries = 0; open(); }
+    function emit(e, d, wait = 5000) {
       return new Promise(res => {
         if (!ws || ws.readyState !== 1) return res({ error: 'Keine Verbindung' });
         const id = ++seq; pending.set(id, res);
         ws.send(JSON.stringify({ e, d, id }));
-        setTimeout(() => { if (pending.has(id)) { pending.delete(id); res({ error: 'Keine Antwort vom Server' }); } }, 5000);
+        // Keine Antwort: Verbindung gleich prüfen (beim Herzschlag selbst übernimmt check das)
+        setTimeout(() => { if (pending.has(id)) { pending.delete(id); res({ error: 'Keine Antwort vom Server' }); if (e !== 'ping') check(2500); } }, wait);
       });
     }
-    // Handy im Standby: beim Zurückkommen sofort neu verbinden statt auf den Timer zu warten
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ws && ws.readyState > 1 && !closed) { tries = 0; open(); } });
+    /* Herzschlag: Kommt auf ein kurzes Ping keine Antwort, ist die Verbindung tot, auch wenn der Browser sie noch für offen hält.
+       Antwortet der Server mit einem neueren Stand als dem, den wir zuletzt bekommen haben, holen wir ihn sofort.
+       So zeigt kein Handy mehr den Begriff oder die Frage von vorhin. */
+    async function check(wait) {
+      if (closed || !ws) return;
+      if (ws.readyState > 1) { renew(); return; }
+      if (ws.readyState !== 1) return;
+      const r = await emit('ping', null, wait);
+      if (r && r.error) { if (r.error !== 'Keine Verbindung') renew(); return; }
+      if (r && typeof r.rev === 'number' && r.rev !== lastRev) emit('sync');
+    }
+    beat = setInterval(() => check(3000), 5000);
+    // Handy im Standby: beim Zurückkommen sofort prüfen und neu verbinden statt auf den Timer zu warten
+    const wake = () => { if (document.visibilityState === 'visible') check(2500); };
+    document.addEventListener('visibilitychange', wake);
+    addEventListener('pageshow', wake); addEventListener('online', () => check(2500)); addEventListener('focus', wake);
     open();
     return {
       act: (type, arg) => emit('act', { type, arg }),
       emit,
       setAuth(a) { auth = a; },
-      close() { closed = true; showOffline(false); if (ws) ws.close(); }
+      close() { closed = true; clearInterval(beat); showOffline(false); if (ws) ws.close(); }
     };
   }
 
