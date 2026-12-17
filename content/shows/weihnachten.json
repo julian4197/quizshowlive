@@ -751,6 +751,7 @@
       "cat": "Bilderrätsel",
       "ask": "Aus welchem Film ist diese Szene?",
       "rules": "Eine berühmte Szene aus einem Weihnachtsfilm deckt sich Quadrat für Quadrat auf. Wer den Film erkennt, buzzert und sagt ihn laut. Je früher, desto mutiger.",
+      "rounds": 6,
       "items": [
         {
           "img": "/assets/szenen/szene-1.webp",
@@ -786,6 +787,46 @@
           "img": "/assets/szenen/szene-7.webp",
           "a": "Tatsächlich … Liebe",
           "mode": "tiles"
+        },
+        {
+          "img": "/assets/szenen/szene-8.webp",
+          "a": "Der kleine Lord",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/szenen/szene-9.webp",
+          "a": "Stirb langsam",
+          "mode": "pixel"
+        },
+        {
+          "img": "/assets/szenen/szene-10.webp",
+          "a": "Das Wunder von Manhattan",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/szenen/szene-11.webp",
+          "a": "Ist das Leben nicht schön?",
+          "mode": "pixel"
+        },
+        {
+          "img": "/assets/szenen/szene-12.webp",
+          "a": "Eine Weihnachtsgeschichte",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/szenen/szene-13.webp",
+          "a": "Santa Clause – Eine schöne Bescherung",
+          "mode": "pixel"
+        },
+        {
+          "img": "/assets/szenen/szene-14.webp",
+          "a": "Kevin – Allein in New York",
+          "mode": "tiles"
+        },
+        {
+          "img": "/assets/szenen/szene-15.webp",
+          "a": "Liebe braucht keine Ferien",
+          "mode": "pixel"
         }
       ],
       "id": "filmszenen",
@@ -923,7 +964,7 @@
         },
         {
           "how": "emoji",
-          "a": "Santa Clause",
+          "a": "Santa Clause – Eine schöne Bescherung",
           "hint": "Weihnachtsfilm",
           "secs": 75
         },

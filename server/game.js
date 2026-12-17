@@ -172,7 +172,7 @@ class Game {
     // „Wer steckt dahinter?“ mit den vier Holzfiguren unverändert im Ablauf: durch „Welcher Film ist das?“ ersetzen (Figuren bleiben als Zusatzspiel)
     const scenes = this.library.find(g => g.id === 'filmszenen');
     if (scenes && this.S.phase === 'lobby') this.S.games.forEach((g, k) => {
-      if (g.id === 'figuren' && g.items.length === 4 && g.items.every(it => /^\/assets\/figures\//.test(it.img || ''))) { const n = clone(scenes); if (g.block) n.block = g.block; else delete n.block; this.S.games[k] = n; }
+      if (g.id === 'figuren' && g.items.length === 4 && g.items.every(it => /^\/assets\/figures\//.test(it.img || ''))) { const n = clone(scenes); n.items = this.sample(n.items, scenes.rounds); if (g.block) n.block = g.block; else delete n.block; this.S.games[k] = n; }
     });
     // Zoomen gibt es nicht mehr: alte Einträge decken mit Kacheln auf
     this.S.games.forEach(g => { if (g.type === 'reveal') g.items.forEach(it => { if (it.mode === 'zoom') it.mode = 'tiles'; delete it.focus; }); });
@@ -702,7 +702,7 @@ class Game {
     if (S.phase === 'break') { for (let k = S.g; k < this.games.length && (k === S.g || !this.blockAt(k)); k++) if (this.games[k].type === 'hunt') { v.huntPreview = this.huntDelays(this.games[k].items[0] || {}); break; } }
     if (role === 'gm') {
       v.games = this.games.map(g => ({ ...g, n: g.items.length, ...this.look(g) }));
-      v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, ...this.look(g) }));
+      v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: Math.min(g.rounds || g.items.length, g.items.length), ...this.look(g) }));
       v.melodies = Object.keys(MELODIES);
       // Showlänge: Auswahl und Schätzung für den aktuellen Ablauf
       v.lengths = this.lengths(); v.length = S.length || null; v.estimate = S.phase === 'final' ? 0 : estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
@@ -1070,7 +1070,11 @@ const GM = {
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
     const src = this.library.find(g => g.id === id); if (!src) return { error: 'Unbekanntes Spiel' };
     if (this.games.length >= MAX_GAMES) return { error: `Höchstens ${MAX_GAMES} Spiele` };
-    this.games.push({ ...clone(src), id: src.id + '-' + uid() });
+    // Wie im Standard-Ablauf: so viele Runden wie vorgesehen, zuerst Filme und Begriffe, die in der Show noch nicht vorkommen
+    const g = { ...clone(src), id: src.id + '-' + uid() };
+    if (src.rounds) { const avoid = new Set(); this.games.forEach(x => x.items.forEach(it => { const t = topicOf(x, it); if (t) avoid.add(t); }));
+      g.items = this.sample(g.items, src.rounds, { g, avoid, seen: (this.S.seen || {})[src.id], quota: src.quota ? src.quota[src.rounds] || null : null, mix: src.type === 'act' }); }
+    this.games.push(g);
   },
   lineupRemove(_, k) {
     this.S.length = null;

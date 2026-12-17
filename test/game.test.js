@@ -1176,11 +1176,16 @@ test('Abwechslung: von Hand dazugeholtes Spiel tauscht doppelte Filme beim Start
   let t = 1; const g = new Game({ show, themes, now: () => t });
   g.act('gm', null, 'lineupLength', '90');
   g.act('gm', null, 'lineupAdd', 'filmszenen');
+  const F = g.games.find(x => x.id.startsWith('filmszenen')), libF = show.games.find(x => x.id === 'filmszenen');
+  assert.equal(F.items.length, libF.rounds, 'dazugeholt: so viele Runden wie vorgesehen, nicht alle Bilder');
+  const T0 = []; g.games.forEach(x => { if (/^(emoji-filme|filmszenen|filme-raten)/.test(x.id)) x.items.forEach(it => T0.push(topicOf(x, it))); });
+  assert.equal(new Set(T0).size, T0.length, 'schon beim Dazuholen kein Film doppelt: ' + T0.join(', '));
   // Emoji-Filme bekommt absichtlich einen Film, den es auch als Filmszene gibt
   const E = g.games.find(x => x.id === 'emoji-filme'), lib = show.games.find(x => x.id === 'emoji-filme');
   E.items[0] = JSON.parse(JSON.stringify(lib.items.find(it => it.a === 'Der Grinch')));
+  F.items[0] = JSON.parse(JSON.stringify(libF.items.find(it => it.a === 'Der Grinch')));
   g.join(null, 'Mia', 0); start(g);
   const T = []; g.games.forEach(x => { if (/^(emoji-filme|filmszenen|filme-raten)/.test(x.id)) x.items.forEach(it => T.push(topicOf(x, it))); });
   assert.equal(new Set(T).size, T.length, T.join(', '));
-  assert.ok(g.games.find(x => x.id.startsWith('filmszenen')).items.some(it => it.a === 'Der Grinch'), 'die Filmszene hat keinen Ersatz und behält ihren Film');
+  assert.equal(T.filter(x => x === topicOf(F, { a: 'Der Grinch' })).length, 1, 'der Grinch kommt nur noch einmal vor');
 });
