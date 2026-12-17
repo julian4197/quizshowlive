@@ -1018,23 +1018,33 @@ test('Teams mit 7 gegen 8: es zählt der Anteil richtiger Antworten, nicht die Z
   assert.deepEqual(g.S.res.inc, [1, 0]);
 });
 
-test('Flunkern mit 15 Leuten: höchstens 8 Antworten auf dem Fernseher, die Wahrheit ist immer dabei', () => {
+test('Flunkern mit 15 Leuten: alle Flunkereien kommen auf Fernseher und Handys, erst bei sehr vielen wird rotiert', () => {
   const { BLUFF_MAX } = require('../server/game');
-  let t = 1; const g = new Game({ show, themes, now: () => t });
+  let t = 1; let g = new Game({ show, themes, now: () => t });
   g.act('gm', null, 'lineupLength', 'alles');
-  const P = Array.from({ length: 15 }, (_, k) => g.join(null, 'P' + k, k % 2).player);
+  let P = Array.from({ length: 15 }, (_, k) => g.join(null, 'P' + k, k % 2).player);
   start(g); toGame(g, 'bluff');
   P.forEach((p, k) => g.act('player', p.id, 'bluffWrite', 'Flunkerei Nummer ' + k));
-  const Bl = g.S.bluff;
+  let Bl = g.S.bluff;
   assert.equal(Bl.stage, 'vote');
-  assert.equal(Bl.opts.length, BLUFF_MAX);
+  assert.equal(Bl.opts.length, 16, 'Wahrheit plus 15 Flunkereien');
   assert.ok(Bl.opts.some(o => o.truth));
-  assert.equal(Bl.hidden.length, 15 - (BLUFF_MAX - 1));
-  // Nächste Runde: wer diesmal nicht gezeigt wurde, kommt zuerst dran
+  assert.ok(!(Bl.hidden || []).length);
+  assert.equal(g.view('player', P[0].id).bluff.opts.length, 16);
+  // Sehr viele Leute: höchstens BLUFF_MAX Antworten, wer nicht dran war, kommt nächste Runde zuerst
+  t = 1; g = new Game({ show, themes, now: () => t });
+  g.act('gm', null, 'lineupLength', 'alles');
+  const N = BLUFF_MAX + 4;
+  P = Array.from({ length: N }, (_, k) => g.join(null, 'P' + k, k % 2).player);
+  start(g); toGame(g, 'bluff');
+  P.forEach((p, k) => g.act('player', p.id, 'bluffWrite', 'Flunkerei Nummer ' + k));
+  Bl = g.S.bluff;
+  assert.equal(Bl.opts.length, BLUFF_MAX);
+  assert.equal(Bl.hidden.length, N - (BLUFF_MAX - 1));
   const hidden = Bl.hidden.slice();
   g.act('gm', null, 'reveal'); g.act('gm', null, 'next');
   P.forEach((p, k) => g.act('player', p.id, 'bluffWrite', 'Andere Flunkerei ' + k));
-  assert.ok(g.S.bluff.opts.filter(o => !o.truth).every(o => o.by.some(id => hidden.includes(id))));
+  assert.ok(hidden.every(id => g.S.bluff.opts.some(o => o.by.includes(id))));
 });
 
 test('Wechsel-Spiele: mit 15 Leuten kommt über Malen, Emojis und Vormachen jede Person dran, die Teams gleich oft', () => {

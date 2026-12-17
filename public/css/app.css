@@ -712,3 +712,14 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .whos{align-items:center}
 .whos .pick{line-height:1.25;white-space:nowrap}
 .estl li{text-align:left}
+/* Flunkern mit vielen Antworten: Fernseher in 3 oder 4 Spalten, Handy kompakter */
+.bopts.lg{grid-template-columns:repeat(3,minmax(0,1fr));width:min(90cqw,100%);gap:.7cqw}
+.bopts.xl{grid-template-columns:repeat(4,minmax(0,1fr));width:min(94cqw,100%);gap:.6cqw}
+.tv-main .bopts.lg .opt{font-size:1.75cqw;padding:.7cqw 1.1cqw;gap:.8cqw}
+.tv-main .bopts.xl .opt{font-size:1.45cqw;padding:.55cqw .9cqw;gap:.6cqw}
+.bopts.lg .opt .L,.bopts.xl .opt .L{width:2.4cqw;height:2.4cqw;font-size:1.2cqw}
+.bopts.lg .opt small,.bopts.xl .opt small{font-size:1.1cqw}
+.bopts.lg .pick,.bopts.xl .pick{font-size:1.05cqw;padding:.15cqw .6cqw}
+.page-play .pbtn.cmp{min-height:46px;padding:7px 12px;font-size:16px;gap:10px}
+.pbtn.cmp .L{width:26px;height:26px;font-size:13px}
+.pbtn .nw{white-space:nowrap;margin-left:auto;flex:none}

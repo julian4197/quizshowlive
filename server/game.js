@@ -20,8 +20,9 @@ function estimateMin(games, players) {
     (g.items || []).forEach(it => { m += g.type === 'live' ? (Number(it.seconds) || 60) / 60 + 2.5 : g.type === 'act' && it.how === 'emoji' ? 1.5 : EST_MIN[g.type] || 1.5; }); });
   return Math.round(m);
 }
-// Weihnachtsflunkern: so viele Antworten zeigt der Fernseher höchstens (Wahrheit plus Flunkereien), sonst wird es bei 15 Leuten unübersichtlich
-const BLUFF_MAX = 8;
+// Weihnachtsflunkern: so viele Antworten zeigen Fernseher und Handys höchstens (Wahrheit plus Flunkereien).
+// Bis 20 Leute kommt jede Flunkerei dran (beim Testabend fehlten mit der alten Grenze von 7 einige), erst darüber wird rotiert.
+const BLUFF_MAX = 21;
 // Mannschaftsspiele, bei denen viele gleichzeitig richtig liegen können: im Teammodus zählt der Anteil, nicht die Zahl, damit ein Team mit mehr Leuten keinen Vorteil hat
 const SHARE_TYPES = ['mc', 'music', 'tf', 'who', 'bluff'];
 // Vormach-Runde: so wird der Begriff vorgemacht
