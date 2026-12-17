@@ -723,3 +723,4 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .page-play .pbtn.cmp{min-height:46px;padding:7px 12px;font-size:16px;gap:10px}
 .pbtn.cmp .L{width:26px;height:26px;font-size:13px}
 .pbtn .nw{white-space:nowrap;margin-left:auto;flex:none}
+.nowrap{white-space:nowrap}
