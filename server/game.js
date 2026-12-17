@@ -100,12 +100,14 @@ const num = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? 
 // Emojis zählen so, wie man sie sieht (ein Familien-Emoji ist eins). Buchstaben und Ziffern sind tabu, sonst wäre es keine Emoji-Runde.
 const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('de', { granularity: 'grapheme' }) : null;
 const graphemes = s => SEG ? [...SEG.segment(s)].map(x => x.segment) : Array.from(s);
-const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u, LETTER = /[\p{L}\p{N}]/u;
+// Alles von der Emoji-Tastatur zählt, auch Flaggen, Hauttöne, Familien und Zahlen-Emojis wie 3️⃣ (Tastenkappen).
+const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u, LETTER = /[\p{L}\p{N}]/u, KEYCAP = /^[0-9#*]\uFE0F?\u20E3$/u;
+const isEmoji = x => KEYCAP.test(x) || (EMOJI.test(x) && !LETTER.test(x));
 function cleanEmoji(v) {
   const s = String(v ?? '').replace(/\s+/g, '');
-  if (!s || s.length > 60) return null;
+  if (!s || s.length > 120) return null;
   const g = graphemes(s);
-  return g.length > 3 || g.some(x => !EMOJI.test(x) || LETTER.test(x)) ? null : g.join('');
+  return g.length > 3 || !g.every(isEmoji) ? null : g.join('');
 }
 const shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = crypto.randomInt(k + 1); [a[k], a[j]] = [a[j], a[k]]; } return a; };
 const cap = s => s.charAt(0).toLocaleUpperCase('de') + s.slice(1);
@@ -115,7 +117,7 @@ function fresh(themeKey, mode) {
   return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
     taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [], draw: null, drawn: [], who: null, whoUsed: [],
-    bet: null, bluff: null, krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {} };
+    bet: null, bluff: null, krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {}, qset: null };
 }
 
 class Game {
@@ -187,6 +189,9 @@ class Game {
   // Längen kommen aus dem Inhaltspaket (show.lengths): welche Spiele, wie viele Runden, wo ein Block beginnt.
   // „alles“ (oder ohne Angabe) ist der komplette Ablauf aus show.games.
   lengthKey(key) { const L = (this.show.lengths || []).find(x => x.key === String(key)); return L ? L.key : 'alles'; }
+  // Fragen-Sets: Runden im Inhaltspaket tragen "set": 1 bis show.sets. So lässt sich die Show mehrmals spielen, jedes Mal mit anderen Fragen.
+  get qsets() { return Math.max(0, Math.min(20, Number(this.show.sets) || 0)); }
+  setItems(src, qset) { if (!qset || !src) return null; const own = src.items.filter(it => Number(it.set) === Number(qset)); return own.length ? clone(own) : null; }
   // n Runden zufällig auswählen, Reihenfolge bleibt. So sind es nicht jedes Mal dieselben Fragen.
   // Bevorzugt Runden, die zuletzt nicht liefen (seen: Fingerabdrücke, ältestes zuerst), und Themen, die in dieser Show noch nicht dran waren (avoid).
   // quota (Vormach-Runde): so viele Runden je Art, z. B. { gurgle: 4, mime: 3, mix: 1 }.
@@ -207,13 +212,15 @@ class Game {
     if (o.mix) shuffle(ks); else ks.sort((a, b) => a - b);
     return ks.map(k => items[k]);
   }
-  lineup(key) {
+  lineup(key, qset = this.S.qset) {
     const L = (this.show.lengths || []).find(x => x.key === String(key));
     const spec = L && L.games ? L.games : this.show.games.map(g => ({ id: g.id, block: g.block || null }));
     const avoid = new Set(), seen = this.S.seen || {};
     return spec.map(x => { const src = this.library.find(g => g.id === x.id); if (!src) return null;
-      const g = clone(src), n = x.n || src.rounds;
-      g.items = this.sample(g.items, n, { g, avoid, seen: seen[src.id], quota: src.quota && n ? src.quota[n] || null : null, mix: src.type === 'act' });
+      const g = clone(src), n = x.n || src.rounds, own = this.setItems(src, qset);
+      // Fragen-Set: das Spiel spielt genau seine Runden aus diesem Set. Spiele ohne Set-Runden ziehen wie sonst.
+      if (own) g.items = src.type === 'act' ? shuffle(own) : own;
+      else g.items = this.sample(g.items, n, { g, avoid, seen: seen[src.id], quota: src.quota && n ? src.quota[n] || null : null, mix: src.type === 'act' });
       g.items.forEach(it => { const t = topicOf(g, it); if (t) avoid.add(t); });
       if (x.block) g.block = x.block; else delete g.block;
       return g; }).filter(Boolean);
@@ -223,7 +230,8 @@ class Game {
   freshen() {
     const used = new Set(), seen = this.S.seen || {};
     const info = this.games.map((g, k) => { const lib = this.library.find(x => x.id === baseId(g.id)), have = new Set(g.items.map(itemKey));
-      const spare = lib ? lib.items.filter(x => !have.has(itemKey(x))) : [];
+      // Im Fragen-Set bleiben die Set-Runden, wie sie sind; nur Spiele ohne Set-Runden tauschen aus
+      const spare = !lib || (this.S.qset && this.setItems(lib, this.S.qset)) ? [] : lib.items.filter(x => !have.has(itemKey(x)));
       return { g, k, lib, spare }; });
     info.slice().sort((a, b) => a.spare.length - b.spare.length || a.k - b.k).forEach(({ g, lib, spare }) => {
       const libKeys = new Set(lib ? lib.items.map(itemKey) : []), mine = new Set();
@@ -571,11 +579,15 @@ class Game {
           const fix = (S.qfix || {})[p.id + ':' + k], ok = fix !== undefined ? fix : quickRight(x, v[0]);
           row[k] = { v: x.o ? x.o[v[0]] : v[0], ok, draw: !!x.draw };
           if (ok) { n++; ms += v[1]; } }); return { n, ms }; });
-      const valid = sc.filter(Boolean), bestN = valid.length ? Math.max(...valid.map(x => x.n)) : 0;
-      const bestMs = Math.min(...valid.filter(x => x.n === bestN).map(x => x.ms));
-      // Zeit mit zwei Nachkommastellen, damit ein Gleichstand bei 0,1 s nicht wie ein Fehler aussieht
-      PLs.forEach((p, k) => { const x = sc[k];
-        mark(p, !!x && bestN > 0 && x.n === bestN && x.ms === bestMs, x ? `${x.n} von ${qs.length} richtig${x.n ? ' · ' + (x.ms / 1000).toFixed(2).replace('.', ',') + ' s' : ''}` : 'keine Antwort'); });
+      // Jede Frage zählt: solo 1 Punkt pro richtiger Antwort; im Teammodus pro Frage 1 Punkt für das Team mit dem größeren Anteil richtiger Antworten
+      res.award = {};
+      PLs.forEach((p, k) => { const x = sc[k]; mark(p, !!x && x.n > 0, x ? `${x.n} von ${qs.length} richtig` : 'keine Antwort'); if (x && x.n) res.award[p.id] = x.n; });
+      if (!this.solo) {
+        const size = [0, 1].map(t => PLs.filter(p => p.team === t).length), qinc = [0, 0];
+        qs.forEach((_, k) => { const share = [0, 1].map(t => size[t] ? PLs.filter(p => p.team === t && ((res.quick[p.id] || {})[k] || {}).ok).length / size[t] : 0), best = Math.max(...share);
+          if (best > 0) share.forEach((x, t) => { if (x === best) qinc[t]++; }); });
+        res.inc = qinc;
+      }
     } else if (g.type === 'hunt') {
       const H = S.hunt || {}, tm = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
       res.answer = `Baum ${H.target} · Code ${H.target ? this.huntCode(H.target) : '–'}`;
@@ -672,7 +684,7 @@ class Game {
     const v = {
       role, serverNow: this.now(), rev: S.rev, mode: S.mode, scoring: this.roundScoring ? 'round' : 'game', pscores: S.pscores, pwins: S.pwins,
       // Der Stern wandert: Wer die Show gewinnt, übernimmt sie, die nächste Runde heißt nach ihr oder ihm
-      show: { title: S.title || this.show.title, baseTitle: this.show.title, contentPack: this.show.contentPack, total: this.games.length },
+      show: { title: S.title || this.show.title, baseTitle: this.show.title, contentPack: this.show.contentPack, total: this.games.length, qset: S.qset || null },
       theme: S.theme, themes: this.themes,
       phase: S.phase, g: S.g, i: S.i, scores: S.scores, players, buzz: S.buzz, locked: S.locked,
       itemWins: S.itemWins, playStart: S.playStart, pauseAt: S.pauseAt, paused: S.paused,
@@ -705,7 +717,7 @@ class Game {
       v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: Math.min(g.rounds || g.items.length, g.items.length), ...this.look(g) }));
       v.melodies = Object.keys(MELODIES);
       // Showlänge: Auswahl und Schätzung für den aktuellen Ablauf
-      v.lengths = this.lengths(); v.length = S.length || null; v.estimate = S.phase === 'final' ? 0 : estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
+      v.lengths = this.lengths(); v.length = S.length || null; v.qsets = this.qsets; v.estimate = S.phase === 'final' ? 0 : estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
       v.ans = S.ans;
       v.live = S.live;
       if (S.hunt) v.hunt.code = this.huntCode(S.hunt.target);
@@ -955,6 +967,14 @@ const GM = {
     if (key !== 'alles' && !(this.show.lengths || []).some(x => x.key === String(key))) return { error: 'Unbekannte Länge' };
     this.S.games = this.lineup(key); this.S.length = this.lengthKey(key);
   },
+  // Fragen-Set wählen (null = gemischt wie bisher): baut den Ablauf für die gewählte Länge neu
+  lineupSet(_, key) {
+    if (this.S.phase !== 'lobby') return { error: 'Das Fragen-Set lässt sich nur vor dem Start ändern' };
+    const k = key === null || key === undefined || key === '' || key === 'mix' ? null : Number(key);
+    if (k !== null && !(Number.isInteger(k) && k >= 1 && k <= this.qsets)) return { error: 'Unbekanntes Fragen-Set' };
+    this.S.qset = k; const len = this.S.length || this.show.defaultLength;
+    this.S.games = this.lineup(len); this.S.length = this.lengthKey(len);
+  },
   play() { if (this.S.phase !== 'intro') return { error: 'Erst die Spielkarte zeigen' }; this.S.i = 0; this.S.phase = 'play'; this.resetItem(); },
   // Abspielen auf dem Fernseher: YouTube-Ausschnitt (Song, Filmszene, Filmmusik) oder die Spieluhr-Melodie
   melody(_, stage) {
@@ -1060,8 +1080,8 @@ const GM = {
     // Ablauf, Baum-Codes, Showtitel der letzten Gewinner und der Krampus-Schalter bleiben
     // Abwechslung: Wurde die Show über eine Länge zusammengestellt, wird für die nächste Show neu gemischt (zuerst, was noch nicht lief).
     // Ein von Hand gebauter Ablauf bleibt, wie er ist.
-    const { games, huntSeed, title, noKrampus, seen, length } = this.S;
-    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games, huntSeed, seen: seen || {}, length: length || null, ...(title ? { title } : {}), ...(noKrampus ? { noKrampus } : {}) };
+    const { games, huntSeed, title, noKrampus, seen, length, qset } = this.S;
+    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games, huntSeed, seen: seen || {}, length: length || null, qset: qset || null, ...(title ? { title } : {}), ...(noKrampus ? { noKrampus } : {}) };
     if (length) this.S.games = this.lineup(length);
   },
   // ---------- Show zusammenstellen (nur vor dem Start) ----------
@@ -1072,7 +1092,9 @@ const GM = {
     if (this.games.length >= MAX_GAMES) return { error: `Höchstens ${MAX_GAMES} Spiele` };
     // Wie im Standard-Ablauf: so viele Runden wie vorgesehen, zuerst Filme und Begriffe, die in der Show noch nicht vorkommen
     const g = { ...clone(src), id: src.id + '-' + uid() };
-    if (src.rounds) { const avoid = new Set(); this.games.forEach(x => x.items.forEach(it => { const t = topicOf(x, it); if (t) avoid.add(t); }));
+    const own = this.setItems(src, this.S.qset);
+    if (own) g.items = src.type === 'act' ? shuffle(own) : own;
+    else if (src.rounds) { const avoid = new Set(); this.games.forEach(x => x.items.forEach(it => { const t = topicOf(x, it); if (t) avoid.add(t); }));
       g.items = this.sample(g.items, src.rounds, { g, avoid, seen: (this.S.seen || {})[src.id], quota: src.quota ? src.quota[src.rounds] || null : null, mix: src.type === 'act' }); }
     this.games.push(g);
   },

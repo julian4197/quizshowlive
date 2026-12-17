@@ -67,6 +67,7 @@
       if (name === null) return; const r = await conn.act('lineupBlock', { k, name }); if (r && r.error) showError(r.error); return; }
     if (type === 'liveToggle') { const w = L.liveWin || (L.liveWin = []), k = w.indexOf(arg); if (k < 0) w.push(arg); else w.splice(k, 1); render(); return; }
     if (type === 'lineupDefault' && !confirm('Ablauf auf die Standard-Show zurücksetzen? Eigene Änderungen am Ablauf und an Fragen gehen verloren.')) return;
+    if (type === 'lineupSet' && !V.length && !confirm('Ablauf für dieses Fragen-Set neu zusammenstellen? Deine eigenen Änderungen am Ablauf gehen verloren.')) return;
     if (type === 'lineupLength' && !V.length && !confirm('Ablauf neu für diese Länge zusammenstellen? Deine eigenen Änderungen am Ablauf gehen verloren.')) return;
     if (type === 'lineupRemove' && !confirm('Dieses Spiel aus dem Ablauf nehmen?')) return;
     if (type === 'liveEval' && V.mode === 'solo') arg = (L.liveWin || []).slice();

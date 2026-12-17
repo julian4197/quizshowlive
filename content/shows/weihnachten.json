@@ -5,6 +5,7 @@
   "contentPack": "Weihnachten",
   "scoring": "round",
   "defaultLength": "90",
+  "sets": 5,
   "lengths": [
     {
       "key": "30",
@@ -203,18 +204,132 @@
       "title": "Wahr oder gelogen",
       "cat": "Quiz",
       "rules": "Stimmt die Behauptung oder ist sie gelogen? Schnell entscheiden.",
+      "rounds": 3,
       "items": [
         {
           "q": "„Stille Nacht“ wurde 1818 in Österreich zum ersten Mal gesungen.",
-          "a": true
+          "a": true,
+          "set": 1
         },
         {
           "q": "Der Weihnachtsmann trägt Rot, weil eine Limonaden-Werbung ihn erfunden hat.",
-          "a": false
+          "a": false,
+          "set": 2
         },
         {
           "q": "Lametta wurde früher aus echtem Silber hergestellt.",
-          "a": true
+          "a": true,
+          "set": 3
+        },
+        {
+          "q": "Der erste Adventskranz hing 1839 in einem Hamburger Kinderheim und hatte mehr als 20 Kerzen.",
+          "a": true,
+          "set": 1
+        },
+        {
+          "q": "„Jingle Bells“ war das erste Lied, das im Weltall gespielt wurde.",
+          "a": true,
+          "set": 2
+        },
+        {
+          "q": "Rudolph mit der roten Nase wurde für ein Malheft einer Kaufhauskette erfunden.",
+          "a": true,
+          "set": 1
+        },
+        {
+          "q": "Der Weihnachtsstern, die rote Zimmerpflanze, stammt ursprünglich aus Mexiko.",
+          "a": true,
+          "set": 4
+        },
+        {
+          "q": "„Kevin – Allein zu Haus“ spielt in einem Vorort von Chicago.",
+          "a": true,
+          "set": 2
+        },
+        {
+          "q": "Der Weihnachtsmann hat in Kanada eine eigene Postleitzahl: H0H 0H0.",
+          "a": true,
+          "set": 3
+        },
+        {
+          "q": "Ein Teil von „Drei Haselnüsse für Aschenbrödel“ wurde auf Schloss Moritzburg bei Dresden gedreht.",
+          "a": true,
+          "set": 5
+        },
+        {
+          "q": "Rentiere können im Winter ihre Augenfarbe ändern.",
+          "a": true,
+          "set": 4
+        },
+        {
+          "q": "Der heilige Nikolaus war Bischof in einer Stadt in der heutigen Türkei.",
+          "a": true,
+          "set": 4
+        },
+        {
+          "q": "Tom Hanks spielt im Film „Der Polarexpress“ gleich mehrere Rollen.",
+          "a": true,
+          "set": 3
+        },
+        {
+          "q": "Martin Luther hat das Christkind als Gabenbringer bekannt gemacht.",
+          "a": true,
+          "set": 5
+        },
+        {
+          "q": "Die ersten gläsernen Christbaumkugeln kamen aus Lauscha in Thüringen.",
+          "a": true,
+          "set": 5
+        },
+        {
+          "q": "Der 24. Dezember ist in Deutschland ein gesetzlicher Feiertag.",
+          "a": false,
+          "set": 1
+        },
+        {
+          "q": "Die Nordmanntanne ist nach einem Ort in Norwegen benannt.",
+          "a": false,
+          "set": 2
+        },
+        {
+          "q": "Der Brauch, einen Weihnachtsbaum aufzustellen, kommt aus England.",
+          "a": false,
+          "set": 3
+        },
+        {
+          "q": "Marzipan wurde in Lübeck erfunden.",
+          "a": false,
+          "set": 1
+        },
+        {
+          "q": "Die beleuchteten Coca-Cola-Weihnachtstrucks fahren schon seit den 1930er-Jahren.",
+          "a": false,
+          "set": 4
+        },
+        {
+          "q": "„Last Christmas“ von Wham! war 1984 in England auf Platz 1.",
+          "a": false,
+          "set": 3
+        },
+        {
+          "q": "Eine Gurke im Weihnachtsbaum zu verstecken, ist ein alter deutscher Brauch.",
+          "a": false,
+          "set": 4
+        },
+        {
+          "q": "Die Nadeln der Nordmanntanne pieksen mehr als die der Fichte.",
+          "a": false,
+          "set": 5
+        },
+        {
+          "q": "In der Bibel werden die Heiligen Drei Könige als Könige bezeichnet.",
+          "a": false,
+          "set": 5
+        },
+        {
+          "q": "Das Wort „Advent“ bedeutet „Warten“.",
+          "a": false,
+          "set": 2
         }
       ],
       "id": "wahr",
@@ -225,7 +340,7 @@
       "type": "quick",
       "title": "Die 5 Leichten",
       "cat": "Schnellrunde",
-      "rules": "Klingt leicht, ist es aber nicht: Bilder, Fragen, Wortsalat und Zeichnen aus dem Kopf. Antworten ins Handy tippen oder malen. Die Zeit läuft nicht ab, der Spielleiter schaltet zur nächsten Frage. Wer am meisten richtig hat, gewinnt, bei Gleichstand die Schnellsten.",
+      "rules": "Klingt leicht, ist es aber nicht: Bilder, Fragen, Wortsalat und Zeichnen aus dem Kopf. Antworten ins Handy tippen oder malen. Die Zeit läuft nicht ab, der Spielleiter schaltet zur nächsten Frage. Jede Frage zählt einen Punkt: Er geht an das Team, das mehr richtige Antworten hat.",
       "items": [
         {
           "secs": 20,
@@ -271,7 +386,8 @@
               ],
               "a": 2
             }
-          ]
+          ],
+          "set": 1
         },
         {
           "secs": 20,
@@ -313,7 +429,8 @@
               ],
               "a": 0
             }
-          ]
+          ],
+          "set": 2
         },
         {
           "secs": 20,
@@ -356,11 +473,103 @@
               ],
               "a": 0
             }
-          ]
+          ],
+          "set": 3
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wortsalat! Welches Weihnachtswort steckt in KRANZVENTSAD?",
+              "acc": [
+                "Adventskranz"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: einen Nussknacker",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Was ist schwerer: ein Kilo Lebkuchen oder ein Kilo Federn?",
+              "acc": [
+                "gleich",
+                "gleich schwer",
+                "beide gleich",
+                "beides gleich",
+                "beide gleich schwer",
+                "keins",
+                "keines"
+              ]
+            },
+            {
+              "q": "In welchem Monat feiern die meisten orthodoxen Christen in Russland Weihnachten?",
+              "acc": [
+                "Januar",
+                "im Januar",
+                "7. Januar",
+                "Jänner"
+              ]
+            },
+            {
+              "q": "Wie viele Strophen hat „Stille Nacht“ im Original?",
+              "o": [
+                "3",
+                "4",
+                "6",
+                "8"
+              ],
+              "a": 2
+            }
+          ],
+          "set": 4
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wortsalat! Welches Weihnachtswort steckt in MAUSBACHWEINTH?",
+              "acc": [
+                "Weihnachtsbaum"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: das Haus vom Nikolaus",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Wie viele Beine haben drei Rentiere und ein Weihnachtsmann zusammen?",
+              "acc": [
+                "14",
+                "vierzehn"
+              ]
+            },
+            {
+              "q": "Welches Gewürz aus Baumrinde gibt Lebkuchen und Spekulatius ihren Geschmack?",
+              "acc": [
+                "Zimt",
+                "Zimtrinde",
+                "Ceylon-Zimt"
+              ]
+            },
+            {
+              "q": "Wie lange dauert die Adventszeit höchstens?",
+              "o": [
+                "22 Tage",
+                "24 Tage",
+                "28 Tage",
+                "31 Tage"
+              ],
+              "a": 2
+            }
+          ],
+          "set": 5
         }
       ],
       "rounds": 1,
-      "img": "/assets/games/leichte5.webp"
+      "img": "/assets/games/leichte5.webp",
+      "rulesSolo": "Klingt leicht, ist es aber nicht: Bilder, Fragen, Wortsalat und Zeichnen aus dem Kopf. Antworten ins Handy tippen oder malen. Die Zeit läuft nicht ab, der Spielleiter schaltet zur nächsten Frage. Jede richtige Antwort gibt einen Punkt."
     },
     {
       "id": "lieder",
@@ -379,7 +588,8 @@
             "Jingle Bell Rock",
             "Do They Know It’s Christmas?"
           ],
-          "a": 1
+          "a": 1,
+          "set": 1
         },
         {
           "yt": "uSjq7x67kzM",
@@ -391,7 +601,8 @@
             "Wonderful Christmastime",
             "Step into Christmas"
           ],
-          "a": 0
+          "a": 0,
+          "set": 1
         },
         {
           "yt": "yXQViqx6GMY",
@@ -403,7 +614,8 @@
             "Last Christmas",
             "All I Want for Christmas Is You"
           ],
-          "a": 3
+          "a": 3,
+          "set": 3
         },
         {
           "yt": "N8NcQzMQN_U",
@@ -415,7 +627,8 @@
             "Little Drummer Boy",
             "Rockin’ Around the Christmas Tree"
           ],
-          "a": 1
+          "a": 1,
+          "set": 3
         },
         {
           "yt": "1qYz7rfgLWE",
@@ -427,7 +640,8 @@
             "Let It Snow!",
             "Run Rudolph Run"
           ],
-          "a": 1
+          "a": 1,
+          "set": 2
         },
         {
           "yt": "ZnDmmiiFSUU",
@@ -439,7 +653,8 @@
             "Blue Christmas",
             "Holly Jolly Christmas"
           ],
-          "a": 1
+          "a": 1,
+          "set": 4
         },
         {
           "yt": "_WxUaTLtnEI",
@@ -451,7 +666,8 @@
             "Step into Christmas",
             "Wonderful Christmastime"
           ],
-          "a": 0
+          "a": 0,
+          "set": 3
         },
         {
           "yt": "UiZvE4ISn6Q",
@@ -463,7 +679,8 @@
             "It’s Beginning to Look a Lot Like Christmas",
             "Santa Baby"
           ],
-          "a": 2
+          "a": 2,
+          "set": 5
         },
         {
           "yt": "jnXxxKZ57Tw",
@@ -475,7 +692,8 @@
             "Mistletoe",
             "Last Christmas"
           ],
-          "a": 1
+          "a": 1,
+          "set": 2
         },
         {
           "yt": "-IHP9Acxa54",
@@ -487,7 +705,8 @@
             "Driving Home for Christmas",
             "Step into Christmas"
           ],
-          "a": 1
+          "a": 1,
+          "set": 4
         },
         {
           "yt": "bEY6stqWNeA",
@@ -499,7 +718,8 @@
             "Last Christmas",
             "Merry Xmas Everybody"
           ],
-          "a": 1
+          "a": 1,
+          "set": 5
         },
         {
           "yt": "AN_R4pR1hck",
@@ -511,7 +731,8 @@
             "Jingle Bell Rock",
             "Sleigh Ride"
           ],
-          "a": 0
+          "a": 0,
+          "set": 1
         },
         {
           "yt": "2TA3IKH8Y5c",
@@ -523,7 +744,8 @@
             "Let It Snow! Let It Snow! Let It Snow!",
             "Baby, It’s Cold Outside"
           ],
-          "a": 2
+          "a": 2,
+          "set": 4
         },
         {
           "yt": "j9jbdgZidu8",
@@ -535,7 +757,151 @@
             "Stay Another Day",
             "Merry Xmas Everybody"
           ],
-          "a": 0
+          "a": 0,
+          "set": 2
+        },
+        {
+          "yt": "PTslBTBl1X8",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Merry Xmas Everybody",
+            "Merry Christmas Everyone",
+            "Step into Christmas",
+            "Wonderful Christmastime"
+          ],
+          "a": 0,
+          "set": 1
+        },
+        {
+          "yt": "B6WnnZRSKYs",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Blue Christmas",
+            "White Christmas",
+            "Jingle Bell Rock",
+            "Santa Claus Is Back in Town"
+          ],
+          "a": 0,
+          "set": 1
+        },
+        {
+          "yt": "od7iUnE2rSA",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "In der Weihnachtsbäckerei",
+            "Dicke rote Kerzen",
+            "Schneeflöckchen, Weißröckchen",
+            "Morgen kommt der Weihnachtsmann"
+          ],
+          "a": 0,
+          "set": 2
+        },
+        {
+          "yt": "v5ryZdpEHqM",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Winter Wonderland",
+            "White Christmas",
+            "Let It Snow! Let It Snow! Let It Snow!",
+            "Silent Night"
+          ],
+          "a": 1,
+          "set": 2
+        },
+        {
+          "yt": "uoMHmsL2t3A",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Step into Christmas",
+            "Merry Xmas Everybody",
+            "Happy Xmas (War Is Over)",
+            "Rockin’ Around the Christmas Tree"
+          ],
+          "a": 0,
+          "set": 3
+        },
+        {
+          "yt": "Mk_GmhD053E",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Santa Tell Me",
+            "Santa Claus Is Coming to Town",
+            "Santa Baby",
+            "Rockin’ Around the Christmas Tree"
+          ],
+          "a": 2,
+          "set": 3
+        },
+        {
+          "yt": "LUjn3RpkcKY",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Mistletoe",
+            "Santa Tell Me",
+            "Underneath the Tree",
+            "Last Christmas"
+          ],
+          "a": 0,
+          "set": 4
+        },
+        {
+          "yt": "cmm1gt_2SkQ",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Rivers of Babylon",
+            "Mary’s Boy Child",
+            "Feliz Navidad",
+            "Little Drummer Boy"
+          ],
+          "a": 1,
+          "set": 4
+        },
+        {
+          "yt": "s8jtfgvSCJ4",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Wonderful Christmastime",
+            "Happy Xmas (War Is Over)",
+            "Driving Home for Christmas",
+            "Do They Know It’s Christmas?"
+          ],
+          "a": 1,
+          "set": 5
+        },
+        {
+          "yt": "EM2Fnp_qnE8",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Santa Tell Me",
+            "Underneath the Tree",
+            "All I Want for Christmas Is You",
+            "Christmas (Baby Please Come Home)"
+          ],
+          "a": 1,
+          "set": 5
+        },
+        {
+          "yt": "EIfZXSXRsYI",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Thank God It’s Christmas",
+            "Step into Christmas",
+            "Last Christmas",
+            "Driving Home for Christmas"
+          ],
+          "a": 0,
+          "set": 5
         }
       ],
       "block": "Musik & Film",
@@ -563,7 +929,8 @@
             "Arthur Weihnachtsmann",
             "Klaus"
           ],
-          "a": 1
+          "a": 1,
+          "set": 1
         },
         {
           "q": "Zu welchem Film gehört diese Musik?",
@@ -576,7 +943,8 @@
             "Sissi",
             "Die Schneekönigin"
           ],
-          "a": 0
+          "a": 0,
+          "set": 4
         },
         {
           "q": "Aus welchem Film stammt dieser Satz? „Frohe Weihnachten, du dreckiges Tier!“",
@@ -586,7 +954,8 @@
             "Kevin – Allein zu Haus",
             "Schöne Bescherung"
           ],
-          "a": 2
+          "a": 2,
+          "set": 3
         },
         {
           "q": "Aus welchem Film ist diese Szene?",
@@ -600,7 +969,8 @@
             "Klaus",
             "Der Polarexpress"
           ],
-          "a": 3
+          "a": 3,
+          "set": 2
         },
         {
           "q": "Zu welchem Film gehört diese Musik?",
@@ -613,7 +983,8 @@
             "Der kleine Lord",
             "Das Wunder von Manhattan"
           ],
-          "a": 0
+          "a": 0,
+          "set": 2
         },
         {
           "q": "Zu welchem Film gehört dieses Lied?",
@@ -626,7 +997,8 @@
             "Die Muppets-Weihnachtsgeschichte",
             "Arthur Weihnachtsmann"
           ],
-          "a": 1
+          "a": 1,
+          "set": 5
         },
         {
           "q": "Zu welchem Film gehört dieses Lied?",
@@ -639,7 +1011,8 @@
             "Nightmare Before Christmas",
             "Coraline"
           ],
-          "a": 2
+          "a": 2,
+          "set": 3
         },
         {
           "q": "Aus welchem Film stammt dieser Satz? „Yippie-Ya-Yeah, Schweinebacke!“",
@@ -649,7 +1022,8 @@
             "Kevin – Allein zu Haus",
             "Schöne Bescherung"
           ],
-          "a": 1
+          "a": 1,
+          "set": 1
         },
         {
           "q": "Welcher Film ist das? Ein Postbote wird in ein Dorf im hohen Norden versetzt und freundet sich mit einem einsamen Spielzeugmacher an.",
@@ -659,7 +1033,8 @@
             "Klaus",
             "Santa Clause"
           ],
-          "a": 2
+          "a": 2,
+          "set": 2
         },
         {
           "q": "Welcher Film ist das? Ein Engel zeigt einem verzweifelten Mann an Heiligabend, wie seine Stadt ohne ihn aussähe.",
@@ -669,7 +1044,8 @@
             "Das Wunder von Manhattan",
             "Der kleine Lord"
           ],
-          "a": 0
+          "a": 0,
+          "set": 1
         },
         {
           "q": "Welcher Film ist das? Ein armer Junge aus New York erfährt, dass er der Erbe eines englischen Grafen ist.",
@@ -679,7 +1055,8 @@
             "Der kleine Lord",
             "Ist das Leben nicht schön?"
           ],
-          "a": 2
+          "a": 2,
+          "set": 4
         },
         {
           "q": "Welcher Film ist das? Zwei Frauen tauschen über Weihnachten ihre Häuser in England und Kalifornien.",
@@ -689,7 +1066,8 @@
             "Notting Hill",
             "Schlaflos in Seattle"
           ],
-          "a": 1
+          "a": 1,
+          "set": 2
         },
         {
           "q": "Welcher Film ist das? Ein Geizhals bekommt in einer einzigen Nacht Besuch von drei Geistern.",
@@ -699,7 +1077,8 @@
             "Schöne Bescherung",
             "Eine Weihnachtsgeschichte"
           ],
-          "a": 3
+          "a": 3,
+          "set": 3
         },
         {
           "q": "Welcher Film ist das? Ein Junge steigt am Flughafen in den falschen Flieger und landet allein in New York.",
@@ -709,7 +1088,8 @@
             "Buddy – Der Weihnachtself",
             "Der Polarexpress"
           ],
-          "a": 1
+          "a": 1,
+          "set": 5
         },
         {
           "q": "Welcher Film ist das? Ein Kaufhaus-Weihnachtsmann behauptet, der echte zu sein, und landet vor Gericht.",
@@ -719,7 +1099,8 @@
             "Das Wunder von Manhattan",
             "Der Polarexpress"
           ],
-          "a": 2
+          "a": 2,
+          "set": 4
         },
         {
           "q": "Welcher Film ist das? Nach einem Sturz vom Dach zieht ein Vater den Mantel des Weihnachtsmanns an und muss dessen Job übernehmen.",
@@ -729,7 +1110,8 @@
             "Verrückte Weihnachten",
             "Versprochen ist versprochen"
           ],
-          "a": 0
+          "a": 0,
+          "set": 5
         },
         {
           "q": "Welcher Film ist das? Ein Vater jagt an Heiligabend durch die Stadt, um die letzte Actionfigur für seinen Sohn zu ergattern.",
@@ -739,7 +1121,96 @@
             "Santa Clause",
             "Kevin – Allein zu Haus"
           ],
-          "a": 1
+          "a": 1,
+          "set": 1
+        },
+        {
+          "q": "Welcher Film ist das? Ein Mensch, der als Baby beim Weihnachtsmann landete und unter Elfen aufwuchs, sucht in New York seinen Vater.",
+          "o": [
+            "Buddy – Der Weihnachtself",
+            "Arthur Weihnachtsmann",
+            "Santa Clause",
+            "Der Polarexpress"
+          ],
+          "a": 0,
+          "set": 1
+        },
+        {
+          "q": "Welcher Film ist das? Kermit der Frosch spielt den armen Angestellten eines geizigen Geschäftsmanns.",
+          "o": [
+            "Die Muppets-Weihnachtsgeschichte",
+            "Die Muppets erobern Manhattan",
+            "Muppets aus dem All",
+            "Die Muppets-Schatzinsel"
+          ],
+          "a": 0,
+          "set": 2
+        },
+        {
+          "q": "Welcher Film ist das? Ein Junge bekommt zu Weihnachten ein niedliches Wesen, das nach Mitternacht nie gefüttert werden darf.",
+          "o": [
+            "Gremlins",
+            "E.T. – Der Außerirdische",
+            "Die Goonies",
+            "Critters"
+          ],
+          "a": 0,
+          "set": 3
+        },
+        {
+          "q": "Welcher Film ist das? Ein Ehepaar will Weihnachten ausfallen lassen und lieber eine Kreuzfahrt machen, sehr zum Ärger der Nachbarn.",
+          "o": [
+            "Schöne Bescherung",
+            "Verrückte Weihnachten",
+            "Daddy’s Home",
+            "Die Familie Stone"
+          ],
+          "a": 1,
+          "set": 3
+        },
+        {
+          "q": "Welcher Film ist das? Ein Familienvater will das perfekte Fest und hängt 25.000 Lichter an sein Haus, die erst nicht leuchten wollen.",
+          "o": [
+            "Verrückte Weihnachten",
+            "Schöne Bescherung",
+            "Versprochen ist versprochen",
+            "Kevin – Allein zu Haus"
+          ],
+          "a": 1,
+          "set": 4
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene? Ein Mann steht vor der Tür seiner großen Liebe und zeigt ihr wortlos Schilder: „Für mich bist du perfekt.“",
+          "o": [
+            "Notting Hill",
+            "Tatsächlich … Liebe",
+            "Liebe braucht keine Ferien",
+            "Bridget Jones"
+          ],
+          "a": 1,
+          "set": 4
+        },
+        {
+          "q": "Welcher Film ist das? Der tollpatschige jüngere Sohn des Weihnachtsmanns muss in einer Nacht ein vergessenes Geschenk ausliefern.",
+          "o": [
+            "Klaus",
+            "Arthur Weihnachtsmann",
+            "Der Polarexpress",
+            "Buddy – Der Weihnachtself"
+          ],
+          "a": 1,
+          "set": 5
+        },
+        {
+          "q": "Welcher Film ist das? Eine junge Frau, die in London in einem Weihnachtsladen als Elfe arbeitet, trifft einen geheimnisvollen jungen Mann.",
+          "o": [
+            "Last Christmas",
+            "Liebe braucht keine Ferien",
+            "Tatsächlich … Liebe",
+            "Ein Prinz zu Weihnachten"
+          ],
+          "a": 0,
+          "set": 5
         }
       ],
       "img": "/assets/games/filme.webp",
@@ -839,31 +1310,158 @@
       "cat": "Malen & Raten",
       "icon": "draw",
       "rules": "Eine Person malt auf dem Handy, das Bild erscheint live auf dem Fernseher. Nur ihr Team rät: wer den Begriff erkennt, buzzert und sagt ihn laut. Die Malerin oder der Maler wechselt jede Runde, die Teams abwechselnd.",
+      "rounds": 6,
       "rulesSolo": "Eine Person malt auf dem Handy, das Bild erscheint live auf dem Fernseher. Wer den Begriff zuerst erkennt, buzzert und sagt ihn laut. Richtig geraten: Runde für den Rater und für den Maler.",
       "items": [
         {
           "a": "Schneemann",
-          "secs": 60
+          "secs": 60,
+          "set": 1
         },
         {
           "a": "Rentier",
-          "secs": 60
+          "secs": 60,
+          "set": 3
         },
         {
           "a": "Lebkuchenhaus",
-          "secs": 60
+          "secs": 60,
+          "set": 3
         },
         {
           "a": "Adventskranz",
-          "secs": 60
+          "secs": 60,
+          "set": 5
         },
         {
           "a": "Weihnachtsmann im Kamin",
-          "secs": 75
+          "secs": 75,
+          "set": 5
         },
         {
           "a": "Zuckerstange",
-          "secs": 60
+          "secs": 60,
+          "set": 5
+        },
+        {
+          "a": "Mistelzweig",
+          "secs": 60,
+          "set": 1
+        },
+        {
+          "a": "Pinguin mit Weihnachtsmütze",
+          "secs": 75,
+          "set": 1
+        },
+        {
+          "a": "Kerze",
+          "secs": 60,
+          "set": 1
+        },
+        {
+          "a": "Schlittschuhe",
+          "secs": 60,
+          "set": 1
+        },
+        {
+          "a": "Drei Könige auf Kamelen",
+          "secs": 75,
+          "set": 1
+        },
+        {
+          "a": "Schlitten",
+          "secs": 60,
+          "set": 2
+        },
+        {
+          "a": "Glocke",
+          "secs": 60,
+          "set": 2
+        },
+        {
+          "a": "Schneeflocke",
+          "secs": 60,
+          "set": 2
+        },
+        {
+          "a": "Iglu",
+          "secs": 60,
+          "set": 2
+        },
+        {
+          "a": "Christstollen",
+          "secs": 60,
+          "set": 2
+        },
+        {
+          "a": "Schneeengel",
+          "secs": 60,
+          "set": 2
+        },
+        {
+          "a": "Geschenk",
+          "secs": 60,
+          "set": 3
+        },
+        {
+          "a": "Eiszapfen",
+          "secs": 60,
+          "set": 3
+        },
+        {
+          "a": "Elch",
+          "secs": 60,
+          "set": 3
+        },
+        {
+          "a": "Weihnachtself",
+          "secs": 75,
+          "set": 3
+        },
+        {
+          "a": "Lebkuchenherz",
+          "secs": 60,
+          "set": 4
+        },
+        {
+          "a": "Christbaumkugel",
+          "secs": 60,
+          "set": 4
+        },
+        {
+          "a": "Lichterkette",
+          "secs": 60,
+          "set": 4
+        },
+        {
+          "a": "Nikolausstiefel",
+          "secs": 60,
+          "set": 4
+        },
+        {
+          "a": "Weihnachtsbaum auf dem Autodach",
+          "secs": 75,
+          "set": 4
+        },
+        {
+          "a": "Ohrenschützer",
+          "secs": 60,
+          "set": 4
+        },
+        {
+          "a": "Engel",
+          "secs": 60,
+          "set": 5
+        },
+        {
+          "a": "Krippe",
+          "secs": 60,
+          "set": 5
+        },
+        {
+          "a": "Eisbär",
+          "secs": 60,
+          "set": 5
         }
       ],
       "block": "Kreativ",
@@ -882,109 +1480,211 @@
           "how": "emoji",
           "a": "Die Eiskönigin",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 1
         },
         {
           "how": "emoji",
           "a": "Der kleine Lord",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 1
         },
         {
           "how": "emoji",
           "a": "Nightmare Before Christmas",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 2
         },
         {
           "how": "emoji",
           "a": "Tatsächlich… Liebe",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 2
         },
         {
           "how": "emoji",
           "a": "Schöne Bescherung",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 3
         },
         {
           "how": "emoji",
           "a": "Buddy – Der Weihnachtself",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 3
         },
         {
           "how": "emoji",
           "a": "Kevin – Allein zu Haus",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 4
         },
         {
           "how": "emoji",
           "a": "Der Grinch",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 4
         },
         {
           "how": "emoji",
           "a": "Der Polarexpress",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 1
         },
         {
           "how": "emoji",
           "a": "Drei Haselnüsse für Aschenbrödel",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 3
         },
         {
           "how": "emoji",
           "a": "Stirb langsam",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 2
         },
         {
           "how": "emoji",
           "a": "Eine Weihnachtsgeschichte",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 5
         },
         {
           "how": "emoji",
           "a": "Das Wunder von Manhattan",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 5
         },
         {
           "how": "emoji",
           "a": "Klaus",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 4
         },
         {
           "how": "emoji",
           "a": "Santa Clause – Eine schöne Bescherung",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 2
         },
         {
           "how": "emoji",
           "a": "Liebe braucht keine Ferien",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 5
         },
         {
           "how": "emoji",
           "a": "Ist das Leben nicht schön?",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 5
         },
         {
           "how": "emoji",
           "a": "Arthur Weihnachtsmann",
           "hint": "Weihnachtsfilm",
-          "secs": 75
+          "secs": 75,
+          "set": 3
+        },
+        {
+          "how": "emoji",
+          "a": "Gremlins",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 1
+        },
+        {
+          "how": "emoji",
+          "a": "Rudolph mit der roten Nase",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 1
+        },
+        {
+          "how": "emoji",
+          "a": "Kevin – Allein in New York",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 1
+        },
+        {
+          "how": "emoji",
+          "a": "Last Christmas",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 2
+        },
+        {
+          "how": "emoji",
+          "a": "Der Nussknacker",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 2
+        },
+        {
+          "how": "emoji",
+          "a": "Die Muppets-Weihnachtsgeschichte",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 3
+        },
+        {
+          "how": "emoji",
+          "a": "Die Weihnachtschroniken",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 3
+        },
+        {
+          "how": "emoji",
+          "a": "Versprochen ist versprochen",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 4
+        },
+        {
+          "how": "emoji",
+          "a": "Die Hüter des Lichts",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 4
+        },
+        {
+          "how": "emoji",
+          "a": "Die Geister, die ich rief",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 4
+        },
+        {
+          "how": "emoji",
+          "a": "Verrückte Weihnachten",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 5
+        },
+        {
+          "how": "emoji",
+          "a": "Die Weihnachtsgans Auguste",
+          "hint": "Weihnachtsfilm",
+          "secs": 75,
+          "set": 5
         }
       ],
       "img": "/assets/games/emoji-filme.webp",
@@ -1003,20 +1703,23 @@
           "how": "mime",
           "a": "Christbaum schmücken",
           "hint": "Weihnachtsbrauch",
-          "secs": 90
+          "secs": 90,
+          "set": 2
         },
         {
           "how": "gurgle",
           "a": "O Tannenbaum",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 1
         },
         {
           "how": "mix",
           "a": "Stille Nacht",
           "b": "Jingle Bells",
           "hint": "Zwei Weihnachtslieder",
-          "secs": 90
+          "secs": 90,
+          "set": 1
         },
         {
           "how": "mime",
@@ -1028,57 +1731,66 @@
           "how": "gurgle",
           "a": "Alle Jahre wieder",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 5
         },
         {
           "how": "mix",
           "a": "O Tannenbaum",
           "b": "Alle Jahre wieder",
           "hint": "Zwei Weihnachtslieder",
-          "secs": 90
+          "secs": 90,
+          "set": 2
         },
         {
           "how": "mime",
           "a": "Schneeballschlacht",
           "hint": "Winterspaß",
-          "secs": 90
+          "secs": 90,
+          "set": 4
         },
         {
           "how": "gurgle",
           "a": "Stille Nacht",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 2
         },
         {
           "how": "mix",
           "a": "Jingle Bells",
           "b": "Morgen kommt der Weihnachtsmann",
           "hint": "Zwei Weihnachtslieder",
-          "secs": 90
+          "secs": 90,
+          "set": 3
         },
         {
           "how": "mime",
           "a": "Plätzchen backen",
           "hint": "Weihnachtsbrauch",
-          "secs": 90
+          "secs": 90,
+          "set": 1
         },
         {
           "how": "gurgle",
           "a": "Jingle Bells",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 4
         },
         {
           "how": "mime",
           "a": "Schlittschuh laufen",
           "hint": "Winterspaß",
-          "secs": 90
+          "secs": 90,
+          "set": 4
         },
         {
           "how": "gurgle",
           "a": "Kling, Glöckchen",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 5
         },
         {
           "how": "mime",
@@ -1090,7 +1802,8 @@
           "how": "gurgle",
           "a": "Morgen kommt der Weihnachtsmann",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 1
         },
         {
           "how": "mime",
@@ -1102,7 +1815,8 @@
           "how": "gurgle",
           "a": "Leise rieselt der Schnee",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 3
         },
         {
           "how": "mime",
@@ -1114,79 +1828,115 @@
           "how": "gurgle",
           "a": "O du fröhliche",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 3
         },
         {
           "how": "mime",
           "a": "Gans tranchieren",
           "hint": "Festessen",
-          "secs": 90
+          "secs": 90,
+          "set": 1
         },
         {
           "how": "gurgle",
           "a": "Last Christmas",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 4
         },
         {
           "how": "mime",
           "a": "Schlitten fahren",
           "hint": "Winterspaß",
-          "secs": 90
+          "secs": 90,
+          "set": 5
         },
         {
           "how": "gurgle",
           "a": "Feliz Navidad",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 2
         },
         {
           "how": "mime",
           "a": "Wunschzettel schreiben",
           "hint": "Weihnachtsbrauch",
-          "secs": 90
+          "secs": 90,
+          "set": 2
         },
         {
           "how": "gurgle",
           "a": "Rudolph the Red-Nosed Reindeer",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 3
         },
         {
           "how": "mime",
           "a": "Adventskalender öffnen",
           "hint": "Weihnachtsbrauch",
-          "secs": 90
+          "secs": 90,
+          "set": 3
         },
         {
           "how": "gurgle",
           "a": "Lasst uns froh und munter sein",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 1
         },
         {
           "how": "mime",
           "a": "Rentier",
           "hint": "Tier",
-          "secs": 90
+          "secs": 90,
+          "set": 5
         },
         {
           "how": "gurgle",
           "a": "We Wish You a Merry Christmas",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 5
         },
         {
           "how": "mime",
           "a": "Glühwein trinken",
           "hint": "Weihnachtsmarkt",
-          "secs": 90
+          "secs": 90,
+          "set": 3
         },
         {
           "how": "gurgle",
           "a": "Ihr Kinderlein, kommet",
           "hint": "Weihnachtslied",
-          "secs": 75
+          "secs": 75,
+          "set": 2
+        },
+        {
+          "how": "gurgle",
+          "a": "Süßer die Glocken nie klingen",
+          "hint": "Weihnachtslied",
+          "secs": 75,
+          "set": 4
+        },
+        {
+          "how": "mix",
+          "a": "Leise rieselt der Schnee",
+          "b": "Kling, Glöckchen",
+          "hint": "Zwei Weihnachtslieder",
+          "secs": 90,
+          "set": 4
+        },
+        {
+          "how": "mix",
+          "a": "Lasst uns froh und munter sein",
+          "b": "O du fröhliche",
+          "hint": "Zwei Weihnachtslieder",
+          "secs": 90,
+          "set": 5
         }
       ],
       "img": "/assets/games/vormachen.webp",
@@ -1209,6 +1959,7 @@
       "title": "Schätzen",
       "cat": "Schätzen",
       "rules": "Gebt eine Zahl ein. Wer näher dran ist, gewinnt die Runde.",
+      "rounds": 5,
       "items": [
         {
           "q": "In welchem Jahr erschien „Last Christmas“?",
@@ -1218,22 +1969,152 @@
         {
           "q": "In welchem Jahr kam „Kevin – Allein zu Haus“ in die Kinos?",
           "a": 1990,
-          "unit": ""
+          "unit": "",
+          "set": 3
         },
         {
           "q": "Wie viele Kilometer sind es vom Nordpol zum Südpol, entlang der Erdoberfläche?",
           "a": 20004,
-          "unit": "km"
+          "unit": "km",
+          "set": 2
         },
         {
           "q": "Seit welchem Jahr gibt es den Dresdner Striezelmarkt?",
           "a": 1434,
-          "unit": ""
+          "unit": "",
+          "set": 4
         },
         {
           "q": "Wie viele Zacken hat ein klassischer Herrnhuter Stern?",
           "a": 25,
-          "unit": "Zacken"
+          "unit": "Zacken",
+          "set": 3
+        },
+        {
+          "q": "In welchem Jahr erschien Charles Dickens’ „Eine Weihnachtsgeschichte“?",
+          "a": 1843,
+          "unit": "",
+          "set": 1
+        },
+        {
+          "q": "Wie hoch ist der Riesen-Weihnachtsbaum auf dem Dortmunder Weihnachtsmarkt?",
+          "a": 45,
+          "unit": "m",
+          "set": 1
+        },
+        {
+          "q": "Wie viele Sekunden dauert Heiligabend von 0 bis 24 Uhr?",
+          "a": 86400,
+          "unit": "Sekunden",
+          "set": 1
+        },
+        {
+          "q": "In welchem Jahr kam „Der Grinch“ mit Jim Carrey in die Kinos?",
+          "a": 2000,
+          "unit": "",
+          "set": 1
+        },
+        {
+          "q": "In welchem Jahr wurde der erste Adventskranz aufgehängt?",
+          "a": 1839,
+          "unit": "",
+          "set": 2
+        },
+        {
+          "q": "In welchem Jahr erschien „All I Want for Christmas Is You“ von Mariah Carey?",
+          "a": 1994,
+          "unit": "",
+          "set": 2
+        },
+        {
+          "q": "Wie viele Lichter leuchten ungefähr am Weihnachtsbaum vor dem Rockefeller Center in New York?",
+          "a": 50000,
+          "unit": "Lichter",
+          "set": 2
+        },
+        {
+          "q": "In welchem Jahr kam „Nightmare Before Christmas“ in die Kinos?",
+          "a": 1993,
+          "unit": "",
+          "set": 2
+        },
+        {
+          "q": "Wie viele Kilometer sind es von Berlin bis zum Nordpol, in Luftlinie?",
+          "a": 4170,
+          "unit": "km",
+          "set": 3
+        },
+        {
+          "q": "In welchem Jahr nahm Bing Crosby „White Christmas“ auf?",
+          "a": 1942,
+          "unit": "",
+          "set": 3
+        },
+        {
+          "q": "Seit welchem Jahr malt Coca-Cola den Weihnachtsmann für die Werbung, gezeichnet von Haddon Sundblom?",
+          "a": 1931,
+          "unit": "",
+          "set": 3
+        },
+        {
+          "q": "In welchem Jahr kam „Der Polarexpress“ in die Kinos?",
+          "a": 2004,
+          "unit": "",
+          "set": 4
+        },
+        {
+          "q": "In welchem Jahr kam „Stirb langsam“ mit Bruce Willis in die Kinos?",
+          "a": 1988,
+          "unit": "",
+          "set": 4
+        },
+        {
+          "q": "Seit welchem Jahr schenkt Norwegen London jedes Jahr den Weihnachtsbaum für den Trafalgar Square?",
+          "a": 1947,
+          "unit": "",
+          "set": 4
+        },
+        {
+          "q": "Wie viele Minuten sind es vom 1. Dezember um 0 Uhr bis Heiligabend um 0 Uhr?",
+          "a": 33120,
+          "unit": "Minuten",
+          "set": 4
+        },
+        {
+          "q": "In welchem Jahr kam „Tatsächlich … Liebe“ in die Kinos?",
+          "a": 2003,
+          "unit": "",
+          "set": 5
+        },
+        {
+          "q": "In welchem Jahr erschien „Jingle Bells“ zum ersten Mal?",
+          "a": 1857,
+          "unit": "",
+          "set": 5
+        },
+        {
+          "q": "In welchem Jahr wurde „Der kleine Lord“ mit Alec Guinness gedreht?",
+          "a": 1980,
+          "unit": "",
+          "set": 5
+        },
+        {
+          "q": "In welchem Jahr erschien das Kinderbuch „Wie der Grinch Weihnachten gestohlen hat“?",
+          "a": 1957,
+          "unit": "",
+          "set": 5
+        },
+        {
+          "q": "In welchem Jahr kam „Ist das Leben nicht schön?“ in die Kinos?",
+          "a": 1946,
+          "unit": "",
+          "set": 5
+        },
+        {
+          "q": "In welchem Jahr hatte „Drei Haselnüsse für Aschenbrödel“ Premiere?",
+          "a": 1973,
+          "unit": "",
+          "set": 1
         }
       ],
       "img": "/assets/games/estimate.webp",
@@ -1247,6 +2128,7 @@
       "cat": "Bluffen",
       "icon": "bluff",
       "rules": "Ein echter Weihnachtsbrauch mit Lücke. Jeder erfindet heimlich eine falsche Antwort, die echt klingt. Dann tippen alle, was die Wahrheit ist. Wahrheit erkannt: 2 Punkte. Jede Person aus dem anderen Team, die auf deine Flunkerei hereinfällt: 1 Punkt.",
+      "rounds": 5,
       "rulesSolo": "Ein echter Weihnachtsbrauch mit Lücke. Jeder erfindet heimlich eine falsche Antwort, die echt klingt. Dann tippen alle, was die Wahrheit ist. Wahrheit erkannt: 2 Punkte. Jede Person, die auf deine Flunkerei hereinfällt: 1 Punkt. Die meisten Punkte gewinnen die Runde.",
       "items": [
         {
@@ -1257,7 +2139,8 @@
             "Spinnennetze",
             "Spinnweben",
             "Spinnen"
-          ]
+          ],
+          "set": 1
         },
         {
           "q": "In Caracas in Venezuela fahren viele Menschen in der Adventszeit auf ___ zur Frühmesse.",
@@ -1268,7 +2151,8 @@
             "Inlinern",
             "Inlineskates",
             "Inline-Skates"
-          ]
+          ],
+          "set": 2
         },
         {
           "q": "In Norwegen versteckt man an Heiligabend alle ___, damit Hexen sie nicht klauen.",
@@ -1276,7 +2160,8 @@
           "acc": [
             "Besenstiele",
             "Kehrbesen"
-          ]
+          ],
+          "set": 3
         },
         {
           "q": "In Katalonien wird an Weihnachten ein Holzklotz mit ___ geschlagen, bis er Süßigkeiten herausgibt.",
@@ -1287,7 +2172,8 @@
             "Stecken",
             "Holzstöcken",
             "Stöckchen"
-          ]
+          ],
+          "set": 4
         },
         {
           "q": "In der schwedischen Stadt Gävle steht jedes Jahr ein riesiger ___ aus Stroh, der schon oft angezündet wurde.",
@@ -1298,7 +2184,235 @@
             "Weihnachtsbock",
             "Ziege",
             "Strohbock"
-          ]
+          ],
+          "set": 5
+        },
+        {
+          "q": "In Japan essen viele Familien an Weihnachten ___ aus dem Eimer.",
+          "a": "Brathähnchen",
+          "acc": [
+            "Hähnchen",
+            "Hühnchen",
+            "Chicken",
+            "Fried Chicken",
+            "Chicken Wings",
+            "KFC",
+            "Brathendl",
+            "Hendl"
+          ],
+          "set": 1
+        },
+        {
+          "q": "In Tschechien werfen unverheiratete Frauen an Heiligabend einen ___ über die Schulter, um zu sehen, ob sie bald heiraten.",
+          "a": "Schuh",
+          "acc": [
+            "Schuhe",
+            "Stiefel",
+            "Hausschuh",
+            "Hausschuhe",
+            "Pantoffel"
+          ],
+          "set": 1
+        },
+        {
+          "q": "In den Niederlanden kommt Sinterklaas jedes Jahr angeblich mit dem ___ aus Spanien.",
+          "a": "Dampfschiff",
+          "acc": [
+            "Schiff",
+            "Dampfer",
+            "Boot",
+            "Schiffchen"
+          ],
+          "set": 1
+        },
+        {
+          "q": "Die US-Luftverteidigung verfolgt jedes Jahr an Heiligabend auf dem Radar den Flug des ___.",
+          "a": "Weihnachtsmanns",
+          "acc": [
+            "Weihnachtsmann",
+            "Santa",
+            "Santa Claus",
+            "Schlittens",
+            "Schlitten",
+            "Nikolaus"
+          ],
+          "set": 1
+        },
+        {
+          "q": "In Polen schwimmt vor Weihnachten oft ein lebender ___ in der Badewanne.",
+          "a": "Karpfen",
+          "acc": [
+            "Fisch",
+            "Weihnachtskarpfen"
+          ],
+          "set": 2
+        },
+        {
+          "q": "In Wales zieht man zur Weihnachtszeit mit einem geschmückten ___-Schädel auf einer Stange von Haus zu Haus.",
+          "a": "Pferde",
+          "acc": [
+            "Pferd",
+            "Pferdeschädel",
+            "Pony"
+          ],
+          "set": 2
+        },
+        {
+          "q": "In Italien bringt in der Nacht vor Dreikönig eine Hexe namens ___ den Kindern Geschenke.",
+          "a": "Befana",
+          "acc": [
+            "La Befana"
+          ],
+          "set": 2
+        },
+        {
+          "q": "In Irland stellt man an Heiligabend eine brennende ___ ins Fenster.",
+          "a": "Kerze",
+          "acc": [
+            "Kerzen",
+            "Licht"
+          ],
+          "set": 2
+        },
+        {
+          "q": "In Schweden schauen an Heiligabend um 15 Uhr Millionen Menschen ___ im Fernsehen.",
+          "a": "Donald Duck",
+          "acc": [
+            "Donald",
+            "Kalle Anka",
+            "Disney",
+            "Disney-Zeichentrick",
+            "Zeichentrickfilme",
+            "Micky Maus"
+          ],
+          "set": 3
+        },
+        {
+          "q": "In Oaxaca in Mexiko schnitzt man am 23. Dezember Figuren aus riesigen ___.",
+          "a": "Radieschen",
+          "acc": [
+            "Rettich",
+            "Rettichen",
+            "Rettiche",
+            "Radieschenknollen"
+          ],
+          "set": 3
+        },
+        {
+          "q": "In Russland bringt Väterchen Frost die Geschenke, begleitet von seiner Enkelin ___.",
+          "a": "Snegurotschka",
+          "acc": [
+            "Snegurochka",
+            "Snegurotchka",
+            "Schneeflöckchen",
+            "Schneeflocke",
+            "Schneemädchen",
+            "Schneewittchen"
+          ],
+          "set": 3
+        },
+        {
+          "q": "In England wurde 1843 die erste ___ verkauft.",
+          "a": "Weihnachtskarte",
+          "acc": [
+            "Karte",
+            "Weihnachtskarten",
+            "Grußkarte",
+            "Postkarte"
+          ],
+          "set": 3
+        },
+        {
+          "q": "In Island bekommen viele an Heiligabend vor allem ___ geschenkt und lesen dann die ganze Nacht.",
+          "a": "Bücher",
+          "acc": [
+            "Buch",
+            "Romane",
+            "Roman"
+          ],
+          "set": 4
+        },
+        {
+          "q": "In der Provence gibt es an Heiligabend genau ___ Nachspeisen.",
+          "a": "13",
+          "acc": [
+            "dreizehn"
+          ],
+          "set": 4
+        },
+        {
+          "q": "In Guatemala verbrennt man am 7. Dezember Figuren des ___, um das Haus vom Bösen zu reinigen.",
+          "a": "Teufels",
+          "acc": [
+            "Teufel",
+            "Diablo",
+            "Satans",
+            "Satan"
+          ],
+          "set": 4
+        },
+        {
+          "q": "In Japan ist Heiligabend vor allem ein Tag für ___.",
+          "a": "Verliebte",
+          "acc": [
+            "Paare",
+            "Pärchen",
+            "Liebespaare",
+            "Verliebten",
+            "Dates",
+            "Romantik"
+          ],
+          "set": 4
+        },
+        {
+          "q": "In Island frisst die Weihnachtskatze angeblich alle, die zu Weihnachten keine neue ___ bekommen haben.",
+          "a": "Kleidung",
+          "acc": [
+            "Kleider",
+            "Klamotten",
+            "Kleidungsstück",
+            "Kleidungsstücke",
+            "Socken",
+            "Hose",
+            "Pullover"
+          ],
+          "set": 5
+        },
+        {
+          "q": "In England trägt man beim Weihnachtsessen ___ aus Papier, die in Knallbonbons stecken.",
+          "a": "Kronen",
+          "acc": [
+            "Krone",
+            "Papierkronen",
+            "Papierkrone",
+            "Hüte",
+            "Papierhüte",
+            "Hut"
+          ],
+          "set": 5
+        },
+        {
+          "q": "In Grönland isst man an Weihnachten ___, die monatelang in einer Robbenhaut vergoren wurden.",
+          "a": "Seevögel",
+          "acc": [
+            "Vögel",
+            "Alken",
+            "Krabbentaucher",
+            "Seevogel"
+          ],
+          "set": 5
+        },
+        {
+          "q": "Die spanische Weihnachtslotterie heißt „El Gordo“, das bedeutet ___.",
+          "a": "der Dicke",
+          "acc": [
+            "Dicke",
+            "Dicker",
+            "der Fette",
+            "Fette",
+            "der Große"
+          ],
+          "set": 5
         }
       ],
       "img": "/assets/games/flunkern.webp"
