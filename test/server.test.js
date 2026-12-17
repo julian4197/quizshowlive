@@ -113,3 +113,52 @@ test('Spielleiter lädt eigene Bilder hoch, nur mit PIN und nur JPEG', async () 
   assert.equal(Buffer.compare(Buffer.from(await got.arrayBuffer()), jpg), 0);
   await srv.close();
 });
+
+test('Mehrere Shows laufen gleichzeitig und unabhängig (?r=CODE)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'showquiz-'));
+  const port = 4400 + Math.floor(Math.random() * 500);
+  const srv = createServer({ port, dataDir: dir, pin: '4242', quiet: true });
+  await srv.listen();
+  const base = `http://localhost:${port}`;
+  const conn = (room, auth) => client(`ws://localhost:${port}/ws${room ? '?r=' + room : ''}`, auth);
+
+  // Zwei Spielleiter in zwei Räumen, dazu der alte Hauptraum ohne Code
+  const gmA = conn('stern1', { role: 'gm', pin: '4242' }), gmB = conn('Tanne-2', { role: 'gm', pin: '4242' }), gmMain = conn('', { role: 'gm', pin: '4242' });
+  const [authA] = await Promise.all([once(gmA, 'auth'), once(gmB, 'auth'), once(gmMain, 'auth')]);
+  assert.match(authA.joinUrl, /\/play\?r=stern1$/);
+
+  const pa = conn('stern1', { role: 'player' }); await once(pa, 'auth');
+  assert.ok((await emit(pa, 'join', { name: 'Anna' })).ok);
+  const pb = conn('tanne-2', { role: 'player' }); await once(pb, 'auth');
+  const rb = await emit(pb, 'join', { name: 'Ben' }); assert.ok(rb.ok);
+
+  // Show A startet, Show B und der Hauptraum bleiben in der Lobby
+  assert.ok((await emit(gmA, 'act', { type: 'start' })).ok);
+  await wait(200);
+  assert.notEqual(srv.room('stern1').game.S.phase, 'lobby');
+  assert.equal(srv.room('tanne-2').game.S.phase, 'lobby');
+  assert.equal(srv.game.S.phase, 'lobby');
+  assert.deepEqual(srv.room('stern1').game.S.players.map(p => p.name), ['Anna']);
+  assert.deepEqual(srv.room('tanne-2').game.S.players.map(p => p.name), ['Ben']);
+  assert.equal(srv.game.S.players.length, 0);
+
+  // Ein Token aus Show B gilt in Show A nicht
+  const wrong = conn('stern1', { role: 'player', token: rb.token });
+  assert.equal((await once(wrong, 'auth')).ok, false);
+
+  // QR-Code, Info und Bilder je Raum
+  const info = await (await fetch(base + '/info.json?r=stern1')).json();
+  assert.equal(info.room, 'stern1'); assert.match(info.joinUrl, /\/play\?r=stern1$/);
+  assert.match((await (await fetch(base + '/info.json')).json()).joinUrl, /\/play$/);
+  const jpg = Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), Buffer.alloc(400, 9)]);
+  const up = await (await fetch(base + '/upload?r=stern1', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-Pin': '4242' }, body: jpg })).json();
+  assert.match(up.url, /^\/u\/stern1\/[a-f0-9]{32}\.jpg$/);
+  assert.equal((await fetch(base + up.url)).status, 200);
+  assert.equal((await fetch(base + up.url.replace('/stern1', ''))).status, 404, 'Bild liegt nicht im Hauptraum');
+
+  // Spielstand je Raum in eigenem Ordner
+  await srv.close();
+  assert.ok(fs.existsSync(path.join(dir, 'rooms', 'stern1', 'state.json')));
+  assert.ok(fs.existsSync(path.join(dir, 'rooms', 'tanne-2', 'state.json')));
+  [gmA, gmB, gmMain, pa, pb, wrong].forEach(c => c.close());
+});

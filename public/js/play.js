@@ -11,7 +11,8 @@
   L.motion = typeof DeviceMotionEvent === 'undefined' ? 'off' : needsAsk ? 'ask' : '';
   // Probelauf an einem Gerät: /play?test=2 ist ein eigener Spieler (eigener Speicherplatz), so lassen sich mehrere Handys in Tabs simulieren
   const slot = (new URLSearchParams(location.search).get('test') || '').replace(/\W/g, '').slice(0, 8);
-  const TK = slot ? 'sq-token-' + slot : 'sq-token';
+  // Jede Show (Raum) hat ihren eigenen Platz, damit ein Handy in Show A nicht als Spieler von Show B auftaucht
+  const TK = (slot ? 'sq-token-' + slot : 'sq-token') + (SQ.ROOM ? '@' + SQ.ROOM : '');
   let token = store.get(TK);
 
   function itemKey() { return V ? `${V.g}-${V.i}-${V.playStart}` : ''; }

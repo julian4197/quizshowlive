@@ -15,9 +15,28 @@
 <main class="home">
   <h1>Showquiz</h1>
   <p class="muted" style="margin:0 0 8px">Wähle, was dieses Gerät heute Abend ist.</p>
+  <form class="roombox" id="roombox"><label for="room"><b>Show-Code</b><span>Leer lassen für die normale Show. Mit einem Code läuft eine eigene Show, unabhängig von allen anderen. Fernseher, Spielleiter und Handys brauchen denselben Code.</span></label>
+    <div class="row"><input id="room" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="z. B. stern"><button class="btn sm" type="button" id="newroom">Neue Show</button></div></form>
   <a class="card" href="/tv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/></svg><span><b>Fernseher</b><span>Für den Beamer oder großen Bildschirm</span></span></a>
   <a class="card" href="/gm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span><b>Spielleiter</b><span>Steuert die Show, braucht die PIN</span></span></a>
   <a class="card" href="/play"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><b>Mitspielen</b><span>Auf dem Handy beitreten</span></span></a>
 </main>
+<script>
+/* Show-Code: hängt ?r=CODE an die drei Links (gleiche Regel wie server/room.js) */
+(function () {
+  var inp = document.getElementById('room'), links = document.querySelectorAll('a.card');
+  var clean = function (v) { v = String(v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24); return v === 'main' ? '' : v; };
+  function update() { var r = clean(inp.value); links.forEach(function (a) { var base = a.getAttribute('href').split('?')[0]; a.setAttribute('href', r ? base + '?r=' + r : base); }); }
+  inp.value = clean(new URLSearchParams(location.search).get('r'));
+  inp.addEventListener('input', update);
+  document.getElementById('roombox').addEventListener('submit', function (e) { e.preventDefault(); });
+  document.getElementById('newroom').addEventListener('click', function () {
+    var words = ['stern', 'tanne', 'kerze', 'engel', 'schnee', 'glocke', 'zimt', 'keks', 'rentier', 'schlitten'];
+    var w = words[Math.floor(Math.random() * words.length)], n = Math.floor(100 + Math.random() * 900);
+    inp.value = w + n; update(); inp.focus();
+  });
+  update();
+})();
+</script>
 </body>
 </html>
