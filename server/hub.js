@@ -76,7 +76,8 @@ function createHub({ game, pin, joinUrl, save }) {
       if (r.melody) for (const x of conns) if (x.role === 'tv') send(x, 'melody', { key: r.melody, ...MELODIES[r.melody] });
       if (r.media) for (const x of conns) if (x.role === 'tv') send(x, 'media', r.media);
       for (const id of r.kickedMany || (r.kicked ? [r.kicked] : [])) for (const x of conns) if (x.pid === id) { send(x, 'kicked'); x.pid = null; }
-      setTimeout(() => broadcast(!!r.quiet), 0);
+      // silent: nur die eigene Antwort zählt (Tannenbaum suchen: Zahl unter einem Baum), niemand sonst muss neu zeichnen
+      if (!r.silent) setTimeout(() => broadcast(!!r.quiet), 0);
       return r;
     }
     return { error: 'Unbekannt' };

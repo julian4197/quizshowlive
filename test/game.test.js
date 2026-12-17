@@ -25,7 +25,7 @@ const start = g => { g.act('gm', null, 'start'); if (g.S.phase === 'break') g.ac
 const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
 test('Inhalte sind vollständig', () => {
-  assert.equal(show.games.length, 16);
+  assert.equal(show.games.length, 17);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
   for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt) || (it.audio && fs.existsSync(path.join(ROOT, 'public', it.audio))), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
@@ -1188,4 +1188,38 @@ test('Abwechslung: von Hand dazugeholtes Spiel tauscht doppelte Filme beim Start
   const T = []; g.games.forEach(x => { if (/^(emoji-filme|filmszenen|filme-raten)/.test(x.id)) x.items.forEach(it => T.push(topicOf(x, it))); });
   assert.equal(new Set(T).size, T.length, T.join(', '));
   assert.equal(T.filter(x => x === topicOf(F, { a: 'Der Grinch' })).length, 1, 'der Grinch kommt nur noch einmal vor');
+});
+
+test('Tannenbaum suchen: jedes Handy hat eigene Bäume, Pause zwischen zwei Bäumen, Schnellster gewinnt', () => {
+  const { g, a, b, clock } = setup();
+  start(g); const G = toGame(g, 'search');
+  assert.equal(G.id, 'tannenbaum');
+  const Se = g.S.search; assert.ok(Se && Se.target >= 1 && Se.target <= 100 && Se.n === 100);
+  // Handys kennen die Verteilung nicht, nur die Zahl
+  const pv = g.view('player', a.id); assert.equal(pv.search.target, Se.target); assert.equal(JSON.stringify(pv).includes(Se.seed), false);
+  // Jede Verteilung ist eine Mischung von 1 bis 100, und Mia hat eine andere als Ben
+  const la = g.searchLayout(a.id).slice(), lb = g.searchLayout(b.id).slice();
+  assert.deepEqual(la.slice().sort((x, y) => x - y), Array.from({ length: 100 }, (_, k) => k + 1));
+  assert.notDeepEqual(la, lb);
+  const wrongA = la.findIndex(n => n !== Se.target), rightA = la.indexOf(Se.target), rightB = lb.indexOf(Se.target);
+  clock.add(1000);
+  const r1 = g.act('player', a.id, 'flip', wrongA); assert.equal(r1.n, la[wrongA]); assert.ok(r1.silent, 'falscher Baum: kein Neuzeichnen für alle');
+  // Zu schnell hintereinander: abgelehnt
+  clock.add(20); assert.ok(g.act('player', a.id, 'flip', rightA).error);
+  assert.ok(g.act('player', a.id, 'flip', 100).error, 'Baum 101 gibt es nicht');
+  clock.add(100);
+  const r2 = g.act('player', a.id, 'flip', rightA); assert.equal(r2.n, Se.target); assert.ok(r2.found);
+  assert.equal(g.S.phase, 'play', 'Ben sucht noch');
+  assert.ok(g.act('player', a.id, 'flip', 5).error, 'wer gefunden hat, ist fertig');
+  assert.deepEqual(g.view('player', a.id).search.mine, { [wrongA]: la[wrongA], [rightA]: Se.target });
+  clock.add(2000);
+  g.act('player', b.id, 'flip', rightB);
+  // Alle haben gefunden: Auflösung, Mia war schneller
+  assert.equal(g.S.phase, 'reveal');
+  assert.equal(g.S.res.players[a.id].ok, true); assert.equal(g.S.res.players[b.id].ok, false);
+  assert.match(g.S.res.answer, /^Mia · 1,1 s$/);
+  assert.match(g.S.res.players[a.id].text, /2 Bäume gedreht/);
+  // Nächste Runde: neue Zahl, neue Mischung
+  const seed = Se.seed; g.act('gm', null, 'next');
+  assert.ok(g.S.search && g.S.search.seed !== seed && g.S.search.target !== Se.target);
 });

@@ -21,7 +21,7 @@
     const k = itemKey();
     const it = (V.games[V.g].items || [])[V.i] || {};
     if (L.sortKey !== k) { L.sortKey = k; L.sort = (it.start || []).slice(); }
-    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; L.emo = ''; }
+    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; L.emo = ''; L.foundAt = 0; }
     if (setHTML(app, SQV.phoneHTML(V, L))) SQ.fitWords(app, '.ph-title');
     // Vormach-Runde: Emoji-Entwurf bleibt erhalten, auch wenn die Ansicht neu aufgebaut wird
     const ei = document.getElementById('emo'); if (ei && ei.value !== L.emo && document.activeElement !== ei) ei.value = L.emo;
@@ -78,6 +78,12 @@
     kicked() { token = null; store.del(TK); conn.setAuth({ role: 'player' }); V = V && { ...V, me: null }; L.error = 'Der Spielleiter hat dich entfernt. Du kannst neu beitreten.'; render(); }
   });
   const act = conn.act;
+  // Tannenbaum suchen: der 3D-Wald (forest.js) fragt hier nach, welche Zahl unter einem Baum steht
+  SQ.forest = {
+    flip: k => { haptic(8); return act('flip', k).then(r => { if (r && r.found) { L.foundAt = performance.now(); haptic([40, 30, 90]); } return r; }); },
+    mine: () => (V && V.search && V.search.mine) || {},
+    done: () => !V || V.phase !== 'play' || V.answered.includes(V.me)
+  };
 
   async function send(type, arg) {
     const r = await act(type, arg);
