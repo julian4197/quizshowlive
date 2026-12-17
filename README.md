@@ -28,6 +28,8 @@ Die PIN bleibt gleich, bis du `data/gm-pin.txt` löschst. Der Spielstand wird la
 
 Für Abwechslung merkt sich die Show, welche Runden schon liefen: „Neue Show“ mischt einen Ablauf mit Showlänge neu und nimmt zuerst, was noch nicht dran war. Ein Film, ein Lied oder ein Begriff kommt in einer Show nur einmal vor, auch über Spiele hinweg (Filmmusik, Emoji-Filme, Filmszenen). Bei „Lieder raten“ und „Liedermix“ spielt der Fernseher erst 3, dann 5, dann 10 Sekunden; wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.
 
+Unter „Welche Fragen?“ wählt der Spielleiter in der Lobby „Gemischt“ (Fragen zufällig) oder eins von 5 festen Fragen-Sets. Im Set spielt jedes Fragespiel seine 5 Runden (Malen, Emoji-Filme und Vormachen je 6, damit beide Teams gleich oft dran sind), die 5 Leichten eine Runde mit 1 Punkt pro richtiger Antwort. So lässt sich die Show fünfmal mit anderen Fragen spielen. Bei den Emoji-Filmen geht jedes Emoji der Handy-Tastatur, höchstens drei.
+
 ### Einstellungen
 
 | Variable | Bedeutung | Standard |
@@ -82,6 +84,7 @@ Inhalte und Aussehen sind reine Daten, dafür muss kein Code angepasst werden.
 - **Themes** stehen in `content/themes.json`: Farben, Schriften, Teamnamen, Icons, Hintergrundbilder und Effekte (Schnee, Glut, Funken). Mitgeliefert sind Weihnachten (Kaminabend), Silvester (Mitternacht) und Winter (Polarnacht). Der Spielleiter wechselt das Theme live.
 - **Shows** liegen in `content/shows/`. Eine Show ist eine Liste von Spielen mit Titel, Regeln und Runden (`items`). Kopiere `weihnachten.json`, passe die Fragen an und starte mit `SHOW=meineshow npm start`.
 - **Showlängen** stehen in der Show unter `lengths`: pro Länge die Spiele (`id`), wie viele Runden (`n`, werden zufällig gezogen) und wo ein Block beginnt (`block`). `defaultLength` ist die Länge einer neuen Show, `alles` nimmt den kompletten Ablauf aus `games`. Der Spielleiter wählt die Länge in der Lobby und sieht die geschätzte Dauer.
+- **Fragen-Sets**: `sets` in der Show gibt die Zahl der Sets an, jede Frage mit `"set": k` gehört zu Set k. Fragen ohne `set` gibt es nur im gemischten Modus.
 - **Bilder** gehören nach `public/assets/` und werden mit `/assets/...` eingebunden.
 
 Probelauf allein: Im Spielleiter öffnet „Test-Handy öffnen“ bei jedem Klick ein weiteres Handy als eigenen Spieler (`/play?test=1`, `/play?test=2` …), alles in einem Browser.
