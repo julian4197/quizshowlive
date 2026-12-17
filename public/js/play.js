@@ -21,7 +21,7 @@
     const k = itemKey();
     const it = (V.games[V.g].items || [])[V.i] || {};
     if (L.sortKey !== k) { L.sortKey = k; L.sort = (it.start || []).slice(); }
-    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; L.emo = ''; }
+    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; L.emo = ''; L.foundAt = 0; }
     if (setHTML(app, SQV.phoneHTML(V, L))) SQ.fitWords(app, '.ph-title');
     // Vormach-Runde: Emoji-Entwurf bleibt erhalten, auch wenn die Ansicht neu aufgebaut wird
     const ei = document.getElementById('emo'); if (ei && ei.value !== L.emo && document.activeElement !== ei) ei.value = L.emo;
@@ -29,7 +29,11 @@
   }
   const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('de', { granularity: 'grapheme' }) : null;
   const graphemes = t => seg ? [...seg.segment(t)].map(x => x.segment) : Array.from(t);
-  const take3 = t => graphemes(String(t).replace(/\s+/g, '')).slice(0, 3).join('');
+  // Emojis wie auf dem Server: alles von der Emoji-Tastatur, auch Flaggen und 3️⃣, aber keine Buchstaben oder Ziffern
+  const EMO = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u, KEYCAP = /^[0-9#*]\uFE0F?\u20E3$/u, LETTER = /[\p{L}\p{N}]/u;
+  const isEmo = x => KEYCAP.test(x) || (EMO.test(x) && !LETTER.test(x));
+  const emos = t => graphemes(String(t).replace(/\s+/g, '')).filter(isEmo);
+  const take3 = t => emos(t).slice(0, 3).join('');
   /* Sieger-Funkenregen (Canvas UI Blaze) nur im Finale und nur bei den Gewinnern, für ein paar Sekunden.
      Das Modul wird erst dann geladen, sonst bleibt das Handy so schlank wie vorher. */
   let fire = null, cheered = false;
@@ -78,6 +82,12 @@
     kicked() { token = null; store.del(TK); conn.setAuth({ role: 'player' }); V = V && { ...V, me: null }; L.error = 'Der Spielleiter hat dich entfernt. Du kannst neu beitreten.'; render(); }
   });
   const act = conn.act;
+  // Tannenbaum suchen: der 3D-Wald (forest.js) fragt hier nach, welche Zahl unter einem Baum steht
+  SQ.forest = {
+    flip: k => { haptic(8); return act('flip', k).then(r => { if (r && r.found) { L.foundAt = performance.now(); haptic([40, 30, 90]); } return r; }); },
+    mine: () => (V && V.search && V.search.mine) || {},
+    done: () => !V || V.phase !== 'play' || V.answered.includes(V.me)
+  };
 
   async function send(type, arg) {
     const r = await act(type, arg);
@@ -109,7 +119,10 @@
     move(arg) { const [k, d] = arg.split(':').map(Number); const o = L.sort; const j = k + d; if (j < 0 || j >= o.length) return; [o[k], o[j]] = [o[j], o[k]]; render(); },
     sortSend() { send('sort', L.sort.slice()); },
     buzz() { haptic(80); send('buzz'); },
-    tap() { if (now() - V.playStart > V.consts.TAP_MS) return; L.taps++; haptic(8); render(); },
+    tap() { const e = now() - V.playStart; if (e > V.consts.TAP_MS) return;
+      // gleicher Riegel wie auf dem Server, damit Handy und Fernseher dieselbe Zahl zeigen
+      if (V.consts.TAP_RATE && L.taps >= Math.ceil(Math.max(0, e) / 1000 * V.consts.TAP_RATE) + 2) return;
+      L.taps++; haptic(8); render(); },
     quick(arg) { const [k, v] = arg.split(':').map(Number); if (L.quick[k] !== undefined) return; L.quick[k] = v; haptic(20); render(); send('quick', { k, v }); },
     async quickText(arg) { const k = Number(arg), el = document.getElementById('qa-' + k), v = el ? el.value.trim() : '';
       if (!v) { L.error = 'Bitte eine Antwort eintippen.'; render(); return; }
@@ -125,8 +138,9 @@
       if (!v) { L.error = 'Bitte etwas schreiben.'; render(); return; } L.error = ''; haptic(20); send('whoWrite', v); },
     whoPick(arg) { haptic(20); send('whoPick', arg); },
     // Vormach-Runde mit Emojis
-    emoAdd(arg) { L.emo = take3(L.emo + arg); const el = document.getElementById('emo'); if (el) el.value = L.emo; haptic(10); },
-    emoBack() { L.emo = graphemes(L.emo).slice(0, -1).join(''); const el = document.getElementById('emo'); if (el) el.value = L.emo; },
+    emoAdd(arg) { const full = emos(L.emo).length >= 3; L.emo = take3(L.emo + arg); const el = document.getElementById('emo'); if (el) el.value = L.emo;
+      haptic(full ? 60 : 10); const err = full ? 'Höchstens drei Emojis. Mit Löschen machst du Platz.' : ''; if (err !== L.error) { L.error = err; render(); } },
+    emoBack() { L.emo = graphemes(L.emo).slice(0, -1).join(''); const el = document.getElementById('emo'); if (el) el.value = L.emo; if (L.error) { L.error = ''; render(); } },
     emoSend() { const el = document.getElementById('emo'); if (el) L.emo = el.value; const v = take3(L.emo);
       if (!v) { L.error = 'Erst Emojis auswählen.'; render(); return; } L.error = ''; haptic(20); send('emoji', v); },
     // Plätzchendose: verteilen, neu anfangen, fertig melden
@@ -195,7 +209,15 @@
   const fast = new Set(['buzz', 'tap', 'stop', 'quick', 'react']);
   app.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || !fast.has(b.dataset.act)) return; e.preventDefault(); A[b.dataset.act](b.dataset.arg); });
   app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || fast.has(b.dataset.act)) return; const f = A[b.dataset.act]; if (f) f(b.dataset.arg); });
-  app.addEventListener('input', e => { if (e.target.id === 'name') L.name = e.target.value; if (e.target.id === 'emo') L.emo = e.target.value; });
+  app.addEventListener('input', e => { if (e.target.id === 'name') L.name = e.target.value; if (e.target.id === 'emo') emoInput(e); });
+  // Eigene Emojis über die Handy-Tastatur: Buchstaben, Ziffern und Leerzeichen fliegen gleich raus, mehr als drei auch
+  function emoInput(e) {
+    if (e.isComposing) return;
+    const el = e.target, all = graphemes(el.value.replace(/\s+/g, '')), ok = all.filter(isEmo), v = ok.slice(0, 3).join('');
+    L.emo = v; if (el.value !== v) el.value = v;
+    const err = ok.length < all.length ? 'Nur Emojis, keine Buchstaben oder Zahlen.' : ok.length > 3 ? 'Höchstens drei Emojis.' : '';
+    if (err !== L.error) { L.error = err; render(); }
+  }
   app.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'name') A.join(); if (e.target.id === 'est') A.est(); if (e.target.id.startsWith('qa-')) A.quickText(e.target.id.slice(3)); if (e.target.id === 'hc') A.huntCode();
     if (e.target.id === 'bl') A.bluffWrite(); if (e.target.id === 'emo') A.emoSend(); });
   setInterval(() => { if (V && V.phase === 'play') render(); }, 200);

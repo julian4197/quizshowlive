@@ -67,6 +67,7 @@
       if (name === null) return; const r = await conn.act('lineupBlock', { k, name }); if (r && r.error) showError(r.error); return; }
     if (type === 'liveToggle') { const w = L.liveWin || (L.liveWin = []), k = w.indexOf(arg); if (k < 0) w.push(arg); else w.splice(k, 1); render(); return; }
     if (type === 'lineupDefault' && !confirm('Ablauf auf die Standard-Show zurücksetzen? Eigene Änderungen am Ablauf und an Fragen gehen verloren.')) return;
+    if (type === 'lineupSet' && !V.length && !confirm('Ablauf für dieses Fragen-Set neu zusammenstellen? Deine eigenen Änderungen am Ablauf gehen verloren.')) return;
     if (type === 'lineupLength' && !V.length && !confirm('Ablauf neu für diese Länge zusammenstellen? Deine eigenen Änderungen am Ablauf gehen verloren.')) return;
     if (type === 'lineupRemove' && !confirm('Dieses Spiel aus dem Ablauf nehmen?')) return;
     if (type === 'liveEval' && V.mode === 'solo') arg = (L.liveWin || []).slice();
@@ -97,7 +98,7 @@
   /* ---------- Fragen-Editor ----------
      Eigenes Fenster außerhalb der Live-Ansicht, damit Server-Updates beim Tippen nichts überschreiben. */
   const MELODY_NAMES = { jingle: 'Jingle Bells', stille: 'Stille Nacht', morgen: 'Morgen kommt der Weihnachtsmann' };
-  const NO_FIELDS = { stop10: 'Stopp bei 10 braucht keine Fragen. Jede Runde ist ein neuer Versuch.', tap: 'Schnell-Tippen braucht keine Fragen. Jede Runde ist ein neues Rennen.', shake: 'Schütteln braucht keine Fragen. Jede Runde ist ein neuer Durchgang.', react: 'Der Plätzchen-Alarm braucht keine Fragen. Jede Runde kommt das Signal zu einem neuen, zufälligen Zeitpunkt.' };
+  const NO_FIELDS = { stop10: 'Stopp bei 10 braucht keine Fragen. Jede Runde ist ein neuer Versuch.', tap: 'Schnell-Tippen braucht keine Fragen. Jede Runde ist ein neues Rennen.', shake: 'Schütteln braucht keine Fragen. Jede Runde ist ein neuer Durchgang.', search: 'Tannenbaum suchen braucht keine Fragen. Jede Runde wird eine neue Zahl gesucht, die Bäume werden neu gemischt.', react: 'Der Plätzchen-Alarm braucht keine Fragen. Jede Runde kommt das Signal zu einem neuen, zufälligen Zeitpunkt.' };
   const ED = { k: -1, type: '', items: [] };
   const blank = {
     mc: () => ({ q: '', o: ['', '', '', ''], a: 0 }), music: () => ({ yt: '', start: 0, end: 20, o: ['', '', '', ''], a: 0 }), tf: () => ({ q: '', a: true }),

@@ -675,3 +675,74 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .podium li{display:flex;position:relative}
 .podium li b{flex:1}
 .fx3d .podium .logo3d.lead{position:absolute;left:-6.2cqw;top:50%;transform:translateY(-50%);margin:0}
+/* Auflösung: wer was getippt hat, direkt an der Antwort */
+.opts.rv,.tf.rv{align-items:start}
+.opts.rv .opt,.tf.rv .opt{flex-wrap:wrap;row-gap:.6cqw}
+.opt .ot{flex:1;min-width:0}
+.tf .opt .ot{display:inline-flex;align-items:center;gap:1cqw;flex:none}
+.tf.rv .opt{flex-direction:column;align-items:center;min-width:24cqw;max-width:40cqw}
+.whos{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.5cqw;min-height:0}
+.whos:empty{display:none}
+.tf .whos{justify-content:center}
+.whos .pick{font-size:1.35cqw;padding:.25cqw .9cqw;box-shadow:0 0 0 .12cqw color-mix(in srgb, #000 30%, transparent)}
+.opt.dim .whos .pick{opacity:.6}
+.opt.right .whos .pick{box-shadow:0 0 0 .15cqw #0E140D}
+.whos .pick.top{font-size:1.55cqw;padding:.35cqw 1.1cqw}
+.tv-main.crowd .whos .pick{font-size:1.15cqw;padding:.2cqw .7cqw}
+.sub.none{font-size:1.5cqw;opacity:.8;margin:0}
+/* Lieder: drei Ausschnitte (3, 5, 10 Sekunden) */
+.stages{display:flex;align-items:center;gap:1cqw;flex-wrap:wrap;justify-content:center}
+.stages span{padding:.4cqw 1.4cqw;border-radius:999px;border:2px solid var(--line);color:var(--muted);font-size:1.8cqw;font-weight:800}
+.stages span.on{border-color:var(--accent);color:var(--text)}
+.stages span.now{background:var(--accent);color:var(--bg, #111);border-color:transparent}
+.stages em{flex-basis:100%;text-align:center;font-style:normal;color:var(--muted);font-size:1.6cqw}
+/* Schätzen: alle Tipps sortiert */
+.estl{list-style:none;margin:0;padding:0;display:grid;gap:.5cqw;width:min(60cqw,100%);counter-reset:e}
+.estl.two{grid-template-columns:1fr 1fr;width:min(84cqw,100%)}
+.estl li{display:flex;align-items:center;gap:1cqw;padding:.45cqw 1.4cqw .45cqw .6cqw;border-radius:999px;background:color-mix(in srgb, var(--surface) 88%, transparent);border:1px solid var(--line);font-size:1.6cqw;counter-increment:e}
+.estl li::before{content:counter(e) ".";min-width:2.4cqw;text-align:right;color:var(--muted);font-weight:800}
+.estl li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.estl li .num{color:var(--muted)}
+.estl li.win{background:var(--ok);color:#0E140D;border-color:transparent}
+.estl li.win .num,.estl li.win::before{color:#0E140D}
+.estl .dot{width:2.2cqw;height:2.2cqw;border-radius:50%;display:grid;place-items:center;color:var(--onTeam);font-size:1.2cqw;flex:none}
+.pcard.more{font-weight:800;color:var(--muted)}
+/* Handy: Lied läuft noch nicht */
+.pbtn[disabled]{opacity:.45}
+.whos{align-items:center}
+.whos .pick{line-height:1.25;white-space:nowrap}
+.estl li{text-align:left}
+/* Flunkern mit vielen Antworten: Fernseher in 3 oder 4 Spalten, Handy kompakter */
+.bopts.lg{grid-template-columns:repeat(3,minmax(0,1fr));width:min(90cqw,100%);gap:.7cqw}
+.bopts.xl{grid-template-columns:repeat(4,minmax(0,1fr));width:min(94cqw,100%);gap:.6cqw}
+.tv-main .bopts.lg .opt{font-size:1.75cqw;padding:.7cqw 1.1cqw;gap:.8cqw}
+.tv-main .bopts.xl .opt{font-size:1.45cqw;padding:.55cqw .9cqw;gap:.6cqw}
+.bopts.lg .opt .L,.bopts.xl .opt .L{width:2.4cqw;height:2.4cqw;font-size:1.2cqw}
+.bopts.lg .opt small,.bopts.xl .opt small{font-size:1.1cqw}
+.bopts.lg .pick,.bopts.xl .pick{font-size:1.05cqw;padding:.15cqw .6cqw}
+.page-play .pbtn.cmp{min-height:46px;padding:7px 12px;font-size:16px;gap:10px}
+.pbtn.cmp .L{width:26px;height:26px;font-size:13px}
+.pbtn .nw{white-space:nowrap;margin-left:auto;flex:none}
+.nowrap{white-space:nowrap}
+
+/* ---------- Tannenbaum suchen ---------- */
+/* Platzhalter für den 3D-Wald (forest.js legt die Zeichenfläche darüber) */
+.forest{position:relative;border-radius:calc(var(--radius) * 1.2);background:radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface) 70%);border:1px solid var(--line);overflow:hidden}
+.srch{display:grid;grid-template-columns:1.4fr 1fr;gap:3cqw;align-items:center;width:min(92cqw,100%)}
+.forest.tvf{width:100%;aspect-ratio:1.2}
+.srch-side{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;text-align:center}
+.srch-side .treeno{font-size:13cqw}
+.srch-found{list-style:none;margin:0;padding:0;display:grid;gap:.6cqw;width:100%}
+.srch-found li{display:flex;align-items:center;gap:.9cqw;padding:.5cqw 1.2cqw .5cqw .5cqw;border-radius:99px;background:color-mix(in srgb, var(--c) 22%, var(--surface));border:.2cqw solid var(--c);font-size:1.7cqw;animation:srchIn .4s ease-out both}
+.srch-found .rk{min-width:1.8cqw;text-align:center;font-weight:800;color:var(--muted)}
+.srch-found .dot{display:grid;place-items:center;width:2.6cqw;height:2.6cqw;border-radius:50%;background:var(--c);color:var(--onTeam, #fff)}
+.srch-found .dot .ic{width:1.6cqw;height:1.6cqw}
+.srch-found b{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srch-found .num{font-weight:800}
+@keyframes srchIn{from{opacity:0;transform:translateY(.8cqw) scale(.96)}to{opacity:1;transform:none}}
+.srch-ph{display:flex;flex-direction:column;gap:8px}
+.srch-ask{margin:0;text-align:center;font-size:20px;font-weight:700}
+.srch-ask b{font-size:44px;color:var(--accent);margin-left:6px;vertical-align:-4px}
+.forest.phf{width:100%;aspect-ratio:1/1;max-height:62vh;margin:0 auto;touch-action:manipulation}
+.srch-hint{margin:0;text-align:center}
+@media (prefers-reduced-motion: reduce){.srch-found li{animation:none}}

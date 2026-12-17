@@ -48,6 +48,10 @@ function createHub({ game, pin, joinUrl, save }) {
   function handle(c, e, d) {
     if (e === 'hello') { hello(c, d); return null; }
     if (!c.role) return { error: 'Nicht angemeldet' };
+    // Herzschlag der Geräte: zeigt, dass die Verbindung lebt, und welcher Stand aktuell ist
+    if (e === 'ping') return { ok: true, rev: game.S.rev };
+    // Gerät hat einen älteren Stand: nur ihm den aktuellen schicken
+    if (e === 'sync') { send(c, 'state', c.role === 'player' ? game.view('player', c.pid) : game.view(c.role)); return { ok: true }; }
     // Der Fernseher meldet, wenn ein Video nicht abgespielt werden kann; der Spielleiter sieht den Hinweis
     if (e === 'tvError') {
       if (c.role !== 'tv') return { error: 'Nur der Fernseher' };
@@ -72,7 +76,8 @@ function createHub({ game, pin, joinUrl, save }) {
       if (r.melody) for (const x of conns) if (x.role === 'tv') send(x, 'melody', { key: r.melody, ...MELODIES[r.melody] });
       if (r.media) for (const x of conns) if (x.role === 'tv') send(x, 'media', r.media);
       for (const id of r.kickedMany || (r.kicked ? [r.kicked] : [])) for (const x of conns) if (x.pid === id) { send(x, 'kicked'); x.pid = null; }
-      setTimeout(() => broadcast(!!r.quiet), 0);
+      // silent: nur die eigene Antwort zählt (Tannenbaum suchen: Zahl unter einem Baum), niemand sonst muss neu zeichnen
+      if (!r.silent) setTimeout(() => broadcast(!!r.quiet), 0);
       return r;
     }
     return { error: 'Unbekannt' };
