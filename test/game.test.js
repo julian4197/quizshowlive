@@ -1212,7 +1212,7 @@ test('Abwechslung: von Hand dazugeholtes Spiel tauscht doppelte Filme beim Start
 test('Fragen-Sets: jedes Set hat pro Fragespiel 5 Runden, Wechselspiele 6, die 5 Leichten 1, und kein Thema doppelt', () => {
   assert.equal(show.sets, 5);
   const want = { 'leichte5': 1, 'montagsmaler': 6, 'emoji-filme': 6, 'vormachen': 6 };
-  const setGames = show.games.filter(g => g.items.some(it => it.set));
+  const setGames = show.games.filter(g => g.items.some(it => typeof it.set === 'number'));
   assert.deepEqual(setGames.map(g => g.id).sort(), ['emoji-filme', 'filme-raten', 'flunkern', 'leichte5', 'lieder', 'montagsmaler', 'schaetzen', 'vormachen', 'wahr']);
   for (let k = 1; k <= show.sets; k++) {
     const T = [];
@@ -1359,4 +1359,56 @@ test('Eigene Bilder aus anderen Shows (/u/CODE/…) gelten im Editor', () => {
   const { cleanItems } = require('../server/game');
   assert.equal(cleanItems('reveal', [{ img: '/u/stern1/0123456789abcdef0123.jpg', a: 'X' }])[0].img, '/u/stern1/0123456789abcdef0123.jpg');
   assert.ok(cleanItems('reveal', [{ img: '/u/Stern 1/0123456789abcdef0123.jpg', a: 'X' }]).error);
+});
+
+test('Fragen-Modi Silvester und Memes: eigene Fragen für die bestehenden Spiele, eigenes Theme, Gemischt bleibt weihnachtlich', () => {
+  const keys = show.modes.map(m => m.key);
+  assert.deepEqual(keys, ['silvester', 'memes']);
+  const modeItems = (g, k) => g.items.filter(it => it.set === k);
+  for (const m of show.modes) {
+    assert.ok(themes[m.theme], `${m.key}: Theme ${m.theme}`);
+    for (const id of Object.keys(m.games)) assert.ok(show.games.some(g => g.id === id), `${m.key}: unbekanntes Spiel ${id}`);
+    // Jede Länge hat für jedes Fragespiel genug eigene Runden
+    for (const L of show.lengths.filter(L => L.games)) for (const x of L.games) {
+      const g = show.games.find(g => g.id === x.id), own = modeItems(g, m.key), plain = g.items.filter(it => !it.set || typeof it.set === 'number');
+      if (plain.some(it => Object.keys(it).length)) assert.ok(own.length >= (x.n || g.rounds || 1), `${m.key}: ${x.id} hat nur ${own.length} Runden für ${L.key}`);
+    }
+    const act = show.games.find(g => g.id === 'vormachen');
+    for (const [how, q] of Object.entries(act.quota['8'])) assert.ok(modeItems(act, m.key).filter(it => it.how === how).length >= q, `${m.key}: Vormachen ${how}`);
+    modeItems(show.games.find(g => g.id === 'lieder'), m.key).forEach(it => { assert.match(it.yt, /^[\w-]{11}$/); assert.equal(it.o.length, 4); assert.ok(it.o[it.a]); });
+    modeItems(show.games.find(g => g.id === 'flunkern'), m.key).forEach(it => assert.match(it.q, /___/));
+    modeItems(show.games.find(g => g.id === 'schaetzen'), m.key).forEach(it => assert.equal(typeof it.a, 'number'));
+  }
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  assert.deepEqual(g.view('gm').qmodes.map(m => m.key), keys);
+  g.act('gm', null, 'lineupLength', '90');
+  const anyMode = () => g.games.some(x => x.items.some(it => keys.includes(it.set)));
+  assert.ok(!anyMode(), 'gemischt: keine Silvester- oder Meme-Fragen');
+  for (const k of keys) {
+    const m = show.modes.find(m => m.key === k);
+    assert.ok(g.act('gm', null, 'lineupSet', k).ok, k);
+    assert.equal(g.S.qset, k); assert.equal(g.S.theme, m.theme, 'Designmodus: Theme wechselt mit');
+    assert.equal(g.S.length, '90');
+    assert.equal(g.view('tv').show.title, m.title);
+    for (const x of g.games) {
+      const lib = show.games.find(s => s.id === x.id), own = modeItems(lib, k);
+      if (own.length) assert.ok(x.items.every(it => it.set === k), `${k}: ${x.id} nur eigene Fragen`);
+      if (m.games[x.id] && m.games[x.id].title) assert.equal(x.title, m.games[x.id].title);
+    }
+    assert.ok(!g.games.some(x => m.skip.includes(x.id)));
+    assert.equal(g.games.find(x => x.id === 'vormachen').items.length, 8);
+    // Ein Topf, kein festes Set: beim Start wird nicht auf Weihnachtsfragen getauscht
+    g.act('gm', null, 'lineupAdd', 'flunkern');
+    assert.ok(g.games[g.games.length - 1].items.every(it => it.set === k), 'von Hand dazugeholt: auch aus dem Modus');
+    g.act('gm', null, 'lineupLength', '90');
+  }
+  g.join(null, 'Mia', 0); g.join(null, 'Ben', 1); start(g);
+  assert.ok(g.games.every(x => { const own = modeItems(show.games.find(s => s.id === x.id), 'memes'); return !own.length || x.items.every(it => it.set === 'memes'); }), 'nach dem Start noch Meme-Fragen');
+  assert.ok(g.act('gm', null, 'lineupSet', 'silvester').error, 'nach dem Start nicht mehr');
+  g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(g.S.qset, 'memes'); assert.equal(g.S.theme, 'memes');
+  assert.ok(g.act('gm', null, 'lineupSet', 'mix').ok);
+  assert.equal(g.S.theme, show.theme, 'zurück auf gemischt: Weihnachts-Theme');
+  assert.ok(!anyMode());
+  assert.ok(g.act('gm', null, 'lineupSet', 'ostern').error);
 });
