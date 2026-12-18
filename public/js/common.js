@@ -226,14 +226,14 @@
 
   /* ---------- Effekte: Glut, Funken, Schnee ---------- */
   const fx = (() => {
-    let cv = null, ctx = null, w = 0, h = 0, parts = [], conf = [], kind = ['snow'], colors = ['#fff'], ro = null;
+    let cv = null, ctx = null, w = 0, h = 0, parts = [], conf = [], kind = ['snow'], colors = ['#fff'], emo = ['😂'], ro = null;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const counts = {snow:60, embers:34, sparkle:40};
+    const counts = {snow:60, embers:34, sparkle:40, emoji:16};
     function attach(c){ cv = c; ctx = c ? c.getContext('2d') : null; if (ro) ro.disconnect(); if (c && 'ResizeObserver' in window) { ro = new ResizeObserver(resize); ro.observe(c); } resize(); }
     function resize(){ if (!cv) return; const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); w = r.width; h = r.height; cv.width = Math.max(1, w * d); cv.height = Math.max(1, h * d); ctx.setTransform(d, 0, 0, d, 0, 0); }
-    function setTheme(t){ kind = [].concat(t.fx); colors = t.fxColors; parts = []; }
+    function setTheme(t){ kind = [].concat(t.fx); colors = t.fxColors; emo = t.fxEmoji && t.fxEmoji.length ? t.fxEmoji : emo; parts = []; }
     const pick = () => colors[Math.random() * colors.length | 0];
-    function spawn(init, kd){ kd = kd || kind[parts.length % kind.length]; return {kd, x:Math.random() * w, y:init ? Math.random() * h : (kd === 'embers' ? h + 10 : -10), r:.8 + Math.random() * 2.4, c:pick(), ph:Math.random() * 6.28, v:.3 + Math.random() * .8}; }
+    function spawn(init, kd){ kd = kd || kind[parts.length % kind.length]; return {kd, x:Math.random() * w, y:init ? Math.random() * h : (kd === 'embers' || kd === 'emoji' ? h + 24 : -10), r:.8 + Math.random() * 2.4, c:pick(), e:emo[Math.random() * emo.length | 0], ph:Math.random() * 6.28, v:.3 + Math.random() * .8}; }
     function celebrate(cols){ if (reduce) return; for (let k = 0; k < 170; k++) conf.push({x:Math.random() * w, y:-20 - Math.random() * h * .7, vx:(Math.random() - .5) * 1.4, vy:1.4 + Math.random() * 2.4, rot:Math.random() * 6, vr:(Math.random() - .5) * .3, c:cols[k % cols.length], s:5 + Math.random() * 6}); }
     function frame(t){
       requestAnimationFrame(frame);
@@ -245,6 +245,9 @@
       parts.forEach((p, i) => {
         if (p.kd === 'snow') { p.y += p.v * k; p.x += Math.sin(t / 1400 + p.ph) * .35; if (p.y > h + 6) parts[i] = spawn(false, 'snow'); ctx.globalAlpha = .7; }
         else if (p.kd === 'embers') { p.y -= p.v * .7 * k; p.x += Math.sin(t / 900 + p.ph) * .3; if (p.y < -6) parts[i] = spawn(false, 'embers'); ctx.globalAlpha = Math.max(0, Math.min(1, p.y / h)) * .8; }
+        // Meme-Theme: Emojis steigen langsam auf und wackeln
+        else if (p.kd === 'emoji') { p.y -= p.v * .45 * k; p.x += Math.sin(t / 1100 + p.ph) * .25; if (p.y < -30) parts[i] = spawn(false, 'emoji'); ctx.globalAlpha = Math.max(0, Math.min(1, p.y / h * 1.4)) * .55;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(t / 700 + p.ph) * .25); ctx.font = `${Math.round((14 + p.r * 7) * Math.max(1, k * .6))}px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`; ctx.textAlign = 'center'; ctx.fillText(p.e, 0, 0); ctx.restore(); return; }
         else { ctx.globalAlpha = (.5 + .5 * Math.sin(t / 520 + p.ph * 3)) * .85; }
         ctx.fillStyle = p.kd === 'snow' && kind.length > 1 ? '#F6EBDD' : p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.kd === 'snow' ? p.r : p.r * .7, 0, 6.28); ctx.fill();
       });

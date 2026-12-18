@@ -147,5 +147,64 @@
       "#08121F"
     ],
     "star": "#BFE3F5"
+  },
+  "memes": {
+    "name": "Meme-Abend",
+    "label": "Memes & Witze",
+    "bg": "#0E0E12",
+    "surface": "#1B1B22",
+    "surface2": "#26262F",
+    "text": "#FFFFFF",
+    "muted": "#B4B1BF",
+    "accent": "#FFE135",
+    "onAccent": "#0E0E12",
+    "teamA": "#FFE135",
+    "teamB": "#3DE0FF",
+    "onTeam": "#0E0E12",
+    "ok": "#5CF08A",
+    "bad": "#FF5C7A",
+    "line": "rgba(255,255,255,.16)",
+    "display": "'Anton', Impact, 'Arial Narrow', sans-serif",
+    "body": "'Rubik', system-ui, sans-serif",
+    "radius": "14px",
+    "teams": [
+      "Team Stonks",
+      "Team Cringe"
+    ],
+    "icons": [
+      "star",
+      "spark"
+    ],
+    "lobby": "Kein Cap: Gleich geht's los. Scannt den Code mit dem Handy.",
+    "fx": [
+      "emoji"
+    ],
+    "fxColors": [
+      "#FFE135",
+      "#3DE0FF",
+      "#FF5CC8"
+    ],
+    "fxEmoji": [
+      "😂",
+      "💀",
+      "🔥",
+      "🗿",
+      "🤡",
+      "✨",
+      "😎",
+      "🫠"
+    ],
+    "img": {
+      "tv": "/assets/memes/tv-bg.webp",
+      "phone": "/assets/memes/phone-bg.webp",
+      "lobby": "/assets/memes/lobby.webp"
+    },
+    "id": "memes",
+    "gradient": [
+      "#3A1C71",
+      "#D76D77",
+      "#0E0E12"
+    ],
+    "star": "#FFE135"
   }
 }

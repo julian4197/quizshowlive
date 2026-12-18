@@ -6,6 +6,117 @@
   "scoring": "round",
   "defaultLength": "90",
   "sets": 5,
+  "modes": [
+    {
+      "key": "silvester",
+      "label": "Silvester",
+      "hint": "Feuerwerk & Partyhits",
+      "theme": "silvester",
+      "title": "Die große Silvestershow",
+      "skip": [
+        "welt",
+        "filmszenen",
+        "tannenbaum"
+      ],
+      "games": {
+        "lieder": {
+          "title": "Partyhits raten",
+          "rules": "Ein echter Party- und Silvesterhit läuft an: erst 3 Sekunden, dann 5, dann 10. Welcher ist es? Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.",
+          "rulesSolo": "Ein echter Party- und Silvesterhit läuft an: erst 3 Sekunden, dann 5, dann 10. Welcher ist es? Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1."
+        },
+        "filme-raten": {
+          "title": "Silvester im Fernsehen",
+          "rules": "Vier Antworten, eine stimmt. Alles rund um Filme und Sendungen, die an Silvester spielen oder laufen. Alle tippen gleichzeitig aufs Handy."
+        },
+        "montagsmaler": {
+          "title": "Silvester-Montagsmaler"
+        },
+        "emoji-filme": {
+          "title": "Emoji-Silvester",
+          "rules": "Eine Person bekommt heimlich einen Silvester-Begriff aufs Handy und beschreibt ihn mit höchstens drei Emojis. Nur ihr Team rät: wer den Begriff erkennt, buzzert und sagt ihn laut. Die Person wechselt jede Runde, die Teams abwechselnd.",
+          "rulesSolo": "Eine Person bekommt heimlich einen Silvester-Begriff aufs Handy und beschreibt ihn mit höchstens drei Emojis. Wer den Begriff zuerst erkennt, buzzert. Richtig geraten: Runde für den Rater und für den Emoji-Erfinder."
+        },
+        "vormachen": {
+          "title": "Die Silvester-Vormach-Runde"
+        },
+        "flunkern": {
+          "title": "Silvesterflunkern",
+          "rules": "Ein echter Silvesterbrauch aus aller Welt mit Lücke. Jeder erfindet heimlich eine falsche Antwort, die echt klingt. Dann tippen alle, was die Wahrheit ist. Wahrheit erkannt: 2 Punkte. Jede Person aus dem anderen Team, die auf deine Flunkerei hereinfällt: 1 Punkt.",
+          "rulesSolo": "Ein echter Silvesterbrauch aus aller Welt mit Lücke. Jeder erfindet heimlich eine falsche Antwort, die echt klingt. Dann tippen alle, was die Wahrheit ist. Wahrheit erkannt: 2 Punkte. Jede Person, die auf deine Flunkerei hereinfällt: 1 Punkt. Die meisten Punkte gewinnen die Runde."
+        },
+        "zeitstrahl": {
+          "title": "Zeitstrahl"
+        },
+        "plaetzchen": {
+          "title": "Raketen-Alarm",
+          "wait": "Die Zündschnur brennt …",
+          "rules": "Die Rakete ist angezündet. Sobald es „Jetzt!“ heißt, drückt so schnell ihr könnt. Wer zu früh drückt, ist raus."
+        },
+        "schlitten": {
+          "title": "Sekt schütteln",
+          "rules": "10 Sekunden lang so oft tippen wie möglich, als würdet ihr eine Sektflasche schütteln. Euer Balken wächst auf dem Fernseher mit."
+        },
+        "plaetzchendose": {
+          "title": "Die Glücksdose"
+        }
+      }
+    },
+    {
+      "key": "memes",
+      "label": "Memes & Witze",
+      "hint": "Internet-Kultur",
+      "theme": "memes",
+      "title": "Die große Meme-Show",
+      "skip": [
+        "welt",
+        "filmszenen",
+        "tannenbaum"
+      ],
+      "games": {
+        "wahr": {
+          "title": "Wahr oder Fake News?",
+          "rules": "Stimmt die Behauptung oder ist das Fake News aus dem Internet? Schnell entscheiden."
+        },
+        "lieder": {
+          "title": "Meme-Songs raten",
+          "rules": "Ein Song, den das Internet nie vergessen hat, läuft an: erst 3 Sekunden, dann 5, dann 10. Welcher ist es? Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.",
+          "rulesSolo": "Ein Song, den das Internet nie vergessen hat, läuft an: erst 3 Sekunden, dann 5, dann 10. Welcher ist es? Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1."
+        },
+        "filme-raten": {
+          "title": "Woher kommt das Meme?",
+          "rules": "Vier Antworten, eine stimmt: Aus welchem Film oder welcher Serie stammt das Meme oder der Spruch? Alle tippen gleichzeitig aufs Handy."
+        },
+        "montagsmaler": {
+          "title": "Meme-Montagsmaler"
+        },
+        "emoji-filme": {
+          "title": "Emoji-Memes",
+          "rules": "Eine Person bekommt heimlich ein Meme aufs Handy und beschreibt es mit höchstens drei Emojis. Nur ihr Team rät: wer das Meme erkennt, buzzert und sagt es laut. Die Person wechselt jede Runde, die Teams abwechselnd.",
+          "rulesSolo": "Eine Person bekommt heimlich ein Meme aufs Handy und beschreibt es mit höchstens drei Emojis. Wer das Meme zuerst erkennt, buzzert. Richtig geraten: Runde für den Rater und für den Emoji-Erfinder."
+        },
+        "vormachen": {
+          "title": "Die Meme-Vormach-Runde"
+        },
+        "flunkern": {
+          "title": "Meme-Flunkern",
+          "rules": "Eine echte Geschichte aus dem Internet mit Lücke. Jeder erfindet heimlich eine falsche Antwort, die echt klingt. Dann tippen alle, was die Wahrheit ist. Wahrheit erkannt: 2 Punkte. Jede Person aus dem anderen Team, die auf deine Flunkerei hereinfällt: 1 Punkt.",
+          "rulesSolo": "Eine echte Geschichte aus dem Internet mit Lücke. Jeder erfindet heimlich eine falsche Antwort, die echt klingt. Dann tippen alle, was die Wahrheit ist. Wahrheit erkannt: 2 Punkte. Jede Person, die auf deine Flunkerei hereinfällt: 1 Punkt. Die meisten Punkte gewinnen die Runde."
+        },
+        "plaetzchen": {
+          "title": "Ladebalken-Alarm",
+          "wait": "Das Video lädt …",
+          "rules": "Das Video lädt noch. Sobald es „Jetzt!“ heißt, drückt so schnell ihr könnt. Wer zu früh drückt, ist raus."
+        },
+        "schlitten": {
+          "title": "Like-Marathon",
+          "rules": "10 Sekunden lang so oft tippen wie möglich, als würdet ihr Likes verteilen. Wer am meisten tippt, geht viral."
+        },
+        "plaetzchendose": {
+          "title": "Die Meme-Dose"
+        }
+      }
+    }
+  ],
   "lengths": [
     {
       "key": "30",
@@ -330,6 +441,126 @@
           "q": "Das Wort „Advent“ bedeutet „Warten“.",
           "a": false,
           "set": 2
+        },
+        {
+          "q": "„Dinner for One“ läuft in Deutschland seit den 1970ern fast jedes Jahr an Silvester im Fernsehen.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "„Dinner for One“ wurde auf Deutsch gedreht und später ins Englische übersetzt.",
+          "a": false,
+          "set": "silvester"
+        },
+        {
+          "q": "In Spanien isst man um Mitternacht zwölf Weintrauben, eine pro Glockenschlag.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "Silvester heißt so, weil ein Papst namens Silvester an einem 31. Dezember gestorben ist.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "Bleigießen mit echtem Blei ist in der EU seit 2018 verboten.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "Die ersten Menschen, die Neujahr feiern, leben auf Inseln des Staates Kiribati im Pazifik.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "Jeder Schaumwein, der in der Flasche gärt, darf Champagner heißen.",
+          "a": false,
+          "set": "silvester"
+        },
+        {
+          "q": "In Deutschland darf man Silvesterraketen das ganze Jahr über zünden.",
+          "a": false,
+          "set": "silvester"
+        },
+        {
+          "q": "Das Neujahrskonzert der Wiener Philharmoniker endet traditionell mit dem Radetzky-Marsch.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "In Brasilien trägt man an Silvester traditionell Schwarz.",
+          "a": false,
+          "set": "silvester"
+        },
+        {
+          "q": "Der 1. Januar ist schon seit der Antike überall auf der Welt Neujahr.",
+          "a": false,
+          "set": "silvester"
+        },
+        {
+          "q": "Feuerwerk wurde in China erfunden.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "Das Wort „Meme“ ist älter als das Internet.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "Der Rickroll-Song „Never Gonna Give You Up“ erschien schon 1987.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "„Gangnam Style“ war das erste YouTube-Video mit einer Milliarde Aufrufen.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "Grumpy Cat hatte im echten Leben wirklich ständig schlechte Laune.",
+          "a": false,
+          "set": "memes"
+        },
+        {
+          "q": "Das Foto hinter „Hide the Pain Harold“ stammt aus einer Stockfoto-Serie.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "Die ersten Emojis wurden in den USA erfunden.",
+          "a": false,
+          "set": "memes"
+        },
+        {
+          "q": "Nyan Cat ist eine Katze mit einem Körper aus Pizza.",
+          "a": false,
+          "set": "memes"
+        },
+        {
+          "q": "Die Ice Bucket Challenge sammelte Spenden für die Krebsforschung.",
+          "a": false,
+          "set": "memes"
+        },
+        {
+          "q": "„Baby Shark“ ist das meistgesehene Video auf YouTube.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "„Sandstorm“ von Darude kommt aus Finnland.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "Das „This is fine“-Bild mit dem Hund im brennenden Zimmer ist ein echtes Foto.",
+          "a": false,
+          "set": "memes"
+        },
+        {
+          "q": "Das Foto zum „Distracted Boyfriend“-Meme hat ein Fotograf aus Spanien gemacht.",
+          "a": true,
+          "set": "memes"
         }
       ],
       "id": "wahr",
@@ -565,6 +796,182 @@
             }
           ],
           "set": 5
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Bei welcher Zahl fängt der Countdown zum neuen Jahr meistens an?",
+              "acc": [
+                "10",
+                "zehn"
+              ]
+            },
+            {
+              "q": "Wortsalat! Welches Silvesterwort steckt in KETARE?",
+              "acc": [
+                "Rakete"
+              ]
+            },
+            {
+              "q": "Welches Tier verschenkt man zu Neujahr als Glücksbringer?",
+              "acc": [
+                "Schwein",
+                "Glücksschwein",
+                "Schweinchen",
+                "Ferkel",
+                "Marzipanschwein",
+                "Glücksschweinchen"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: ein vierblättriges Kleeblatt",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "In welcher Stadt sinkt an Silvester eine leuchtende Kugel am Times Square?",
+              "o": [
+                "Los Angeles",
+                "Las Vegas",
+                "Chicago",
+                "New York"
+              ],
+              "a": 3
+            }
+          ],
+          "set": "silvester"
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Was gießt man an Silvester traditionell und deutet dann die Form?",
+              "acc": [
+                "Blei",
+                "Zinn",
+                "Wachs",
+                "Bleigießen",
+                "Zinngießen"
+              ]
+            },
+            {
+              "q": "Wortsalat! Welches Silvesterwort steckt in REFUKEWER?",
+              "acc": [
+                "Feuerwerk"
+              ]
+            },
+            {
+              "q": "Wie heißt der Butler in „Dinner for One“?",
+              "acc": [
+                "James"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: eine Sektflasche, aus der der Korken fliegt",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Wie viele Tage hat ein Schaltjahr?",
+              "o": [
+                "366",
+                "367",
+                "365",
+                "364"
+              ],
+              "a": 0
+            }
+          ],
+          "set": "silvester"
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wie heißt der Hund aus dem Meme mit „such wow, much amaze“?",
+              "acc": [
+                "Doge",
+                "Kabosu",
+                "Shiba",
+                "Shiba Inu"
+              ]
+            },
+            {
+              "q": "Wortsalat! Welches Meme-Wort steckt in KNOTSS?",
+              "acc": [
+                "Stonks"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: Nyan Cat",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Mit welchem Song wird man beim „Rickroll“ reingelegt?",
+              "o": [
+                "Never Gonna Give You Up",
+                "Take On Me",
+                "Gangnam Style",
+                "Africa"
+              ],
+              "a": 0
+            },
+            {
+              "q": "Welche Farbe hat Pepe der Frosch?",
+              "acc": [
+                "Grün",
+                "gruen",
+                "grün"
+              ]
+            }
+          ],
+          "set": "memes"
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wofür steht die Abkürzung „LOL“?",
+              "acc": [
+                "laughing out loud",
+                "laugh out loud",
+                "lots of laughs",
+                "laut lachen"
+              ]
+            },
+            {
+              "q": "Wortsalat! Welches Internetwort steckt in GRINCE?",
+              "acc": [
+                "Cringe"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: den Hund im brennenden Zimmer aus „This is fine“",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Wie heißt die Katze, die immer schlecht gelaunt guckt und zum Meme wurde?",
+              "acc": [
+                "Grumpy Cat",
+                "Grumpy",
+                "Tardar Sauce"
+              ]
+            },
+            {
+              "q": "Wer singt „Gangnam Style“?",
+              "o": [
+                "Jungkook",
+                "G-Dragon",
+                "Psy",
+                "Rain"
+              ],
+              "a": 2
+            }
+          ],
+          "set": "memes"
         }
       ],
       "rounds": 1,
@@ -902,6 +1309,344 @@
           ],
           "a": 0,
           "set": 5
+        },
+        {
+          "yt": "9jK-NcRmVcw",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Don’t Stop Me Now",
+            "Firework",
+            "The Final Countdown",
+            "Happy"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "yt": "3Uo0JAUWijM",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Happy New Year",
+            "Dancing Queen",
+            "Happy",
+            "Celebration"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "yt": "QGJuMBdaqIw",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Don’t Stop Believin’",
+            "Dancing Queen",
+            "Atemlos durch die Nacht",
+            "Firework"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "yt": "uSD4vsh1zDA",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "I Gotta Feeling",
+            "Uptown Funk",
+            "Happy New Year",
+            "Don’t Stop Believin’"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "yt": "3GwjfUFyY6M",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Don’t Stop Me Now",
+            "Firework",
+            "Uptown Funk",
+            "Celebration"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "yt": "HgzGwKwLmgM",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Atemlos durch die Nacht",
+            "Levels",
+            "Dancing Queen",
+            "Don’t Stop Me Now"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "yt": "xFrGuyw1V8s",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Dancing Queen",
+            "Atemlos durch die Nacht",
+            "Happy New Year",
+            "Don’t Stop Believin’"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "yt": "haECT-SerHk",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Dancing Queen",
+            "Levels",
+            "Uptown Funk",
+            "Atemlos durch die Nacht"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "yt": "_ovdm2yX4MA",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Don’t Stop Believin’",
+            "Firework",
+            "The Final Countdown",
+            "Levels"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "yt": "1k8craCGpgs",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Firework",
+            "Happy",
+            "Don’t Stop Believin’",
+            "Atemlos durch die Nacht"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "yt": "OPf0YbXqDm0",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Uptown Funk",
+            "Happy",
+            "Levels",
+            "Atemlos durch die Nacht"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "yt": "ZbZSe6N_BXs",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Happy",
+            "Celebration",
+            "Uptown Funk",
+            "Levels"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "yt": "dQw4w9WgXcQ",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Crab Rave",
+            "The Fox (What Does the Fox Say?)",
+            "Africa",
+            "Never Gonna Give You Up"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "yt": "9bZkp7q19f0",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Axel F (Crazy Frog)",
+            "Gangnam Style",
+            "Trololo",
+            "Blue (Da Ba Dee)"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "yt": "y6120QOlsfU",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Sandstorm",
+            "The Fox (What Does the Fox Say?)",
+            "Africa",
+            "Blue (Da Ba Dee)"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "yt": "L_jWHffIx5E",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Nyan Cat",
+            "Despacito",
+            "Take On Me",
+            "All Star"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "yt": "LDU_Txk06tM",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Take On Me",
+            "Crab Rave",
+            "Blue (Da Ba Dee)",
+            "Gangnam Style"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "yt": "jofNR_WkoCE",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Blue (Da Ba Dee)",
+            "Despacito",
+            "Africa",
+            "The Fox (What Does the Fox Say?)"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "yt": "XqZsoesa55w",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Baby Shark",
+            "Gangnam Style",
+            "The Fox (What Does the Fox Say?)",
+            "Blue (Da Ba Dee)"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "yt": "kJQP7kiw5Fk",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Blue (Da Ba Dee)",
+            "Sandstorm",
+            "Never Gonna Give You Up",
+            "Despacito"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "yt": "68ugkg9RePc",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Gangnam Style",
+            "Nyan Cat",
+            "Blue (Da Ba Dee)",
+            "Axel F (Crazy Frog)"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "yt": "QH2-TGUlwu4",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Nyan Cat",
+            "Axel F (Crazy Frog)",
+            "Blue (Da Ba Dee)",
+            "Never Gonna Give You Up"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "yt": "k85mRPqvMbE",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Sandstorm",
+            "Axel F (Crazy Frog)",
+            "Never Gonna Give You Up",
+            "The Fox (What Does the Fox Say?)"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "yt": "2Z4m4lnjxkY",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Trololo",
+            "Despacito",
+            "All Star",
+            "Blue (Da Ba Dee)"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "yt": "FTQbiNvZqaY",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Baby Shark",
+            "Axel F (Crazy Frog)",
+            "Africa",
+            "Gangnam Style"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "yt": "djV11Xbc914",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Trololo",
+            "Take On Me",
+            "Baby Shark",
+            "Blue (Da Ba Dee)"
+          ],
+          "a": 1,
+          "set": "memes"
         }
       ],
       "block": "Musik & Film",
@@ -1211,6 +1956,204 @@
           ],
           "a": 0,
           "set": 5
+        },
+        {
+          "q": "Welche Sendung läuft jedes Silvester, mit dem Satz „The same procedure as every year“?",
+          "o": [
+            "Ekel Alfred",
+            "Mr. Bean",
+            "Dinner for One",
+            "Loriots Weihnachten bei Hoppenstedts"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Film gesteht Harry seiner besten Freundin an Silvester endlich seine Liebe?",
+          "o": [
+            "Notting Hill",
+            "Pretty Woman",
+            "Harry und Sally",
+            "e-m@il für Dich"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Film kentert ein Kreuzfahrtschiff in der Silvesternacht?",
+          "o": [
+            "Poseidon",
+            "Titanic",
+            "Waterworld",
+            "Der Sturm"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "Welcher Film beginnt an Neujahr: Eine Londonerin beschließt, endlich Tagebuch zu führen?",
+          "o": [
+            "Notting Hill",
+            "Tatsächlich… Liebe",
+            "Der Teufel trägt Prada",
+            "Bridget Jones – Schokolade zum Frühstück"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "q": "Wie heißt der Episodenfilm von 2011, der an Silvester in New York spielt?",
+          "o": [
+            "Happy New Year",
+            "Valentinstag",
+            "Kate & Leopold",
+            "Hangover"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "Worüber stolpert der Butler in „Dinner for One“ immer wieder?",
+          "o": [
+            "Einen Hund",
+            "Einen Tigerkopf",
+            "Einen Teppichrand",
+            "Eine Treppenstufe"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "q": "Wie viele Gäste sitzen bei Miss Sophie in „Dinner for One“ wirklich am Tisch?",
+          "o": [
+            "Vier",
+            "Keiner",
+            "Zwei",
+            "Sechs"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "q": "Welche Serie hat die berühmte Folge „Silvesterpunsch“, die oft an Silvester wiederholt wird?",
+          "o": [
+            "Der Tatortreiniger",
+            "Ein Herz und eine Seele",
+            "Stromberg",
+            "Lindenstraße"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "q": "„One does not simply walk into Mordor“ – aus welchem Film stammt dieses Meme?",
+          "o": [
+            "Der Herr der Ringe",
+            "Harry Potter",
+            "Game of Thrones",
+            "Die Chroniken von Narnia"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "q": "Leonardo DiCaprio hebt lächelnd sein Glas – aus welchem Film ist das Meme?",
+          "o": [
+            "Titanic",
+            "Der große Gatsby",
+            "The Wolf of Wall Street",
+            "Inception"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "Leonardo DiCaprio zeigt aufgeregt auf den Fernseher – aus welchem Film?",
+          "o": [
+            "Catch Me If You Can",
+            "Django Unchained",
+            "The Revenant",
+            "Once Upon a Time in Hollywood"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "q": "„Ich bin unvermeidlich.“ – wer sagt das?",
+          "o": [
+            "Darth Vader",
+            "Lord Voldemort",
+            "Der Joker",
+            "Thanos"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "q": "Ein Schurke erklärt seinen Plan auf einer Tafel und stutzt beim letzten Bild – aus welchem Film?",
+          "o": [
+            "Megamind",
+            "Shrek",
+            "Die Unglaublichen",
+            "Ich – Einfach unverbesserlich"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "q": "„Ich bin Groot.“ – aus welchem Film?",
+          "o": [
+            "Avatar",
+            "Guardians of the Galaxy",
+            "Thor",
+            "Der Hobbit"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "Ryan Gosling fährt schweigend mit Zahnstocher im Mund – aus welchem Film ist das „Literally me“-Meme?",
+          "o": [
+            "La La Land",
+            "Drive",
+            "Barbie",
+            "Crazy, Stupid, Love"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "Michael Scott schreit „Nein, Gott, bitte nicht!“ – aus welcher Serie?",
+          "o": [
+            "How I Met Your Mother",
+            "The Office",
+            "Brooklyn Nine-Nine",
+            "Friends"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "„Ich bin der König der Welt!“ – aus welchem Film?",
+          "o": [
+            "Fluch der Karibik",
+            "Avatar",
+            "Titanic",
+            "Der König der Löwen"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "„Ich bin dein Vater.“ – aus welcher Filmreihe?",
+          "o": [
+            "Star Wars",
+            "Matrix",
+            "Star Trek",
+            "Zurück in die Zukunft"
+          ],
+          "a": 0,
+          "set": "memes"
         }
       ],
       "img": "/assets/games/filme.webp",
@@ -1462,6 +2405,126 @@
           "a": "Eisbär",
           "secs": 60,
           "set": 5
+        },
+        {
+          "a": "Rakete",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Sektglas",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Glücksschwein",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Schornsteinfeger",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Kleeblatt",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Wunderkerze",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Konfetti",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Partyhut",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Hufeisen",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Fliegenpilz",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Luftschlange",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Kater",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Doge",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Nyan Cat",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "This is fine",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Stonks",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Pepe der Frosch",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Grumpy Cat",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Moai-Emoji",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Shrek",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Baby Shark",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Facepalm",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Dab",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Kackhaufen-Emoji",
+          "secs": 60,
+          "set": "memes"
         }
       ],
       "block": "Kreativ",
@@ -1685,6 +2748,174 @@
           "hint": "Weihnachtsfilm",
           "secs": 75,
           "set": 5
+        },
+        {
+          "how": "emoji",
+          "a": "Dinner for One",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Bleigießen",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Feuerwerk",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Neujahrsvorsätze",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Countdown",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Raclette",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Glücksschwein",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Kater am Neujahrsmorgen",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Sektkorken knallen lassen",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Neujahrskonzert",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Wunderkerze",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Neujahrsschwimmen",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Rickroll",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "This is fine",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Stonks",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Nyan Cat",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Doge",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Grumpy Cat",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Gangnam Style",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Ice Bucket Challenge",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Baby Shark",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Harlem Shake",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Distracted Boyfriend",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Crab Rave",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
         }
       ],
       "img": "/assets/games/emoji-filme.webp",
@@ -1937,6 +3168,206 @@
           "hint": "Zwei Weihnachtslieder",
           "secs": 90,
           "set": 5
+        },
+        {
+          "how": "gurgle",
+          "a": "The Final Countdown",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Happy New Year",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Atemlos durch die Nacht",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Dancing Queen",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Ein Prosit der Gemütlichkeit",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Major Tom (völlig losgelöst)",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Bleigießen",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Sektflasche köpfen",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Rakete zünden und wegrennen",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Raclette essen",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Butler stolpert über den Tigerkopf",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Neujahrsvorsatz: Joggen gehen",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mix",
+          "a": "The Final Countdown",
+          "b": "Atemlos durch die Nacht",
+          "hint": "Zwei Partyhits",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mix",
+          "a": "Dancing Queen",
+          "b": "Major Tom (völlig losgelöst)",
+          "hint": "Zwei Partyhits",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Never Gonna Give You Up",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "Gangnam Style",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "Baby Shark",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "Despacito",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "All Star",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "Blue (Da Ba Dee)",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Dab",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Floss-Dance",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Planking",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Ice Bucket Challenge",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Mannequin Challenge",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Distracted Boyfriend",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mix",
+          "a": "Never Gonna Give You Up",
+          "b": "Baby Shark",
+          "hint": "Zwei Meme-Songs",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mix",
+          "a": "Gangnam Style",
+          "b": "Despacito",
+          "hint": "Zwei Meme-Songs",
+          "secs": 90,
+          "set": "memes"
         }
       ],
       "img": "/assets/games/vormachen.webp",
@@ -2115,6 +3546,102 @@
           "a": 1973,
           "unit": "",
           "set": 1
+        },
+        {
+          "q": "In welchem Jahr lief „Dinner for One“ zum ersten Mal im deutschen Fernsehen?",
+          "a": 1963,
+          "unit": "",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie viele Minuten dauert „Dinner for One“ ungefähr?",
+          "a": 18,
+          "unit": "Min.",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie viele Kristalle hat die Silvesterkugel am Times Square in New York?",
+          "a": 2688,
+          "unit": "",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie viel wiegt die Silvesterkugel am Times Square?",
+          "a": 5386,
+          "unit": "kg",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie viele Stunden liegen zwischen dem ersten und dem letzten Ort der Welt, der Neujahr feiert?",
+          "a": 26,
+          "unit": "Std.",
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Jahr erschien „The Final Countdown“?",
+          "a": 1986,
+          "unit": "",
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Jahr kam „Happy New Year“ von ABBA heraus?",
+          "a": 1980,
+          "unit": "",
+          "set": "silvester"
+        },
+        {
+          "q": "Welchen Geburtstag feiert Miss Sophie in „Dinner for One“?",
+          "a": 90,
+          "unit": "",
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Jahr wurde das allererste YouTube-Video hochgeladen?",
+          "a": 2005,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr erschien „Never Gonna Give You Up“?",
+          "a": 1987,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr erschien „Gangnam Style“?",
+          "a": 2012,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "Wie viele Millionen Dollar sammelte die Ice Bucket Challenge 2014 ungefähr für die ALS-Forschung?",
+          "a": 115,
+          "unit": "Mio. $",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr erfand Richard Dawkins das Wort „Meme“?",
+          "a": 1976,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "Wie viele Zeichen durfte ein Tweet anfangs höchstens haben?",
+          "a": 140,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "Wie alt wurde Kabosu, der Shiba Inu hinter dem Doge-Meme?",
+          "a": 18,
+          "unit": "Jahre",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr erschien das Video „Nyan Cat“?",
+          "a": 2011,
+          "unit": "",
+          "set": "memes"
         }
       ],
       "img": "/assets/games/estimate.webp",
@@ -2413,6 +3940,188 @@
             "der Große"
           ],
           "set": 5
+        },
+        {
+          "q": "In Spanien isst man um Mitternacht zu jedem Glockenschlag eine ___.",
+          "a": "Weintraube",
+          "acc": [
+            "Weintrauben",
+            "Traube",
+            "Trauben"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Dänemark springt man um Mitternacht von ___ ins neue Jahr.",
+          "a": "Stühlen",
+          "acc": [
+            "Stuhl",
+            "Stühle",
+            "Stuehlen",
+            "Stühlen"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Dänemark wirft man an Silvester alte ___ gegen die Haustüren von Freunden.",
+          "a": "Teller",
+          "acc": [
+            "Tellern",
+            "Geschirr"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Kolumbien läuft man um Mitternacht mit einem leeren ___ um den Block, dann soll das neue Jahr viele Reisen bringen.",
+          "a": "Koffer",
+          "acc": [
+            "Koffern",
+            "Reisekoffer"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Schottland soll der erste Besuch im neuen Jahr ein Stück ___ mitbringen.",
+          "a": "Kohle",
+          "acc": [
+            "Kohlen"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Italien trägt man an Silvester rote ___, das soll Glück in der Liebe bringen.",
+          "a": "Unterwäsche",
+          "acc": [
+            "Unterhose",
+            "Unterhosen",
+            "Unterwaesche",
+            "Dessous"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Johannesburg in Südafrika warfen Leute früher an Silvester alte ___ aus dem Fenster.",
+          "a": "Möbel",
+          "acc": [
+            "Moebel",
+            "Möbelstücke",
+            "Sofas"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Griechenland hängt man zu Neujahr eine ___ an die Haustür, als Zeichen für Wachstum.",
+          "a": "Zwiebel",
+          "acc": [
+            "Zwiebeln",
+            "Meerzwiebel"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Japan läuten die Tempelglocken in der Neujahrsnacht genau ___-mal.",
+          "a": "108",
+          "acc": [
+            "hundertacht"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Brasilien springt man an Silvester über sieben ___ im Meer.",
+          "a": "Wellen",
+          "acc": [
+            "Welle"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "Der Hund aus dem „Doge“-Meme ist ein Shiba Inu namens ___.",
+          "a": "Kabosu",
+          "acc": [
+            "Kabozu"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Die „Grumpy Cat“ hieß im echten Leben ___.",
+          "a": "Tardar Sauce",
+          "acc": [
+            "Tardar",
+            "Tartar Sauce",
+            "Tartar"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Der Mann aus dem „Hide the Pain Harold“-Meme ist im echten Leben ein ungarischer ___.",
+          "a": "Elektroingenieur",
+          "acc": [
+            "Ingenieur",
+            "Elektrotechniker"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Das allererste YouTube-Video heißt „Me at the ___“.",
+          "a": "zoo",
+          "acc": [
+            "Zoo"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Die Katze im „Nyan Cat“-Video hat einen Körper aus einem ___.",
+          "a": "Pop-Tart",
+          "acc": [
+            "Pop Tart",
+            "Poptart",
+            "Pop-Tarts"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Die Ice Bucket Challenge sammelte Spenden gegen die Nervenkrankheit ___.",
+          "a": "ALS",
+          "acc": [
+            "Amyotrophe Lateralsklerose"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Das Wort „Meme“ erfand 1976 der britische ___ Richard Dawkins.",
+          "a": "Biologe",
+          "acc": [
+            "Evolutionsbiologe",
+            "Zoologe"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Das Foto zum „Distracted Boyfriend“-Meme ist eigentlich ein ___.",
+          "a": "Stockfoto",
+          "acc": [
+            "Stock-Foto",
+            "Stockbild",
+            "Archivfoto"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Der Kopf aus dem „Stonks“-Meme heißt im Internet „Meme ___“.",
+          "a": "Man",
+          "acc": [
+            "Mann"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Der „Rickroll“ ging 2007 auf dem Forum ___ los.",
+          "a": "4chan",
+          "acc": [
+            "4 chan",
+            "Fourchan"
+          ],
+          "set": "memes"
         }
       ],
       "img": "/assets/games/flunkern.webp"
@@ -2446,6 +4155,56 @@
             2,
             1
           ]
+        },
+        {
+          "q": "Sortiert die Silvester-Klassiker nach ihrem Alter, das älteste nach oben.",
+          "list": [
+            "„Auld Lang Syne“ (Gedicht)",
+            "„Dinner for One“ (Aufzeichnung)",
+            "„Happy New Year“ (ABBA)",
+            "„The Final Countdown“",
+            "„I Gotta Feeling“"
+          ],
+          "years": [
+            1788,
+            1963,
+            1980,
+            1986,
+            2009
+          ],
+          "start": [
+            3,
+            0,
+            4,
+            2,
+            1
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "Sortiert die Memes nach ihrem Alter, das älteste nach oben.",
+          "list": [
+            "Dancing Baby",
+            "Rickroll",
+            "Nyan Cat",
+            "Gangnam Style",
+            "Ice Bucket Challenge"
+          ],
+          "years": [
+            1996,
+            2007,
+            2011,
+            2012,
+            2014
+          ],
+          "start": [
+            3,
+            0,
+            4,
+            2,
+            1
+          ],
+          "set": "memes"
         }
       ],
       "img": "/assets/games/sort.webp",
@@ -2549,6 +4308,105 @@
             "Der Grinch"
           ],
           "a": 1
+        },
+        {
+          "q": "Woher hat Silvester seinen Namen?",
+          "o": [
+            "Vom lateinischen Wort für Wald",
+            "Von einem Kaiser",
+            "Von einem Papst",
+            "Von einem Feuerwerker"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "Wo feiern Menschen als Erste Neujahr?",
+          "o": [
+            "Neuseeland",
+            "Japan",
+            "Kiribati",
+            "Australien"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "Wer sagt in „Dinner for One“: „The same procedure as every year, James“?",
+          "o": [
+            "Miss Sophie",
+            "Mr. Pomeroy",
+            "Sir Toby",
+            "Admiral von Schneider"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "Was bedeutet beim Bleigießen ein Schiff?",
+          "o": [
+            "Eine Reise",
+            "Eine Hochzeit",
+            "Geldsegen",
+            "Einen Umzug"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "Wie viele Tage hat das Jahr 2027?",
+          "o": [
+            "366",
+            "364",
+            "365",
+            "367"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "Welche Hunderasse ist im „Doge“-Meme zu sehen?",
+          "o": [
+            "Husky",
+            "Shiba Inu",
+            "Corgi",
+            "Mops"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "Wo sitzt der Hund im Meme „This is fine“?",
+          "o": [
+            "In einer Badewanne",
+            "Auf einem Boot",
+            "In einem brennenden Zimmer",
+            "Im Schneesturm"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Welche Plattform wurde 2005 gegründet?",
+          "o": [
+            "TikTok",
+            "Instagram",
+            "YouTube",
+            "Facebook"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Wofür steht „GIF“?",
+          "o": [
+            "Graphics Interchange Format",
+            "Great Image File",
+            "Graphic Internet Frame",
+            "General Image Format"
+          ],
+          "a": 0,
+          "set": "memes"
         }
       ],
       "img": "/assets/games/plaetzchendose.webp"
