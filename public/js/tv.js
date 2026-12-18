@@ -8,7 +8,7 @@
   const region = document.getElementById('r-tv');
   let V = null, joinHost = '';
 
-  fetch('/info.json').then(r => r.json()).then(d => { joinHost = d.joinUrl.replace(/^https?:\/\//, ''); render(); }).catch(() => {});
+  fetch(SQ.withRoom('/info.json')).then(r => r.json()).then(d => { joinHost = d.joinUrl.replace(/^https?:\/\//, ''); render(); }).catch(() => {});
 
   function render() {
     if (!V) return;

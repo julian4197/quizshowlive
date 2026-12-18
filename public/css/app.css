@@ -299,6 +299,11 @@ body.page-home{min-height:100dvh;display:grid;place-items:center;padding:24px 16
 .home a.card .ic{font-size:28px;color:var(--accent)}
 .home a.card b{display:block;font-size:19px}
 .home a.card span{color:var(--muted);font-size:15px}
+.roombox{display:flex;flex-direction:column;gap:10px;padding:16px 20px;border-radius:var(--radius);border:1px dashed var(--line)}
+.roombox label b{display:block;font-size:17px}
+.roombox label span{color:var(--muted);font-size:14px}
+.roombox .row{display:flex;gap:10px}
+.roombox input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:18px;font-weight:800;padding:6px 12px}
 
 /* Auflösung kompakter, damit Karten und Punktestand nicht kollidieren */
 .tv-main.rev .puzzle{width:auto;height:36.25cqw;max-width:100%;flex:0 1 auto;min-height:18cqw}

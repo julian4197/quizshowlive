@@ -14,11 +14,11 @@
     document.getElementById('login').addEventListener('submit', e => { e.preventDefault(); const p = document.getElementById('pin').value.trim(); if (p) start(p); });
   }
   function layout() {
-    app.innerHTML = `<header class="top"><div class="brand">Showquiz</div><span class="spacer"></span><a href="/tv" target="_blank" rel="noopener">Fernseher öffnen</a><a href="/play?test=1" target="_blank" rel="noopener" id="testphone" title="Jeder Klick öffnet ein weiteres Test-Handy als eigenen Spieler">Test-Handy öffnen</a><button class="btn sm ghost" id="logout">Abmelden</button></header>
+    app.innerHTML = `<header class="top"><div class="brand">Showquiz</div><span class="spacer"></span>${SQ.ROOM ? `<span class="small muted" title="Diese Show läuft unabhängig von anderen Shows">Show-Code <b>${esc(SQ.ROOM)}</b></span>` : ''}<a href="${SQ.withRoom('/tv')}" target="_blank" rel="noopener">Fernseher öffnen</a><a href="${SQ.withRoom('/play?test=1')}" target="_blank" rel="noopener" id="testphone" title="Jeder Klick öffnet ein weiteres Test-Handy als eigenen Spieler">Test-Handy öffnen</a><button class="btn sm ghost" id="logout">Abmelden</button></header>
       <div class="v-gm"><div><h2 class="pane-h">Spielleiter</h2><div class="gm" id="r-gm"></div></div><div class="sticky"><h2 class="pane-h">Vorschau Fernseher</h2>${tvBox()}</div></div>`;
     // Probelauf allein: jeder Klick öffnet ein neues Test-Handy (/play?test=1, 2, 3 …), jedes ist ein eigener Spieler
     const tp = document.getElementById('testphone'); let tn = 1;
-    tp.addEventListener('click', () => { setTimeout(() => { tn++; tp.href = '/play?test=' + tn; tp.textContent = `Test-Handy ${tn} öffnen`; }, 0); });
+    tp.addEventListener('click', () => { setTimeout(() => { tn++; tp.href = SQ.withRoom('/play?test=' + tn); tp.textContent = `Test-Handy ${tn} öffnen`; }, 0); });
     rGm = document.getElementById('r-gm'); rTv = document.getElementById('r-tv'); SQ.resetTheme();
     fx.attach(document.getElementById('fx'));
     document.getElementById('logout').addEventListener('click', () => { store.del('sq-pin'); conn && conn.close(); conn = null; V = null; rGm = null; login(); });
@@ -203,7 +203,7 @@
       cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
       cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
       const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .84));
-      const res = await fetch('/upload', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-Pin': store.get('sq-pin') || '' }, body: blob });
+      const res = await fetch(SQ.withRoom('/upload'), { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-Pin': store.get('sq-pin') || '' }, body: blob });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || !d.url) throw new Error(d.error || 'Hochladen hat nicht geklappt');
       field.value = d.url; msg.textContent = 'Hochgeladen. Speichern nicht vergessen.';

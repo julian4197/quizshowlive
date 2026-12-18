@@ -66,6 +66,11 @@
   function syncClock(serverNow) { samples.push(serverNow - Date.now()); if (samples.length > 12) samples.shift(); offset = Math.max(...samples); }
   const now = () => Date.now() + offset;
 
+  /* ---------- Raum: mehrere Shows gleichzeitig ----------
+     ?r=CODE in der Adresse wählt die Show (gleiche Regel wie server/room.js). Ohne Code bleibt alles wie bisher. */
+  const ROOM = (() => { let r = ''; try { r = new URLSearchParams(location.search).get('r') || ''; } catch {} r = r.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24); return r === 'main' ? '' : r; })();
+  const withRoom = p => ROOM ? p + (p.includes('?') ? '&' : '?') + 'r=' + ROOM : p;
+
   /* ---------- Verbindung ---------- */
   // Eigene kleine WebSocket-Verbindung mit automatischem Wiederverbinden. Läuft gleich mit dem Node-Server und auf Cloudflare.
   function connect(auth, handlers) {
@@ -76,7 +81,7 @@
       if (!on && banner) { banner.remove(); banner = null; }
     };
     function open() {
-      const me = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+      const me = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + withRoom('/ws'));
       me.onopen = () => { if (ws !== me) return; tries = 0; everOpen = true; showOffline(false); me.send(JSON.stringify({ e: 'hello', d: auth })); };
       me.onmessage = ev => {
         if (ws !== me) return;
@@ -319,5 +324,5 @@
     return out;
   }
 
-  W.SQ = { resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, fitTV, fitWords, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, pixelCols, pixelate, GARLAND, tvBox, cues };
+  W.SQ = { ROOM, withRoom, resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, fitTV, fitWords, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, pixelCols, pixelate, GARLAND, tvBox, cues };
 })(window);

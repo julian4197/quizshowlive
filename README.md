@@ -30,6 +30,12 @@ Für Abwechslung merkt sich die Show, welche Runden schon liefen: „Neue Show�
 
 Unter „Welche Fragen?“ wählt der Spielleiter in der Lobby „Gemischt“ (Fragen zufällig) oder eins von 5 festen Fragen-Sets. Im Set spielt jedes Fragespiel seine 5 Runden (Malen, Emoji-Filme und Vormachen je 6, damit beide Teams gleich oft dran sind), die 5 Leichten eine Runde mit 1 Punkt pro richtiger Antwort. So lässt sich die Show fünfmal mit anderen Fragen spielen. Bei den Emoji-Filmen geht jedes Emoji der Handy-Tastatur, höchstens drei.
 
+### Mehrere Shows gleichzeitig
+
+Auf einem Server können beliebig viele Shows unabhängig voneinander laufen. Jede Show hat einen Show-Code, der hinten an die Adresse kommt: `/tv?r=stern`, `/gm?r=stern`, `/play?r=stern`. Auf der Startseite lässt sich der Code eintippen oder mit „Neue Show“ würfeln, die drei Links tragen ihn dann mit. QR-Code, Spielstand, Spieler und hochgeladene Bilder gehören jeweils nur zu dieser Show. Ohne Code läuft alles wie bisher in der normalen Show, alte Links funktionieren weiter. Die Spielleiter-PIN ist für alle Shows dieselbe.
+
+Lokal liegt der Spielstand der normalen Show weiter in `data/state.json`, jede weitere Show bekommt `data/rooms/<code>/`. Der lokale Server hält höchstens 50 Shows gleichzeitig (`MAX_ROOMS`). Auf Cloudflare ist jede Show ein eigenes Durable Object.
+
 ### Einstellungen
 
 | Variable | Bedeutung | Standard |
