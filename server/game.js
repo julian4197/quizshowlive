@@ -10,6 +10,11 @@ const TAP_MS = 10000;
 const QUICK_SECS = 20; // Standard-Zeit pro Frage bei den 5 Leichten (zum Eintippen)
 const MAX_SHAKES_PER_SEC = 12;
 const MAX_GAMES = 24;
+// Eigene Fragen-Sets: gespeicherte Abläufe mit Namen, in jeder Show (jedem Show-Code) wählbar
+const MAX_MYSETS = 40, MYSET_BYTES = 120000;
+// Einfache Ablage im Speicher (Tests, oder wenn der Server keine eigene mitgibt). Der Server teilt eine Ablage über alle Räume.
+function memSets(start) { const list = Array.isArray(start) ? start : [];
+  return { list: () => list, put(x) { const k = list.findIndex(y => y.id === x.id); if (k >= 0) list[k] = x; else list.push(x); }, del(id) { const k = list.findIndex(y => y.id === id); if (k >= 0) list.splice(k, 1); } }; }
 // Showlänge: geschätzte Minuten pro Runde (Frage) je Spieltyp, mit Zeit zum Reden, Raten und Auflösen.
 // Dazu pro Spiel Spielkarte und Wertung, pro Block die Pause mit Zwischenstand.
 const EST_MIN = { mc: 1.5, music: 1.5, tf: 1, quick: 6, reveal: 1.5, buzz: 1.5, draw: 2, act: 2, who: 3, estimate: 1.5, bluff: 3, sort: 2, stop10: 1.5, react: 1, search: 1.5, tap: 1.5, shake: 1.5, bet: 2.5, hunt: 4 };
@@ -121,12 +126,13 @@ function fresh(themeKey, mode) {
   return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
     taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [], draw: null, drawn: [], who: null, whoUsed: [],
-    bet: null, bluff: null, search: null, searchUsed: [], krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {}, qset: null };
+    bet: null, bluff: null, search: null, searchUsed: [], krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {}, qset: null, myset: null };
 }
 
 class Game {
-  constructor({ show, themes, state, now }) {
+  constructor({ show, themes, state, now, sets }) {
     this.show = show;
+    this.sets = sets || memSets();
     this.themes = themes;
     this.now = now || Date.now;
     const def = themes[show.theme] ? show.theme : Object.keys(themes)[0];
@@ -270,6 +276,7 @@ class Game {
     const seen = S.seen || (S.seen = {}), list = seen[id] || (seen[id] = []), k = itemKey(it);
     const at = list.indexOf(k); if (at >= 0) list.splice(at, 1); list.push(k); if (list.length > SEEN_MAX) list.splice(0, list.length - SEEN_MAX);
   }
+  mySet(id) { return this.sets.list().find(x => x.id === String(id || '')) || null; }
   lengths() {
     const J = this.joined().length;
     return (this.show.lengths || []).map(L => { const games = this.lineup(L.key); return { key: L.key, label: L.label, min: L.min || null, est: estimateMin(games, J), games: games.length }; });
@@ -768,7 +775,11 @@ class Game {
       v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: Math.min(g.rounds || g.items.length, g.items.length), ...this.look(g) }));
       v.melodies = Object.keys(MELODIES);
       // Showlänge: Auswahl und Schätzung für den aktuellen Ablauf
-      v.lengths = this.lengths(); v.length = S.length || null; v.qsets = this.qsets; v.qmodes = this.modes.map(m => ({ key: m.key, label: m.label || m.key, hint: m.hint || '', theme: m.theme || null })); v.estimate = S.phase === 'final' ? 0 : estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
+      v.lengths = this.lengths(); v.length = S.length || null; v.qsets = this.qsets;
+      // Eigene Fragen-Sets: Liste und welches gerade geladen ist (dirty: Ablauf seitdem geändert)
+      v.mysets = this.sets.list().map(x => ({ id: x.id, name: x.name, n: x.games.length, rounds: x.games.reduce((a, g) => a + (g.items || []).length, 0), at: x.at || 0 })).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      const mine = S.myset && this.mySet(S.myset);
+      v.myset = mine ? { id: mine.id, name: mine.name, dirty: JSON.stringify(mine.games) !== JSON.stringify(this.games) } : null; v.qmodes = this.modes.map(m => ({ key: m.key, label: m.label || m.key, hint: m.hint || '', theme: m.theme || null })); v.estimate = S.phase === 'final' ? 0 : estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
       v.ans = S.ans;
       v.live = S.live;
       if (S.hunt) v.hunt.code = this.huntCode(S.hunt.target);
@@ -1035,7 +1046,7 @@ const GM = {
   lineupLength(_, key) {
     if (this.S.phase !== 'lobby') return { error: 'Die Länge lässt sich nur vor dem Start ändern' };
     if (key !== 'alles' && !(this.show.lengths || []).some(x => x.key === String(key))) return { error: 'Unbekannte Länge' };
-    this.S.games = this.lineup(key); this.S.length = this.lengthKey(key);
+    this.S.games = this.lineup(key); this.S.length = this.lengthKey(key); this.S.myset = null;
   },
   // Fragen-Set wählen (null = gemischt wie bisher): baut den Ablauf für die gewählte Länge neu
   lineupSet(_, key) {
@@ -1046,7 +1057,7 @@ const GM = {
     const was = this.mode;
     if (m && m.theme && this.themes[m.theme]) this.S.theme = m.theme;
     else if (!m && was && was.theme === this.S.theme && this.themes[this.show.theme]) this.S.theme = this.show.theme;
-    this.S.qset = k; const len = this.S.length || this.show.defaultLength;
+    this.S.qset = k; this.S.myset = null; const len = this.S.length || this.show.defaultLength;
     this.S.games = this.lineup(len); this.S.length = this.lengthKey(len);
   },
   play() { if (this.S.phase !== 'intro') return { error: 'Erst die Spielkarte zeigen' }; this.S.i = 0; this.S.phase = 'play'; this.resetItem(); },
@@ -1154,8 +1165,8 @@ const GM = {
     // Ablauf, Baum-Codes, Showtitel der letzten Gewinner und der Krampus-Schalter bleiben
     // Abwechslung: Wurde die Show über eine Länge zusammengestellt, wird für die nächste Show neu gemischt (zuerst, was noch nicht lief).
     // Ein von Hand gebauter Ablauf bleibt, wie er ist.
-    const { games, huntSeed, title, noKrampus, seen, length, qset } = this.S;
-    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games, huntSeed, seen: seen || {}, length: length || null, qset: qset || null, ...(title ? { title } : {}), ...(noKrampus ? { noKrampus } : {}) };
+    const { games, huntSeed, title, noKrampus, seen, length, qset, myset } = this.S;
+    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games, huntSeed, seen: seen || {}, length: length || null, qset: qset || null, myset: myset || null, ...(title ? { title } : {}), ...(noKrampus ? { noKrampus } : {}) };
     if (length) this.S.games = this.lineup(length);
   },
   // ---------- Show zusammenstellen (nur vor dem Start) ----------
@@ -1196,7 +1207,66 @@ const GM = {
   },
   lineupDefault() {
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
-    this.S.games = this.lineup(this.show.defaultLength); this.S.length = this.lengthKey(this.show.defaultLength);
+    this.S.games = this.lineup(this.show.defaultLength); this.S.length = this.lengthKey(this.show.defaultLength); this.S.myset = null;
+  },
+  // ---------- Eigene Fragen-Sets ----------
+  // Speichern: der aktuelle Ablauf mit allen Fragen unter einem Namen. Mit id wird dieses Set überschrieben (Name bleibt, wenn keiner kommt).
+  mySetSave(_, arg) {
+    const list = this.sets.list(), id = arg && arg.id ? String(arg.id) : null, old = id ? this.mySet(id) : null;
+    if (id && !old) return { error: 'Dieses Set gibt es nicht mehr' };
+    const name = str(arg && arg.name, 40) || (old && old.name);
+    if (!name) return { error: 'Bitte einen Namen eingeben' };
+    if (!old && list.length >= MAX_MYSETS) return { error: `Höchstens ${MAX_MYSETS} eigene Sets, bitte erst eins löschen` };
+    if (list.some(x => x !== old && x.name.toLocaleLowerCase('de') === name.toLocaleLowerCase('de'))) return { error: `Ein Set „${name}“ gibt es schon` };
+    const set = { id: old ? old.id : uid(), name, games: clone(this.games), at: this.now() };
+    if (JSON.stringify(set).length > MYSET_BYTES) return { error: 'Das Set ist zu groß zum Speichern' };
+    this.sets.put(set); this.S.myset = set.id;
+    return { ok: true, id: set.id };
+  },
+  // Laden: der Ablauf wird durch das Set ersetzt. Länge und festes Fragen-Set gelten dann nicht mehr.
+  mySetLoad(_, id) {
+    if (this.S.phase !== 'lobby') return { error: 'Ein Set lässt sich nur vor dem Start laden' };
+    const set = this.mySet(id); if (!set) return { error: 'Dieses Set gibt es nicht mehr' };
+    Object.assign(this.S, { games: clone(set.games), length: null, qset: null, myset: set.id, g: 0 });
+  },
+  mySetRename(_, arg) {
+    const set = this.mySet(arg && arg.id); if (!set) return { error: 'Dieses Set gibt es nicht mehr' };
+    const name = str(arg.name, 40); if (!name) return { error: 'Bitte einen Namen eingeben' };
+    if (this.sets.list().some(x => x !== set && x.name.toLocaleLowerCase('de') === name.toLocaleLowerCase('de'))) return { error: `Ein Set „${name}“ gibt es schon` };
+    this.sets.put({ ...set, name });
+  },
+  mySetDelete(_, id) {
+    const set = this.mySet(id); if (!set) return { error: 'Dieses Set gibt es nicht mehr' };
+    this.sets.del(set.id); if (this.S.myset === set.id) this.S.myset = null;
+  },
+  // Herunterladen (Sicherung oder zum Weitergeben): nur der fragende Spielleiter bekommt das Set
+  mySetGet(_, id) {
+    const set = this.mySet(id); if (!set) return { error: 'Dieses Set gibt es nicht mehr' };
+    return { ok: true, silent: true, set: { format: 'showquiz-set', version: 1, name: set.name, games: clone(set.games) } };
+  },
+  // Datei wieder einlesen: jedes Spiel muss es im Inhaltspaket geben, die Fragen werden wie im Editor geprüft
+  mySetImport(_, arg) {
+    const src = arg && Array.isArray(arg.games) ? arg.games : null;
+    if (!src || !src.length) return { error: 'Keine Spiele in der Datei' };
+    if (src.length > MAX_GAMES) return { error: `Höchstens ${MAX_GAMES} Spiele` };
+    if (this.sets.list().length >= MAX_MYSETS) return { error: `Höchstens ${MAX_MYSETS} eigene Sets, bitte erst eins löschen` };
+    const games = [];
+    for (const [k, g] of src.entries()) {
+      const lib = g && this.library.find(x => x.id === baseId(g.id));
+      if (!lib || lib.type !== g.type) return { error: `Spiel ${k + 1}: unbekanntes Spiel` };
+      const items = cleanItems(lib.type, g.items); if (items.error) return { error: `${str(g.title, 40) || lib.title}: ${items.error}` };
+      const n = { ...clone(lib), id: /^[\w-]{1,60}$/.test(String(g.id)) && !games.some(x => x.id === g.id) ? g.id : lib.id + '-' + uid(), title: str(g.title, 40) || lib.title, rules: str(g.rules, 240) || lib.rules, items };
+      if (n.rules !== lib.rules) delete n.rulesSolo; else if (lib.rulesSolo) n.rulesSolo = lib.rulesSolo;
+      const block = str(g.block, 30); if (block) n.block = block; else delete n.block;
+      games.push(n);
+    }
+    // Gleicher Name schon vergeben: mit Nummer dahinter
+    const base = str(arg.name, 36) || 'Eigenes Set', taken = new Set(this.sets.list().map(x => x.name.toLocaleLowerCase('de')));
+    let name = base; for (let j = 2; taken.has(name.toLocaleLowerCase('de')); j++) name = `${base} (${j})`;
+    const set = { id: uid(), name, games, at: this.now() };
+    if (JSON.stringify(set).length > MYSET_BYTES) return { error: 'Das Set ist zu groß zum Speichern' };
+    this.sets.put(set);
+    return { ok: true, id: set.id, name };
   },
   // Fragen eines Spiels ansehen und bearbeiten. Laufende oder gespielte Spiele bleiben unangetastet.
   gameSave(_, arg) {
@@ -1235,7 +1305,7 @@ function cleanMedia(it, out, need) {
   return null;
 }
 const audioPath = v => { v = str(v, 300); return /^\/assets\/[\w\-/.]+\.(mp3|m4a|ogg|wav)$/.test(v) ? v : ''; };
-const imgPath = v => { v = str(v, 300); return /^\/assets\/[\w\-/.]+$/.test(v) || /^\/u\/[a-f0-9]{16,64}\.jpg$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; };
+const imgPath = v => { v = str(v, 300); return /^\/assets\/[\w\-/.]+$/.test(v) || /^\/u\/(?:[a-z0-9-]{1,24}\/)?[a-f0-9]{16,64}\.jpg$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; };
 function cleanItem(type, it, n) {
   it = it && typeof it === 'object' ? it : {};
   const lbl = `Runde ${n}`, out = {};
@@ -1332,4 +1402,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { Game, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
+module.exports = { Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };

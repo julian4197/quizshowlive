@@ -156,8 +156,19 @@ test('Mehrere Shows laufen gleichzeitig und unabhängig (?r=CODE)', async () => 
   assert.equal((await fetch(base + up.url)).status, 200);
   assert.equal((await fetch(base + up.url.replace('/stern1', ''))).status, 404, 'Bild liegt nicht im Hauptraum');
 
+  // Eigene Fragen-Sets gelten in jeder Show: in Show A speichern, in Show B laden
+  const saved = await emit(gmA, 'act', { type: 'mySetSave', arg: { name: 'Unser Set' } });
+  assert.ok(saved.ok);
+  assert.ok((await emit(gmB, 'act', { type: 'mySetLoad', arg: saved.id })).ok);
+  assert.equal(srv.room('tanne-2').game.S.myset, saved.id);
+  assert.equal(JSON.stringify(srv.room('tanne-2').game.games), JSON.stringify(srv.room('stern1').game.games));
+
   // Spielstand je Raum in eigenem Ordner
   await srv.close();
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'sets.json'), 'utf8'))[0].name, 'Unser Set');
+  const again = createServer({ port: port + 1, dataDir: dir, pin: '4242', quiet: true });
+  assert.equal(again.room('neu').game.view('gm').mysets[0].name, 'Unser Set', 'Sets überstehen einen Neustart');
+  await again.close();
   assert.ok(fs.existsSync(path.join(dir, 'rooms', 'stern1', 'state.json')));
   assert.ok(fs.existsSync(path.join(dir, 'rooms', 'tanne-2', 'state.json')));
   [gmA, gmB, gmMain, pa, pb, wrong].forEach(c => c.close());

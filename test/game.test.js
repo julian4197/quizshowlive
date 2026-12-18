@@ -1317,6 +1317,50 @@ test('Tannenbaum suchen: jedes Handy hat eigene Bäume, Pause zwischen zwei Bäu
   assert.ok(g.S.search && g.S.search.seed !== seed && g.S.search.target !== Se.target);
 });
 
+test('Eigene Fragen-Sets: speichern, benennen, laden, ändern, löschen, Datei', () => {
+  let t = 1_000_000;
+  const g = new Game({ show, themes, now: () => t });
+  const gm = (type, arg) => g.act('gm', null, type, arg);
+  // Ablauf anpassen und eigene Frage eintragen
+  gm('lineupSet', 2);
+  const k = g.games.findIndex(x => x.type === 'tf');
+  assert.ok(gm('gameSave', { k, items: [{ q: 'Unser Hund heißt Krümel.', a: true }] }).ok);
+  assert.ok(gm('mySetSave', { name: '' }).error, 'Name nötig');
+  const r = gm('mySetSave', { name: 'Omas Fragen' }); assert.ok(r.ok);
+  assert.ok(gm('mySetSave', { name: 'omas fragen' }).error, 'Name doppelt');
+  let v = g.view('gm');
+  assert.equal(v.mysets.length, 1); assert.equal(v.mysets[0].name, 'Omas Fragen');
+  assert.deepEqual(v.myset, { id: r.id, name: 'Omas Fragen', dirty: false });
+  // Anderes Set wählen, dann eigenes wieder laden: Fragen sind wieder da, Länge und Set gelten nicht mehr
+  gm('lineupSet', 3); assert.equal(g.view('gm').myset, null);
+  assert.ok(gm('mySetLoad', r.id).ok);
+  assert.equal(g.S.qset, null); assert.equal(g.S.length, null);
+  assert.equal(g.games[k].items[0].q, 'Unser Hund heißt Krümel.');
+  // Ändern zeigt „geändert“, Speichern überschreibt dasselbe Set
+  gm('lineupRemove', g.games.length - 1); assert.equal(g.view('gm').myset.dirty, true);
+  t += 5000; assert.ok(gm('mySetSave', { id: r.id }).ok);
+  v = g.view('gm'); assert.equal(v.mysets.length, 1); assert.equal(v.myset.dirty, false); assert.equal(v.mysets[0].at, t);
+  // Neue Show behält das geladene Set
+  gm('reset', { keepPlayers: true }); assert.equal(g.S.myset, r.id); assert.equal(g.games[k].items[0].q, 'Unser Hund heißt Krümel.');
+  // Umbenennen, Datei herunterladen und wieder einlesen
+  assert.ok(gm('mySetRename', { id: r.id, name: 'Familie 2026' }).ok);
+  const file = gm('mySetGet', r.id); assert.ok(file.silent); assert.equal(file.set.format, 'showquiz-set'); assert.equal(file.set.name, 'Familie 2026');
+  const imp = gm('mySetImport', JSON.parse(JSON.stringify(file.set))); assert.ok(imp.ok); assert.equal(imp.name, 'Familie 2026 (2)');
+  assert.equal(g.sets.list().find(x => x.id === imp.id).games[k].items[0].q, 'Unser Hund heißt Krümel.');
+  assert.ok(gm('mySetImport', { name: 'X', games: [{ id: 'gibtsnicht', type: 'tf', items: [] }] }).error);
+  assert.ok(gm('mySetImport', { name: 'X', games: [{ ...file.set.games[k], items: [{ q: '' }] }] }).error, 'Fragen werden geprüft');
+  // Laden nur in der Lobby, Löschen nimmt die Markierung weg
+  assert.ok(gm('mySetDelete', r.id).ok); assert.equal(g.S.myset, null); assert.equal(g.view('gm').mysets.length, 1);
+  g.join(null, 'Mia', 0); g.join(null, 'Ben', 1); gm('start');
+  assert.ok(gm('mySetLoad', imp.id).error);
+});
+
+test('Eigene Bilder aus anderen Shows (/u/CODE/…) gelten im Editor', () => {
+  const { cleanItems } = require('../server/game');
+  assert.equal(cleanItems('reveal', [{ img: '/u/stern1/0123456789abcdef0123.jpg', a: 'X' }])[0].img, '/u/stern1/0123456789abcdef0123.jpg');
+  assert.ok(cleanItems('reveal', [{ img: '/u/Stern 1/0123456789abcdef0123.jpg', a: 'X' }]).error);
+});
+
 test('Fragen-Modi Silvester und Memes: eigene Fragen für die bestehenden Spiele, eigenes Theme, Gemischt bleibt weihnachtlich', () => {
   const keys = show.modes.map(m => m.key);
   assert.deepEqual(keys, ['silvester', 'memes']);
