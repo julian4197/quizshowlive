@@ -12,6 +12,10 @@ const { Game } = gameModule;
 const { createHub } = hubModule;
 const { MAIN, roomCode, roomPath } = roomModule;
 const SHOWS = { weihnachten };
+// Eigene Fragen-Sets gelten in jeder Show: Sie liegen in einem eigenen Durable Object (Name '#sets', kein Show-Code kann so heißen),
+// je Set ein Eintrag. Jeder Raum hält eine Kopie der Liste und holt sie neu, wenn sich ein Gerät verbindet.
+const SETS_DO = '#sets';
+const setsStub = env => env.ROOM.get(env.ROOM.idFromName(SETS_DO));
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
@@ -23,7 +27,15 @@ export class Room extends DurableObject {
     ctx.blockConcurrencyWhile(async () => {
       const showId = env.SHOW && SHOWS[env.SHOW] ? env.SHOW : 'weihnachten';
       const saved = await ctx.storage.get('state');
-      this.game = new Game({ show: SHOWS[showId], themes, state: saved && saved.showId === showId ? saved.state : null });
+      this.setList = [];
+      this.setsAt = 0;
+      const lib = (method, body) => setsStub(env).fetch('https://sets/_sets', { method, body: JSON.stringify(body) }).catch(e => console.error('Fragen-Set nicht gespeichert:', e.message));
+      const sets = {
+        list: () => this.setList,
+        put: x => { const k = this.setList.findIndex(y => y.id === x.id); if (k >= 0) this.setList[k] = x; else this.setList.push(x); lib('PUT', x); },
+        del: id => { this.setList = this.setList.filter(y => y.id !== id); lib('DELETE', { id }); }
+      };
+      this.game = new Game({ show: SHOWS[showId], themes, sets, state: saved && saved.showId === showId ? saved.state : null });
       this.game.S.players.forEach(p => { p.online = false; });
       this.hub = createHub({
         game: this.game,
@@ -56,7 +68,22 @@ export class Room extends DurableObject {
       const b = await this.ctx.storage.get('img:' + m[1]);
       return b ? new Response(b, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=2592000, immutable' } }) : new Response('Bild nicht gefunden', { status: 404 });
     }
+    // Die Ablage der eigenen Fragen-Sets (nur im Durable Object '#sets', nur von anderen Räumen aus erreichbar)
+    if (url.pathname === '/_sets') {
+      if (request.method === 'GET') return Response.json([...(await this.ctx.storage.list({ prefix: 'set:' })).values()]);
+      const x = await request.json().catch(() => null);
+      if (!x || typeof x.id !== 'string' || !/^[a-f0-9]{8}$/.test(x.id)) return Response.json({ error: 'Ungültig' }, { status: 400 });
+      if (request.method === 'PUT' && x.name && Array.isArray(x.games)) await this.ctx.storage.put('set:' + x.id, x);
+      else if (request.method === 'DELETE') await this.ctx.storage.delete('set:' + x.id);
+      else return Response.json({ error: 'Ungültig' }, { status: 400 });
+      return Response.json({ ok: true });
+    }
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Erwartet WebSocket', { status: 426 });
+    // Eigene Fragen-Sets aus der gemeinsamen Ablage holen (höchstens alle paar Sekunden), damit ein Set aus einer anderen Show hier auftaucht
+    if (Date.now() - this.setsAt > 3000) {
+      try { const r = await setsStub(this.env).fetch('https://sets/_sets'); if (r.ok) { this.setList = await r.json(); this.setsAt = Date.now(); } }
+      catch (e) { console.error('Fragen-Sets nicht geladen:', e.message); }
+    }
     if (!this.env.GM_PIN) console.warn('GM_PIN ist nicht gesetzt: npx wrangler secret put GM_PIN');
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();

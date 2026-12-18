@@ -65,6 +65,26 @@
     if (type === 'blockSet') { const k = Number(arg), cur = (V.games[k] || {}).block || '';
       const name = prompt(cur ? 'Name des Blocks (leer lassen nimmt den Block weg):' : 'Ab diesem Spiel beginnt ein neuer Block. Davor zeigt der Fernseher den Zwischenstand. Name des Blocks:', cur || 'Neuer Block');
       if (name === null) return; const r = await conn.act('lineupBlock', { k, name }); if (r && r.error) showError(r.error); return; }
+    // Eigene Fragen-Sets
+    if (type === 'mySetNew' || type === 'mySetRename') { const old = type === 'mySetRename' && (V.mysets || []).find(x => x.id === arg);
+      const name = prompt(old ? 'Neuer Name für das Set:' : 'Wie soll das Set heißen? Gespeichert wird der ganze Ablauf mit allen Fragen.', old ? old.name : '');
+      if (name === null || !name.trim()) return;
+      const r = await conn.act(old ? 'mySetRename' : 'mySetSave', old ? { id: arg, name } : { name }); if (r && r.error) showError(r.error); return; }
+    if (type === 'mySetUpdate') { const r = await conn.act('mySetSave', { id: arg }); if (r && r.error) showError(r.error); return; }
+    if (type === 'mySetLoad') { const x = (V.mysets || []).find(y => y.id === arg);
+      if (!V.length && !(V.myset && !V.myset.dirty) && !confirm(`Ablauf durch das Set „${x ? x.name : ''}“ ersetzen? Nicht gespeicherte Änderungen am Ablauf gehen verloren.`)) return;
+      if (V.myset && V.myset.dirty && V.myset.id === arg && !confirm('Deine Änderungen seit dem letzten Speichern verwerfen und das Set neu laden?')) return; }
+    if (type === 'mySetDelete') { const x = (V.mysets || []).find(y => y.id === arg); if (!confirm(`Das Set „${x ? x.name : ''}“ löschen? Das gilt für alle Shows.`)) return; }
+    if (type === 'mySetExport') { const r = await conn.act('mySetGet', arg); if (!r || r.error) { showError(r ? r.error : 'Keine Verbindung'); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(r.set, null, 1)], { type: 'application/json' }));
+      a.download = (r.set.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'fragen-set') + '.showquiz.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return; }
+    if (type === 'mySetImport') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return;
+        if (f.size > 400000) { showError('Die Datei ist zu groß'); return; }
+        let d; try { d = JSON.parse(await f.text()); } catch { showError('Das ist keine Set-Datei'); return; }
+        if (!d || d.format !== 'showquiz-set' || !Array.isArray(d.games)) { showError('Das ist keine Set-Datei'); return; }
+        const r = await conn.act('mySetImport', { name: d.name, games: d.games }); if (r && r.error) showError(r.error); };
+      inp.click(); return; }
     if (type === 'liveToggle') { const w = L.liveWin || (L.liveWin = []), k = w.indexOf(arg); if (k < 0) w.push(arg); else w.splice(k, 1); render(); return; }
     if (type === 'lineupDefault' && !confirm('Ablauf auf die Standard-Show zurücksetzen? Eigene Änderungen am Ablauf und an Fragen gehen verloren.')) return;
     if (type === 'lineupSet' && !V.length && !confirm('Ablauf für dieses Fragen-Set neu zusammenstellen? Deine eigenen Änderungen am Ablauf gehen verloren.')) return;

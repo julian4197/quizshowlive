@@ -11,6 +11,7 @@ const QRCode = require('qrcode');
 const { Game } = require('./game');
 const { createHub } = require('./hub');
 const { createStore } = require('./store');
+const { createSetLib } = require('./sets');
 const { MAIN, roomCode, roomPath } = require('./room');
 
 const ROOT = path.join(__dirname, '..');
@@ -42,6 +43,8 @@ function createServer({ port = PORT, dataDir = DATA, showId = SHOW_ID, pin, quie
   // Der Hauptraum liegt wie bisher direkt in data/, weitere Räume unter data/rooms/<code>/.
   const MAX_ROOMS = Number(process.env.MAX_ROOMS) || 50;
   const rooms = new Map();
+  // Eigene Fragen-Sets gelten in jeder Show, darum eine gemeinsame Ablage (data/sets.json)
+  const sets = createSetLib(path.join(dataDir, 'sets.json'));
   const roomDir = room => room === MAIN ? dataDir : path.join(dataDir, 'rooms', room);
   function getRoom(room) {
     let R = rooms.get(room);
@@ -49,7 +52,7 @@ function createServer({ port = PORT, dataDir = DATA, showId = SHOW_ID, pin, quie
     if (rooms.size >= MAX_ROOMS) return null;
     const store = createStore(path.join(roomDir(room), 'state.json'));
     const saved = store.load();
-    const game = new Game({ show, themes, state: saved && saved.showId === showId ? saved.state : null });
+    const game = new Game({ show, themes, sets, state: saved && saved.showId === showId ? saved.state : null });
     game.S.players.forEach(p => { p.online = false; });
     const hub = createHub({ game, pin: PIN, joinUrl: () => joinUrl(room), save: state => store.save({ showId, state }) });
     R = { room, game, hub, store };
@@ -118,7 +121,7 @@ function createServer({ port = PORT, dataDir = DATA, showId = SHOW_ID, pin, quie
         res();
       }));
     },
-    close() { clearInterval(ping); rooms.forEach(R => R.store.flush()); wss.clients.forEach(ws => ws.terminate()); wss.close(); return new Promise(r => server.close(() => r())); }
+    close() { clearInterval(ping); rooms.forEach(R => R.store.flush()); sets.flush(); wss.clients.forEach(ws => ws.terminate()); wss.close(); return new Promise(r => server.close(() => r())); }
   };
 }
 

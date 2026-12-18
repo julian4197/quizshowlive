@@ -751,3 +751,12 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .forest.phf{width:100%;aspect-ratio:1/1;max-height:62vh;margin:0 auto;touch-action:manipulation}
 .srch-hint{margin:0;text-align:center}
 @media (prefers-reduced-motion: reduce){.srch-found li{animation:none}}
+/* Eigene Fragen-Sets im Spielleiter */
+.myset-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.myset-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+.myset-list li.on{border-color:var(--accent);background:var(--surface2)}
+.myset-list b{overflow-wrap:anywhere}
+.myset-list .typ{color:var(--muted);font-size:13px;display:block}
+.myset-list .tools{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.myset-cur{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--accent);font-size:14px}
+@media (max-width:480px){.myset-list li{grid-template-columns:1fr}.myset-list .tools{justify-content:flex-start}}
