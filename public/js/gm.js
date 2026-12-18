@@ -122,7 +122,7 @@
   const ED = { k: -1, type: '', items: [] };
   const blank = {
     mc: () => ({ q: '', o: ['', '', '', ''], a: 0 }), music: () => ({ yt: '', start: 0, end: 20, o: ['', '', '', ''], a: 0 }), tf: () => ({ q: '', a: true }),
-    buzz: () => ({ q: '', a: '' }), reveal: () => ({ img: '', a: '', mode: 'tiles' }), estimate: () => ({ q: '', a: '', unit: '' }),
+    buzz: () => ({ q: '', a: '' }), reveal: () => ({ img: '', a: '', mode: 'tiles' }), estimate: () => ({ q: '', a: '', unit: '' }), trend: () => ({ q: '', unit: '', x: '', y: '', show: '', src: '' }),
     sort: () => ({ q: '', list: ['', '', '', '', ''], years: ['', '', '', '', ''] }), live: () => ({ unit: 'Punkte', seconds: 60 }),
     hunt: () => ({ trees: 60, perPoint: 3, max: 60, perStar: 10 }), draw: () => ({ a: '', secs: 60 }), who: () => ({ q: '' }),
     act: () => ({ how: 'mime', a: '', hint: '', secs: 60 }), bet: () => ({ q: '', o: ['', '', '', ''], a: 0 }), bluff: () => ({ q: '', a: '', acc: '' }),
@@ -146,6 +146,11 @@
     if (type === 'tf') return area('q', x.q, 'Behauptung') + sel('a', String(!!x.a), 'Stimmt das?', [['true', 'Wahr'], ['false', 'Gelogen']]);
     if (type === 'buzz') return area('q', x.q, 'Frage') + inp('a', x.a, 'Lösung (nur du siehst sie)', 'maxlength="80"');
     if (type === 'reveal') return `<div class="ef eupl"><span>Bild</span><div class="row">${x.img ? `<img class="ethumb" src="${esc(x.img)}" alt="">` : ''}<input data-f="img" value="${esc(x.img ?? '')}" list="ed-imgs" placeholder="Bild hochladen oder https://… einfügen"><label class="btn sm">${ic('plus')} Hochladen<input type="file" accept="image/*" data-upload hidden></label></div><small class="muted" data-upmsg></small></div>` + inp('a', x.a, 'Lösung', 'maxlength="80"') + sel('mode', x.mode === 'pixel' ? 'pixel' : 'tiles', 'Aufdecken', [['tiles', 'Kacheln verschwinden'], ['pixel', 'Pixel werden feiner']]);
+    if (type === 'trend') { const j = v => Array.isArray(v) ? v.join('; ') : (v ?? '');
+      return area('q', x.q, 'Was zeigt die Kurve? (z. B. Spotify-Streams von „Last Christmas“ pro Woche)') + `<div class="eopts">${inp('unit', x.unit, 'Einheit der y-Achse', 'maxlength="40" placeholder="z. B. Mio. Streams"')}${inp('show', x.show, 'So viele Werte sind am Anfang zu sehen', 'inputmode="numeric" placeholder="z. B. 5"')}</div>`
+        + area('x', j(x.x), 'Beschriftungen der x-Achse, mit ; getrennt (z. B. Jan; Feb; Mär)', 600) + area('y', j(x.y), 'Echte Werte in derselben Reihenfolge, mit ; getrennt', 600)
+        + `<div class="eopts">${inp('min', x.min, 'Achse von (optional)', 'inputmode="decimal" placeholder="0"')}${inp('max', x.max, 'Achse bis (optional)', 'inputmode="decimal" placeholder="automatisch"')}${sel('invert', x.invert ? 'true' : '', 'Richtung', [['', 'Große Werte oben'], ['true', 'Platz 1 oben (Charts)']])}</div>`
+        + inp('src', x.src, 'Quelle (steht bei der Auflösung)', 'maxlength="120"'); }
     if (type === 'estimate') return area('q', x.q, 'Frage') + `<div class="eopts">${inp('a', x.a, 'Richtige Zahl', 'inputmode="decimal"')}${inp('unit', x.unit, 'Einheit', 'placeholder="optional" maxlength="16"')}</div>`;
     if (type === 'sort') { const n = Math.max(5, (x.list || []).length);
       return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`

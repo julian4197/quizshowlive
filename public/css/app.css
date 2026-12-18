@@ -760,3 +760,46 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .myset-list .tools{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .myset-cur{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--accent);font-size:14px}
 @media (max-width:480px){.myset-list li{grid-template-columns:1fr}.myset-list .tools{justify-content:flex-start}}
+
+/* Statistik raten: Kurve auf Fernseher und Handy */
+.tv-main.trend{gap:1.2cqw}
+.tv .q.tq{font-size:3cqw;max-width:88cqw}
+.tgbox{width:min(76cqw,100%);padding:1cqw 1.4cqw .4cqw;border-radius:var(--radius);background:color-mix(in srgb, var(--surface) 86%, transparent);border:1px solid var(--line)}
+.tg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--font-body)}
+.tg-grid{stroke:var(--line);stroke-width:2}
+.tg-yl,.tg-xl{fill:var(--muted);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.tg-unit{fill:var(--muted);font-size:24px;font-weight:700}
+.tg-hid{fill:color-mix(in srgb, var(--text) 6%, transparent)}
+.tg-cut{stroke:var(--muted);stroke-width:3;stroke-dasharray:10 9}
+.tg-known{fill:none;stroke:var(--text);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.tg-dot{fill:var(--bg);stroke:var(--text);stroke-width:5}
+.tg-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tg-line.win{filter:drop-shadow(0 0 6px color-mix(in srgb, var(--text) 40%, transparent))}
+.tg-real{fill:none;stroke:var(--text);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:tgdraw 2.4s .4s var(--ease) forwards;filter:drop-shadow(0 0 8px color-mix(in srgb, var(--bg) 90%, transparent))}
+.tg-end,.tg-endl{opacity:0;animation:tgfade .5s 2.6s forwards}
+.tg-end{fill:var(--accent);stroke:var(--text);stroke-width:4}
+.tg-endl{fill:var(--text);font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--bg);stroke-width:8px}
+@keyframes tgdraw{to{stroke-dashoffset:0}}
+@keyframes tgfade{to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.tg-real{animation:none;stroke-dashoffset:0}.tg-end,.tg-endl{animation:none;opacity:1}}
+.tsrc{opacity:.85}
+.tg-draft{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.tg-dd{fill:var(--accent);stroke:var(--bg);stroke-width:3}
+.tgpad{border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);padding:8px 6px 2px}
+.tgpad .tg{touch-action:none;user-select:none;-webkit-user-select:none}
+.tg.ph .tg-yl,.tg.ph .tg-xl{font-size:34px}
+.tg.ph .tg-unit{font-size:30px}
+.trv{display:grid;grid-template-columns:minmax(0,1fr) 25cqw;gap:2cqw;align-items:center;width:min(92cqw,100%)}
+.trv .tgbox{width:auto;padding-right:5.5cqw}
+.trside{display:flex;flex-direction:column;gap:1cqw;align-items:stretch;text-align:left}
+.trside .sol{font-size:1.8cqw}
+.estl.trl{width:100%}
+.estl.trl li{font-size:1.35cqw}
+.estl.trl li.more{justify-content:center;color:var(--muted)}
+.estl.trl li.more::before{content:none}
+.tg-name{font-size:24px;font-weight:800;paint-order:stroke;stroke:var(--bg);stroke-width:6px;opacity:0;animation:tgfade .5s 2.6s forwards}
+.tg-name.win{font-size:28px}
+@media (prefers-reduced-motion: reduce){.tg-name{animation:none;opacity:1}}
+.trside .sol small{display:block;font-size:1.3cqw;font-weight:700;color:var(--muted)}
+.trside .tsrc,.trside .trh{font-size:1.15cqw;max-width:none}
+.estl.trl li b{flex:1 1 auto}

@@ -25,7 +25,7 @@ const start = g => { g.act('gm', null, 'start'); if (g.S.phase === 'break') g.ac
 const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
 test('Inhalte sind vollständig', () => {
-  assert.equal(show.games.length, 17);
+  assert.equal(show.games.length, 18);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
   for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt) || (it.audio && fs.existsSync(path.join(ROOT, 'public', it.audio))), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
@@ -120,6 +120,38 @@ test('Schätzen: näher dran gewinnt, Komma wird verstanden', () => {
   g.act('player', b.id, 'est', 1990);
   g.act('gm', null, 'reveal');
   assert.deepEqual(g.S.res.inc, [1, 0]);
+});
+
+test('Statistik raten: Handys sehen nur den Anfang, wer näher an der echten Kurve liegt, gewinnt', () => {
+  const { trendRange, cleanItems } = require('../server/game');
+  const { g, a, b } = setup();
+  const it = { q: 'Testkurve', unit: 'Stück', x: ['A', 'B', 'C', 'D', 'E', 'F'], y: [10, 20, 30, 40, 50, 100], show: 3 };
+  g.games.find(x => x.type === 'trend').items = [it];
+  toGame(g, 'trend');
+  for (const role of ['tv', 'player']) { const v = g.view(role, a.id), c = v.games[v.g].items[0];
+    assert.deepEqual(c.y, [10, 20, 30], role + ' sieht nur den Anfang'); assert.equal(c.lo, 0); assert.ok(c.hi >= 100, 'Achse reicht über den Höchstwert'); }
+  assert.ok(g.act('player', a.id, 'trend', [40, 50]).error, 'zu wenige Werte');
+  assert.ok(g.act('player', a.id, 'trend', [40, 'x', 60]).error, 'keine Zahl');
+  assert.ok(!g.act('player', a.id, 'trend', [40, 50, 90]).error);
+  assert.ok(!g.act('player', b.id, 'trend', [30, 30, 9999]).error);
+  assert.equal(g.S.ans[b.id][2], trendRange(it).hi, 'auf die Achse begrenzt');
+  assert.ok(g.act('player', a.id, 'trend', [1, 2, 3]).error, 'nur einmal');
+  g.act('gm', null, 'reveal');
+  assert.deepEqual(g.S.res.inc, [1, 0]);
+  assert.ok(g.S.res.players[a.id].ok && !g.S.res.players[b.id].ok);
+  assert.match(g.S.res.players[a.id].text, /Ø 3,3 daneben/);
+  assert.match(g.S.res.answer, /^Mia/);
+  const v = g.view('player', b.id); assert.deepEqual(v.games[v.g].items[0].y, it.y, 'bei der Auflösung die ganze Kurve');
+  // Eigene Kurven im Editor: Werte mit ; getrennt, zu sehen höchstens n-2 Werte
+  const ok = cleanItems('trend', [{ q: 'Q', x: 'a; b; c; d; e', y: '1; 2,5; 3; 4; 5', show: 2, invert: 'true' }]);
+  assert.deepEqual(ok[0].y, [1, 2.5, 3, 4, 5]); assert.equal(ok[0].invert, true);
+  assert.ok(cleanItems('trend', [{ q: 'Q', x: 'a;b;c;d', y: '1;2;3;4', show: 3 }]).error);
+  assert.ok(cleanItems('trend', [{ q: 'Q', x: 'a;b;c;d', y: '1;2;x;4', show: 2 }]).error);
+  // Alle mitgelieferten Kurven sind gültig, und jeder Modus hat eigene
+  const lib = show.games.find(x => x.id === 'statistik');
+  for (const x of lib.items) { const c = cleanItems('trend', [x]); assert.ok(!c.error, x.q + ': ' + c.error); assert.ok(x.src, x.q + ' ohne Quelle'); assert.ok(trendRange(x).hi >= Math.max(...x.y), x.q); }
+  for (const m of show.modes) assert.ok(lib.items.filter(x => x.set === m.key).length >= 3, m.key);
+  assert.ok(lib.items.filter(x => !x.set).length >= 3);
 });
 
 test('Stopp bei 10: Handy-Zeit zählt, unplausible Werte ersetzt der Server', () => {

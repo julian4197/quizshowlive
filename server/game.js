@@ -2,7 +2,7 @@
 // Spiellogik: reine Zustandsmaschine ohne Netzwerk. Der Server ruft act() auf und verteilt danach view() an alle Rollen.
 const crypto = require('crypto');
 
-const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react'];
+const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react', 'trend'];
 const PUSH_TYPES = ['tap', 'shake'];
 const BUZZ_TYPES = ['buzz', 'reveal', 'draw', 'act'];
 const REVEAL_MS = 24000;
@@ -17,7 +17,7 @@ function memSets(start) { const list = Array.isArray(start) ? start : [];
   return { list: () => list, put(x) { const k = list.findIndex(y => y.id === x.id); if (k >= 0) list[k] = x; else list.push(x); }, del(id) { const k = list.findIndex(y => y.id === id); if (k >= 0) list.splice(k, 1); } }; }
 // Showlänge: geschätzte Minuten pro Runde (Frage) je Spieltyp, mit Zeit zum Reden, Raten und Auflösen.
 // Dazu pro Spiel Spielkarte und Wertung, pro Block die Pause mit Zwischenstand.
-const EST_MIN = { mc: 1.5, music: 1.5, tf: 1, quick: 6, reveal: 1.5, buzz: 1.5, draw: 2, act: 2, who: 3, estimate: 1.5, bluff: 3, sort: 2, stop10: 1.5, react: 1, search: 1.5, tap: 1.5, shake: 1.5, bet: 2.5, hunt: 4 };
+const EST_MIN = { mc: 1.5, music: 1.5, tf: 1, quick: 6, reveal: 1.5, buzz: 1.5, draw: 2, act: 2, who: 3, estimate: 1.5, bluff: 3, sort: 2, stop10: 1.5, react: 1, search: 1.5, tap: 1.5, shake: 1.5, bet: 2.5, hunt: 4, trend: 1.5 };
 const EST_GAME = 1.5, EST_BREAK = 2.5;
 function estimateMin(games, players) {
   let m = 0;
@@ -39,7 +39,7 @@ const STAR_SECS = 10;
 // Krampus-Joker: wer hinten liegt, macht dem führenden Team einmal pro Block ein Spiel schwerer
 // (Ofenhandschuhe gab es früher auch, sie sind raus: es zählt nur, was auf dem Handy passiert)
 const KRAMPUS = { mirror: 'Spiegelschrift', hop: 'Hüpfende Knöpfe' };
-const MIRROR_TYPES = ['mc', 'music', 'tf', 'estimate', 'sort', 'quick', 'who', 'bluff', 'bet'];
+const MIRROR_TYPES = ['mc', 'music', 'tf', 'estimate', 'sort', 'quick', 'who', 'bluff', 'bet', 'trend'];
 const HOP_TYPES = ['mc', 'music', 'tf', 'quick', 'who', 'bluff', 'bet'];
 const krampusKinds = type => !type || type === 'hunt' ? [] : [...(MIRROR_TYPES.includes(type) ? ['mirror'] : []), ...(HOP_TYPES.includes(type) ? ['hop'] : [])];
 const TAP_GRACE_MS = 800;
@@ -104,6 +104,21 @@ function cleanDrawing(v) {
   for (const s of v) { if (!Array.isArray(s) || s.length < 2 || s.length % 2) return null; total += s.length; if (total > 12000) return null;
     const pts = s.map(n => Math.max(0, Math.min(200, Math.round(Number(n) || 0)))); out.push(pts); }
   return out;
+}
+// Statistik raten: Wertebereich der Achse (lo unten, hi oben; bei Platzierungen ist 1 oben, siehe invert).
+// Die Achse reicht immer bis über den echten Höchstwert, sonst ließe sich der Verlauf gar nicht zeichnen.
+const niceUp = v => { if (!(v > 0)) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return [1, 1.2, 1.6, 2, 2.4, 3.2, 4, 4.8, 6, 8, 10].find(x => x >= f - 1e-9) * e; };
+function trendRange(it) {
+  const ys = (it.y || []).map(Number).filter(Number.isFinite), lo = Number.isFinite(Number(it.min)) && it.min !== '' && it.min !== null && it.min !== undefined ? Number(it.min) : 0;
+  const top = ys.length ? Math.max(...ys) : 1, hi = Number(it.max) > lo && Number(it.max) >= top ? Number(it.max) : niceUp(lo + (top - lo) * 1.15) ;
+  return { lo, hi: hi > lo ? hi : lo + 1 };
+}
+// Wie gut passt eine gezeichnete Linie? Mittlere Abweichung über alle verdeckten Punkte und daraus Treffer in Prozent
+// (100 % = genau getroffen, 0 % = im Schnitt um die halbe Achse daneben)
+function trendScore(it, guess) {
+  const k = it.show, ys = it.y.slice(k), { lo, hi } = trendRange(it);
+  const miss = ys.reduce((a, y, j) => a + Math.abs((guess[j] ?? lo) - y), 0) / (ys.length || 1);
+  return { miss, hit: Math.max(0, Math.round(100 * (1 - 2 * miss / (hi - lo)))) };
 }
 const num = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : NaN; };
 // Emojis zählen so, wie man sie sieht (ein Familien-Emoji ist eins). Buchstaben und Ziffern sind tabu, sonst wäre es keine Emoji-Runde.
@@ -649,6 +664,16 @@ class Game {
       const W = F.filter(x => x.ms === best).map(x => this.player(x.id)).filter(Boolean);
       res.answer = W.length ? `${W.map(p => p.name).join(', ')} · ${sec(best)}` : 'niemand';
       res.target = Se.target || null;
+    } else if (g.type === 'trend') {
+      // Statistik raten: wer mit der gezeichneten Linie im Schnitt am nächsten an der echten liegt, gewinnt die Runde
+      const sc = {}; PLs.forEach(p => { const v = S.ans[p.id]; if (Array.isArray(v)) sc[p.id] = trendScore(it, v); });
+      const vals = Object.values(sc).map(x => x.miss), best = vals.length ? Math.min(...vals) : null, dec = Number(it.dec) || 0;
+      const f = x => fmt(Math.round(x * Math.pow(10, dec + 1)) / Math.pow(10, dec + 1));
+      PLs.forEach(p => { const x = sc[p.id];
+        mark(p, !!x && x.miss === best, x ? `Ø ${f(x.miss)} daneben · ${x.hit} % Treffer` : 'nicht gezeichnet');
+        if (x) Object.assign(res.players[p.id], { line: S.ans[p.id], miss: x.miss, hit: x.hit }); });
+      const W = best === null ? [] : PLs.filter(p => sc[p.id] && sc[p.id].miss === best);
+      res.answer = W.length ? `${W.map(p => p.name).join(', ')} · Ø ${f(best)} ${it.unit || ''} daneben`.replace(/\s+$/, '').replace('  ', ' ') : 'Niemand hat gezeichnet';
     } else if (g.type === 'react') {
       const ok = PLs.map(p => S.ans[p.id]).filter(v => typeof v === 'number' && v >= 0), best = ok.length ? Math.min(...ok) : null;
       PLs.forEach(p => { const v = S.ans[p.id];
@@ -727,6 +752,8 @@ class Game {
     if (cur) out.items = g.items.map(it => {
       // a, b, acc: Lösungen (b ist beim Lieder-Mix die Melodie, acc die erlaubten Schreibweisen beim Flunkern)
       const c = { ...it }; delete c.a; delete c.b; delete c.acc; delete c.years;
+      // Statistik raten: nur der bekannte Anfang der Kurve, dazu der Wertebereich der Achse
+      if (g.type === 'trend' && Array.isArray(it.y)) { Object.assign(c, trendRange(it)); c.y = it.y.slice(0, it.show); }
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
       // start/end sind bei YouTube die Ausschnittzeiten (geheim), beim Zeitstrahl aber die Startreihenfolge (brauchen die Handys)
       if (role === 'player') { delete c.img; delete c.melody; if (g.type !== 'sort') { delete c.start; delete c.end; } delete c.yt; }
@@ -771,7 +798,7 @@ class Game {
     // Pause vor einem Block mit Baum-Jagd: schon mal zeigen, wer wie lange warten müsste
     if (S.phase === 'break') { for (let k = S.g; k < this.games.length && (k === S.g || !this.blockAt(k)); k++) if (this.games[k].type === 'hunt') { v.huntPreview = this.huntDelays(this.games[k].items[0] || {}); break; } }
     if (role === 'gm') {
-      v.games = this.games.map(g => ({ ...g, n: g.items.length, ...this.look(g) }));
+      v.games = this.games.map(g => ({ ...g, n: g.items.length, ...this.look(g), ...(g.type === 'trend' ? { items: g.items.map(it => ({ ...it, ...trendRange(it) })) } : {}) }));
       v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: Math.min(g.rounds || g.items.length, g.items.length), ...this.look(g) }));
       v.melodies = Object.keys(MELODIES);
       // Showlänge: Auswahl und Schätzung für den aktuellen Ablauf
@@ -791,7 +818,7 @@ class Game {
       if (this.games.some(g => g.type === 'hunt')) v.huntList = Array.from({ length: this.huntTrees() }, (_, k) => [k + 1, this.huntCode(k + 1)]);
     } else {
       v.games = this.games.map((g, k) => this.publicGame(g, k, role));
-      if (S.phase === 'reveal' || S.phase === 'result' || S.phase === 'final') v.games[S.g] = { ...v.games[S.g], items: this.games[S.g].items.map(it => { const c = { ...it }; if (role === 'player') delete c.img; return c; }) };
+      if (S.phase === 'reveal' || S.phase === 'result' || S.phase === 'final') v.games[S.g] = { ...v.games[S.g], items: this.games[S.g].items.map(it => { const c = { ...it }; if (role === 'player') delete c.img; if (this.games[S.g].type === 'trend') Object.assign(c, trendRange(it)); return c; }) };
       if (role === 'player') { v.me = pid; v.myAns = S.ans[pid];
         // Nur der Maler sieht den Begriff, nur der Autor weiß, dass es seine Antwort ist
         if (S.draw && S.draw.painter === pid && S.phase === 'play') { v.draw.word = this.item.a; if (this.item.b) v.draw.word2 = this.item.b; }
@@ -814,6 +841,11 @@ class Game {
 const PL = {
   mc(pid, v) { const it = this.item; v = Number(v); if (!Number.isInteger(v) || v < 0 || v >= (it.o || []).length) return { error: 'Ungültige Antwort' }; return this.answer(pid, v); },
   tf(pid, v) { return this.game.type === 'tf' ? this.answer(pid, v === true || v === 1 || v === '1') : { error: 'Falsches Spiel' }; },
+  // Statistik raten: die gezeichneten Werte für alle verdeckten Punkte, auf den Achsenbereich begrenzt
+  trend(pid, v) { if (this.game.type !== 'trend') return { error: 'Falsches Spiel' }; const it = this.item, n = it.y.length - it.show, { lo, hi } = trendRange(it);
+    if (!Array.isArray(v) || v.length !== n) return { error: 'Bitte die ganze Kurve zeichnen' };
+    v = v.map(num); if (v.some(isNaN)) return { error: 'Ungültige Kurve' };
+    return this.answer(pid, v.map(x => Math.round(Math.max(lo, Math.min(hi, x)) * 1000) / 1000)); },
   est(pid, v) { if (this.game.type !== 'estimate') return { error: 'Falsches Spiel' }; v = num(v); if (isNaN(v)) return { error: 'Bitte eine Zahl eingeben' }; return this.answer(pid, v); },
   stop(pid, v) {
     if (this.game.type !== 'stop10') return { error: 'Falsches Spiel' };
@@ -1327,6 +1359,20 @@ function cleanItem(type, it, n) {
   } else if (type === 'estimate') {
     out.q = str(it.q, 200); out.a = num(it.a); out.unit = str(it.unit, 16);
     const e = need(out.q, 'Frage fehlt') || need(!isNaN(out.a), 'Lösung muss eine Zahl sein'); if (e) return e;
+  } else if (type === 'trend') {
+    // Statistik raten: Beschriftungen der x-Achse, echte Werte, wie viele Punkte am Anfang zu sehen sind
+    out.q = str(it.q, 200); out.unit = str(it.unit, 40);
+    const xs = (Array.isArray(it.x) ? it.x : String(it.x ?? '').split(/[;\n]/)).map(x => str(x, 16));
+    const ys = (Array.isArray(it.y) ? it.y : String(it.y ?? '').split(/[;\n]/)).map(num);
+    const n = Math.min(xs.length, ys.length);
+    let e = need(out.q, 'Frage fehlt') || need(n >= 4 && n <= 40, '4 bis 40 Werte mit Beschriftung') || need(ys.slice(0, n).every(y => !isNaN(y)), 'jeder Wert muss eine Zahl sein'); if (e) return e;
+    out.x = xs.slice(0, n); out.y = ys.slice(0, n);
+    const k = Math.round(num(it.show)); out.show = isNaN(k) ? Math.ceil(n / 2) : k;
+    e = need(out.show >= 2 && out.show <= n - 2, `zu sehen: 2 bis ${n - 2} Werte`); if (e) return e;
+    const src = str(it.src, 120); if (src) out.src = src;
+    for (const f of ['min', 'max', 'dec']) { const v = num(it[f]); if (!isNaN(v) && String(it[f] ?? '').trim() !== '') out[f] = v; }
+    if (out.max !== undefined && !(out.max > (out.min || 0) && out.max >= Math.max(...out.y))) delete out.max;
+    if (it.invert === true || it.invert === 'true' || it.invert === '1') out.invert = true;
   } else if (type === 'sort') {
     out.q = str(it.q, 200);
     const rows = (Array.isArray(it.list) ? it.list : []).map((x, k) => ({ s: str(x, 60), y: num((it.years || [])[k]) })).filter(r => r.s);
@@ -1402,4 +1448,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
+module.exports = { trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };

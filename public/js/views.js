@@ -2,10 +2,10 @@
 (function (W) {
   'use strict';
   const { ic, esc, fmt, pts, now } = W.SQ;
-  const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react'];
+  const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react', 'trend'];
   const PUSH_TYPES = ['tap', 'shake'];
   const BUZZ_TYPES = ['buzz', 'reveal', 'draw', 'act'];
-  const TYPE_NAMES = {act:'Vormachen',bet:'Plätzchen setzen',bluff:'Flunkern',draw:'Montagsmaler',who:'Wer war\'s?',hunt:'Baum-Jagd',music:'Musik erraten',reveal:'Bilderrätsel',mc:'Multiple Choice',tf:'Wahr oder gelogen',buzz:'Buzzer-Frage',estimate:'Schätzfrage',stop10:'Stopp bei 10',sort:'Zeitstrahl',tap:'Schnell-Tippen',live:'Live-Aufgabe',quick:'Schnellrunde',react:'Reaktion',search:'Tannenbaum suchen',shake:'Schütteln'};
+  const TYPE_NAMES = {act:'Vormachen',bet:'Plätzchen setzen',bluff:'Flunkern',draw:'Montagsmaler',who:'Wer war\'s?',hunt:'Baum-Jagd',music:'Musik erraten',reveal:'Bilderrätsel',mc:'Multiple Choice',tf:'Wahr oder gelogen',buzz:'Buzzer-Frage',estimate:'Schätzfrage',stop10:'Stopp bei 10',sort:'Zeitstrahl',tap:'Schnell-Tippen',live:'Live-Aufgabe',quick:'Schnellrunde',react:'Reaktion',search:'Tannenbaum suchen',shake:'Schütteln',trend:'Statistik raten'};
   const PHASES = {break:'Pause',lobby:'Lobby',intro:'Spielkarte',play:'Spielphase',reveal:'Auflösung',result:'Wertung',final:'Finale'};
   // Vormach-Runde: Name, Symbol, was die Person tut, was die anderen raten, Anleitung fürs Handy
   const HOW = {
@@ -114,8 +114,31 @@
     const w = R.inc[0] && !R.inc[1] ? 0 : R.inc[1] && !R.inc[0] ? 1 : null;
     return `<span class="nw">${one(0)}</span> · <span class="nw">${one(1)}</span>${w !== null ? ` · <span class="nw">Runde an ${esc(c.teamName(w))}</span>` : R.inc[0] ? ' · Gleichstand' : ''}`; }
   // Beschriftung vor dem Ergebnis: bei Geschick-Spielen der Name des Siegers, sonst die Lösung
-  const solLabel = t => t === 'live' || t === 'who' ? '' : t === 'react' || t === 'search' || t === 'tap' || t === 'shake' ? 'Gewonnen hat: ' : t === 'bluff' ? 'Die Wahrheit: ' : 'Lösung: ';
+  const solLabel = t => t === 'live' || t === 'who' ? '' : t === 'react' || t === 'search' || t === 'tap' || t === 'shake' || t === 'trend' ? 'Am nächsten dran: ' : t === 'bluff' ? 'Die Wahrheit: ' : 'Lösung: ';
   // Zeichnung aus Strichen (Raster 0 bis 200) als SVG
+  /* Statistik raten: Kurve als SVG. Links der gestrichelten Linie der bekannte Verlauf, rechts wird gezeichnet.
+     o.lines: weitere Linien für die verdeckten Punkte ({ v, col, w, op, k }), o.draft: eigener Entwurf (Handy), o.real: echte Kurve zeigen.
+     Das Handy liest Raster und Wertebereich aus den data-Attributen (play.js), um Fingerbewegungen in Werte umzurechnen. */
+  const TG = { W: 1000, L: 96, R: 34, T: 50, B: 66 };
+  function trendSVG(it, o = {}) {
+    const H = o.h || 560, n = (it.x || []).length, k = it.show, lo = Number(it.lo) || 0, hi = Number(it.hi) || 1, inv = !!it.invert, ys = it.y || [];
+    const X = i => TG.L + i * (TG.W - TG.L - TG.R) / Math.max(1, n - 1), Y = v => { const f = (v - lo) / (hi - lo); return inv ? TG.T + f * (H - TG.T - TG.B) : H - TG.B - f * (H - TG.T - TG.B); };
+    const P = (vals, from) => vals.map((v, j) => v === null || v === undefined ? null : `${X(from + j).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
+    const dec = Number(it.dec) || 0, lbl = v => fmt(Math.round(v * Math.pow(10, dec + 1)) / Math.pow(10, dec + 1));
+    const ticks = [0, 1, 2, 3, 4].map(j => lo + (hi - lo) * j / 4), step = Math.max(1, Math.ceil(n / 8));
+    const grid = ticks.map(v => `<line class="tg-grid" x1="${TG.L}" x2="${TG.W - TG.R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tg-yl" x="${TG.L - 12}" y="${(Y(v) + 9).toFixed(1)}" text-anchor="end">${esc(lbl(v))}</text>`).join('');
+    const xl = (it.x || []).map((t, i) => i % step === 0 || i === n - 1 ? `<text class="tg-xl" x="${X(i).toFixed(1)}" y="${H - TG.B + 44}" text-anchor="middle">${esc(t)}</text>` : '').join('');
+    const kx = X(k - 1).toFixed(1), last = ys[k - 1];
+    const from = v => [last, ...v];
+    const lines = (o.lines || []).map(l => `<polyline class="tg-line${l.cls ? ' ' + l.cls : ''}" points="${P(from(l.v), k - 1)}" style="stroke:${l.col};stroke-width:${l.w || 4};opacity:${l.op || 1}"/>`).join('')
+      + (o.lines || []).filter(l => l.name).map(l => `<text class="tg-name${l.cls ? ' ' + l.cls : ''}" x="${(TG.W - TG.R + 8).toFixed(1)}" y="${(Y(l.v[l.v.length - 1]) + 8).toFixed(1)}" style="fill:${l.col}">${esc(l.name)}</text>`).join('');
+    const draft = o.draft ? `<polyline class="tg-draft" points="${P(from(o.draft), k - 1)}"/>${o.draft.map((v, j) => v === null || v === undefined ? '' : `<circle class="tg-dd" cx="${X(k + j).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="7"/>`).join('')}` : '';
+    const real = o.real && ys.length === n ? `<polyline class="tg-real" pathLength="100" points="${P(ys.slice(k - 1), k - 1)}"/><circle class="tg-end" cx="${X(n - 1).toFixed(1)}" cy="${Y(ys[n - 1]).toFixed(1)}" r="9"/><text class="tg-endl" x="${(X(n - 1) - 14).toFixed(1)}" y="${(Y(ys[n - 1]) + (inv ? 40 : -20)).toFixed(1)}" text-anchor="end">${esc(lbl(ys[n - 1]))}</text>` : '';
+    return `<svg class="tg${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 ${TG.W} ${H}" ${o.pad ? `id="trendpad" data-n="${n}" data-k="${k}" data-lo="${lo}" data-hi="${hi}" data-inv="${inv ? 1 : 0}" data-h="${H}" data-l="${TG.L}" data-r="${TG.R}" data-t="${TG.T}" data-b="${TG.B}"` : 'aria-hidden="true"'} role="img" aria-label="${esc(it.q || '')}">`
+      + `<rect class="tg-hid" x="${kx}" y="${TG.T - 10}" width="${(TG.W - TG.R - kx).toFixed(1)}" height="${H - TG.T - TG.B + 10}"/>${grid}${xl}`
+      + (it.unit ? `<text class="tg-unit" x="${TG.L - 12}" y="${TG.T - 20}" text-anchor="start">${esc(it.unit)}${inv ? ' (1 = ganz oben)' : ''}</text>` : '')
+      + `<line class="tg-cut" x1="${kx}" x2="${kx}" y1="${TG.T - 10}" y2="${H - TG.B}"/>${lines}${real}<polyline class="tg-known" points="${P(ys.slice(0, k), 0)}"/><circle class="tg-dot" cx="${kx}" cy="${Y(last).toFixed(1)}" r="9"/>${draft}</svg>`;
+  }
   const drawSVG = st => `<svg class="drw" viewBox="0 0 200 200" aria-hidden="true">${(st || []).map(x => `<polyline points="${x.map(Number).join(' ')}"/>`).join('')}</svg>`;
   function scorebar(V, c) {
     const L = V.phase === 'lobby' ? null : c.standing().lead;
@@ -189,6 +212,13 @@
       else if (g.type === 'buzz') { const b = V.buzz && c.player(V.buzz);
         main = `<p class="q">${esc(it.q)}</p>` + (rev ? '' : b ? `<div class="who" data-k="who-${b.id}" style="background:${c.pc(b)}" data-flame="${c.pc(b)}">${c.pi(b)} ${esc(b.name)} hat gebuzzert</div>` : `<p class="sub">Wer weiß es? Buzzer drücken!</p>`); }
       else if (g.type === 'estimate') main = `<p class="q">${esc(it.q)}</p>` + (rev ? '' : `<p class="sub">Tippt eure Schätzung ins Handy.</p>`);
+      else if (g.type === 'trend') { cls = 'trend';
+        // Auflösung: alle gezeichneten Linien dünn in Spielerfarbe, die Siegerlinie kräftig, dann die echte Kurve
+        const L = rev && R ? c.joined.filter(p => R.players[p.id] && R.players[p.id].line).sort((a, b) => (R.players[a.id].ok ? 1 : 0) - (R.players[b.id].ok ? 1 : 0)).map(p => { const r = R.players[p.id]; return { v: r.line, col: c.pc(p), w: r.ok ? 7 : 4, op: r.ok ? 1 : .6, cls: r.ok ? 'win' : '', name: r.ok || c.joined.length <= 8 ? p.name : '' }; }) : [];
+        const chart = `<div class="tgbox" data-k="tg-${V.g}-${V.i}-${rev ? 1 : 0}">${trendSVG(it, { lines: L, real: rev })}</div>`;
+        // Auflösung: Kurve links, rechts wer am nächsten dran war (die Liste setzt der Auflösungsteil unten ein)
+        main = `<p class="q tq">${esc(it.q)}</p>` + (rev ? `<div class="trv">${chart}<div class="trside"><!--trside-->${it.src ? `<p class="sub small tsrc">Quelle: ${esc(it.src)}</p>` : ''}</div></div>`
+          : chart + `<p class="sub">Wie geht es weiter? Zeichnet den Verlauf auf dem Handy rechts von der gestrichelten Linie.</p>`); }
       else if (g.type === 'stop10') { const e = c.elapsed();
         main = rev ? `<h1 class="disp h-l">Stopp bei 10</h1>` : `<div class="clock">${e < 3000 ? (Math.max(0, e) / 1000).toFixed(2).replace('.', ',') : '?,??'}</div><p class="sub">${e < 3000 ? 'Die Uhr läuft …' : 'Jetzt im Kopf weiterzählen und bei 10 stoppen.'}</p>`; }
       else if (g.type === 'sort') main = `<p class="q">${esc(it.q)}</p>` + (rev ? '' : `<div class="sortlist">${it.start.map(k => `<div>${esc(it.list[k])}</div>`).join('')}</div>`);
@@ -253,8 +283,8 @@
       if (!rev && ANSWER_TYPES.includes(g.type) && g.type !== 'react') main += `<p class="sub num">${c.answeredCount()}</p>`;
       if (rev && R) {
         if (R.team && !c.solo) main += `<p class="sub num teamshare">${shareLine(R, c)}</p>`;
-        if (g.type !== 'quick' && g.type !== 'bluff') main += `<div class="sol">${solLabel(g.type)}${g.type === 'sort' ? String(R.answer).split(/\s*·\s*/).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ') : esc(R.answer)}</div>`;
-        const listed = c.joined.filter(p => R.players[p.id] && !R.players[p.id].watch), none = listed.filter(p => /^(keine Antwort|nicht gebuzzert|nicht getippt|nicht gedrückt)$/.test(R.players[p.id].text));
+        if (g.type !== 'quick' && g.type !== 'bluff' && g.type !== 'trend') main += `<div class="sol">${solLabel(g.type)}${g.type === 'sort' ? String(R.answer).split(/\s*·\s*/).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ') : esc(R.answer)}</div>`;
+        const listed = c.joined.filter(p => R.players[p.id] && !R.players[p.id].watch), none = listed.filter(p => /^(keine Antwort|nicht gebuzzert|nicht getippt|nicht gedrückt|nicht gezeichnet)$/.test(R.players[p.id].text));
         const noneLine = () => none.length && none.length < listed.length ? `<p class="sub small none">Ohne Antwort: ${esc(c.names(none))}</p>` : '';
         if (picked) {
           // Wer was getippt hat, steht schon an den Antworten. Bei Liedern dazu die Punkte der Runde.
@@ -269,12 +299,19 @@
           // Buzzer-Spiele: nur wer es wusste und wer danebenlag, nicht die ganze Liste
           const ok = listed.filter(p => R.players[p.id].ok && R.painter !== p.id), bad = listed.filter(p => /falsch/.test(R.players[p.id].text));
           main += `<p class="sub">${ok.length ? `Richtig: <b>${esc(c.names(ok))}</b>` : 'Niemand hat es erraten.'}${bad.length ? ` · Daneben: ${esc(c.names(bad))}` : ''}</p>`;
+        } else if (g.type === 'trend') {
+          // Statistik raten: Rangliste nach mittlerer Abweichung
+          const tl = listed.filter(p => typeof R.players[p.id].miss === 'number').sort((a, b) => R.players[a.id].miss - R.players[b.id].miss);
+          const W = tl.filter(p => R.players[p.id].ok), cap = 8;
+          const best = W.length ? R.players[W[0].id].text.split(' · ')[0] : '';
+          const side = `<div class="sol">${solLabel(g.type)}${esc(W.length ? c.names(W) : 'niemand')}${best ? `<small>${esc(best)}</small>` : ''}</div><p class="sub small trh">Treffer: 100 % heißt genau auf der Linie</p><ol class="estl trl">${tl.slice(0, cap).map(p => { const r = R.players[p.id]; return `<li class="${r.ok ? 'win' : ''}"><span class="dot" style="background:${c.pc(p)}">${c.pi(p)}</span><b>${esc(p.name)}</b><span class="num">${r.hit} %</span></li>`; }).join('')}${tl.length > cap ? `<li class="more">+${tl.length - cap} weitere</li>` : ''}</ol>` + noneLine();
+          main = main.replace('<!--trside-->', side);
         } else if (g.type === 'estimate') {
           // Schätzen: alle Tipps sortiert, wer am nächsten dran war, steht oben
           const est = listed.filter(p => typeof R.players[p.id].val === 'number').sort((a, b) => Math.abs(R.players[a.id].val - it.a) - Math.abs(R.players[b.id].val - it.a));
           main += `<ol class="estl${est.length > 8 ? ' two' : ''}">${est.map(p => { const r = R.players[p.id]; return `<li class="${r.ok ? 'win' : ''}"><span class="dot" style="background:${c.pc(p)}">${c.pi(p)}</span><b>${esc(p.name)}</b><span class="num">${esc(r.text)}</span></li>`; }).join('')}</ol>` + noneLine();
         } else if (!R.live && !PUSH_TYPES.includes(g.type) && g.type !== 'bet' && g.type !== 'bluff') {
-          const winLbl = ['who','hunt','estimate','stop10','tap','shake','sort','react','search'].includes(g.type) ? 'Rundensieg' : 'Richtig';
+          const winLbl = ['who','hunt','estimate','stop10','tap','shake','sort','react','search','trend'].includes(g.type) ? 'Rundensieg' : 'Richtig';
           // 5 Leichte: jede Frage gibt einen Punkt
           if (g.type === 'quick' && R.award && !c.solo) main += `<p class="sub num">Punkte dieser Runde: ${[0, 1].map(t => `<span class="nw">${esc(c.teamName(t))} +${R.inc[t] || 0}</span>`).join(' · ')}</p>`;
           // Wer im Teammodus vormacht oder malt, rät nicht mit: kein „Daneben“, nur das Symbol
@@ -407,6 +444,10 @@
           b = `<p class="ph-q center">${q}</p><button class="buzzer" style="--c:${col}" data-act="buzz">Buzz!</button>`; }
       }
       else if (g.type === 'estimate') b = `<p class="ph-q">${esc(it.q)}</p><label class="small muted" for="est">Deine Schätzung${it.unit ? ' in ' + esc(it.unit) : ''}</label><input id="est" class="pin num" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="send"><p class="err" role="alert">${esc(L.error || '')}</p><button class="pbtn primary" data-act="est">Abschicken</button>`;
+      else if (g.type === 'trend') { const d = L.trend || [], any = d.some(v => v !== null && v !== undefined);
+        b = `<p class="ph-q">${esc(it.q)}</p><p class="small muted" style="margin:0">${any ? 'Nochmal drüberwischen ändert die Linie.' : 'Zieh mit dem Finger rechts von der gestrichelten Linie, wie es weitergeht.'}</p>`
+          + `<div class="tgpad" data-k="tp-${V.g}-${V.i}">${trendSVG(it, { pad: true, h: 760, draft: d, cls: 'ph' })}</div>`
+          + `<p class="err" role="alert">${esc(L.error || '')}</p><div class="row padbtns"><button class="pbtn" data-act="trendClear" ${any ? '' : 'disabled'}>${ic('reset')} Neu</button><button class="pbtn primary" data-act="trendSend" ${any ? '' : 'disabled'}>Abschicken</button></div>`; }
       else if (g.type === 'stop10') b = `<p class="ph-q center">Tippe genau bei 10,00 Sekunden.</p><button class="buzzer" style="--c:${col}" data-act="stop">Stopp</button>`;
       else if (g.type === 'sort') { const o = L.sort;
         b = `<p class="ph-q">${esc(it.q)}</p>` + o.map((k, j) => `<div class="srow"><span>${esc(it.list[k])}</span><button aria-label="nach oben" data-act="move" data-arg="${j}:-1" ${j === 0 ? 'disabled' : ''}>${ic('up')}</button><button aria-label="nach unten" data-act="move" data-arg="${j}:1" ${j === o.length - 1 ? 'disabled' : ''}>${ic('down')}</button></div>`).join('') + `<button class="pbtn primary" data-act="sortSend">Reihenfolge abgeben</button>`; }
@@ -444,6 +485,9 @@
       else if (!c.solo && V.res.painter === p.id) { const R = V.res, own = R.inc[p.team] > 0, other = R.inc[1 - p.team] > 0;
         // Teammodus: wer vormacht oder malt, sieht, ob das eigene Team es erraten hat
         b = `<div class="center"><div class="bigic ${own ? 'okc' : 'badc'}">${ic(own ? 'check' : g.type === 'act' ? 'act' : 'draw')}</div><p class="ph-q">${own ? 'Dein Team hat es erraten!' : other ? 'Das andere Team war schneller.' : 'Keiner kam drauf.'}</p><p class="small">${solLabel(g.type)}${esc(R.answer)}</p></div>`; }
+      else if (g.type === 'trend') { const r = V.res.players[p.id] || { ok: false, text: 'nicht dabei' };
+        b = `<div class="center"><div class="bigic ${r.ok ? 'okc' : 'badc'}">${ic(r.ok ? 'check' : 'cross')}</div><p class="ph-q">${r.ok ? (c.solo ? 'Am nächsten dran!' : 'Am nächsten dran: Runde für dein Team!') : 'Diesmal nicht.'}</p><p class="small muted" style="margin:0">${esc(r.text)}</p></div>`
+          + `<div class="tgpad">${trendSVG(it, { h: 760, real: true, cls: 'ph', lines: r.line ? [{ v: r.line, col: 'var(--accent)', w: 6 }] : [] })}</div><p class="small muted center" style="margin:0">Deine Linie in Gold, die echte Kurve weiß.</p>`; }
       else { const r = V.res.players[p.id] || {ok:false, text:'nicht dabei'};
         b = `<div class="center"><div class="bigic ${r.ok ? 'okc' : 'badc'}">${ic(r.ok ? 'check' : 'cross')}</div><p class="ph-q">${V.res.award && V.res.rank ? (r.pts ? `Platz ${r.place}: +${r.pts} ${r.pts === 1 ? 'Punkt' : 'Punkte'}` : r.right ? 'Richtig, aber andere waren schneller.' : 'Diesmal nicht.') : V.res.award && c.solo && V.res.award[p.id] ? `+${V.res.award[p.id]} ${V.res.award[p.id] === 1 ? 'Punkt' : 'Punkte'}` : r.ok ? 'Stark!' : 'Diesmal nicht.'}</p><p class="muted small">Du: ${esc(r.text)}</p><p class="small">${solLabel(g.type)}${esc(V.res.answer).replace(/(^|· )(\d+\.) /g, '$1$2\u00a0')}</p></div>`; }
     }
@@ -470,7 +514,7 @@
     const solution = () => {
       let s = '';
       if (g.type === 'mc' || g.type === 'music') s = it.o[it.a]; else if (g.type === 'reveal' || g.type === 'buzz') s = it.a; else if (g.type === 'tf') s = it.a ? 'Wahr' : 'Gelogen';
-      else if (g.type === 'estimate') s = `${fmt(it.a)} ${it.unit || ''}`; else if (g.type === 'sort') s = it.list.join(' → ');
+      else if (g.type === 'estimate') s = `${fmt(it.a)} ${it.unit || ''}`; else if (g.type === 'trend') s = (it.x || []).slice(it.show).map((x, j) => `${x}: ${fmt(it.y[it.show + j])}`).join(' · ') + (it.unit ? ` (${it.unit})` : ''); else if (g.type === 'sort') s = it.list.join(' → ');
       else if (g.type === 'stop10') s = 'Wer am nächsten an 10,00 s stoppt'; else if (g.type === 'tap') s = 'Wer am häufigsten tippt'; else if (g.type === 'shake') s = 'Wer am häufigsten schüttelt';
       else if (g.type === 'search') s = `Zahl ${(V.search || {}).target || '?'} · wer sie zuerst unter einem Baum findet`;
       else if (g.type === 'react') s = c.fired() ? 'Signal ist raus: wer am schnellsten drückt' : 'Wartet auf das Signal …';
