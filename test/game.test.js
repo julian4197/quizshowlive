@@ -25,7 +25,7 @@ const start = g => { g.act('gm', null, 'start'); if (g.S.phase === 'break') g.ac
 const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
 test('Inhalte sind vollständig', () => {
-  assert.equal(show.games.length, 18);
+  assert.equal(show.games.length, 19);
   for (const k of Object.keys(themes)) for (const f of ['bg', 'accent', 'teamA', 'teamB', 'teams', 'icons', 'img']) assert.ok(themes[k][f], `${k}.${f}`);
   for (const g of [...show.games, ...show.extra].filter(g => g.type === 'music')) for (const it of g.items) assert.ok(MELODIES[it.melody] || /^[\w-]{11}$/.test(it.yt) || (it.audio && fs.existsSync(path.join(ROOT, 'public', it.audio))), g.id);
   for (const it of show.games.find(g => g.type === 'reveal').items) assert.ok(fs.existsSync(path.join(ROOT, 'public', it.img)), it.img);
@@ -1015,7 +1015,7 @@ test('Showlänge: 30, 45, 60, 90 Minuten oder alles, geschätzte Zeit passt, Fra
     const est = estimateMin(g.games, 8);
     if (L.min) assert.ok(est <= L.min + 3 && est >= L.min - 8, `${L.key}: geschätzt ${est} Minuten`);
     assert.ok(g.games[0].block, 'jede Länge beginnt mit einem Block');
-    assert.ok(!g.games.some(x => ['hunt', 'buzz', 'live', 'who'].includes(x.type)), 'kein Finale, kein Schnell-Buzzer, kein Turm, kein Wer war\'s');
+    assert.ok(!g.games.some(x => ['hunt', 'buzz', 'live', 'who'].includes(x.type) && !x.cipher), 'kein Finale, kein Schnell-Buzzer, kein Turm, kein Wer war\'s');
     assert.equal(g.games.find(x => x.type === 'quick').items.length, 1, 'die 5 Leichten nur eine Runde');
     for (const x of L.games || []) { const got = g.games.find(y => y.id === x.id); assert.ok(got, x.id); if (x.n) assert.equal(got.items.length, x.n, x.id); }
   }
@@ -1157,7 +1157,7 @@ test('Wertung neu: jede gewonnene Runde gibt sofort 1 Punkt, Nachwerten rechnet 
   const c = h.join(null, 'Cem').player, d = h.join(null, 'Dana').player;
   start(h); toGame(h, 'tf'); h.act('player', c.id, 'tf', h.item.a); h.act('player', d.id, 'tf', !h.item.a); h.act('gm', null, 'reveal');
   assert.deepEqual(h.S.pscores, { [c.id]: 1 });
-  assert.ok(!show.games.some(x => ['hunt', 'buzz', 'live'].includes(x.type)), 'Turm, Schnell-Buzzer und Baum-Jagd sind raus');
+  assert.ok(!show.games.some(x => ['hunt', 'buzz', 'live'].includes(x.type) && !x.cipher), 'Turm, Schnell-Buzzer und Baum-Jagd sind raus');
 });
 
 test('Lieder: wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1; spät oder falsch gibt nichts', () => {
@@ -1245,7 +1245,7 @@ test('Fragen-Sets: jedes Set hat pro Fragespiel 5 Runden, Wechselspiele 6, die 5
   assert.equal(show.sets, 5);
   const want = { 'leichte5': 1, 'montagsmaler': 6, 'emoji-filme': 6, 'vormachen': 6 };
   const setGames = show.games.filter(g => g.items.some(it => typeof it.set === 'number'));
-  assert.deepEqual(setGames.map(g => g.id).sort(), ['emoji-filme', 'filme-raten', 'flunkern', 'leichte5', 'lieder', 'montagsmaler', 'schaetzen', 'vormachen', 'wahr']);
+  assert.deepEqual(setGames.map(g => g.id).sort(), ['emoji-filme', 'filme-raten', 'flunkern', 'leichte5', 'lieder', 'montagsmaler', 'schaetzen', 'verschluesselt', 'vormachen', 'wahr']);
   for (let k = 1; k <= show.sets; k++) {
     const T = [];
     for (const g of setGames) {
@@ -1443,4 +1443,29 @@ test('Fragen-Modi Silvester und Memes: eigene Fragen für die bestehenden Spiele
   assert.equal(g.S.theme, show.theme, 'zurück auf gemischt: Weihnachts-Theme');
   assert.ok(!anyMode());
   assert.ok(g.act('gm', null, 'lineupSet', 'ostern').error);
+});
+
+test('Verschlüsselt: 5 Sätze pro Fragen-Set und Modus, Tipp nach 20 Sekunden, Buzzer und Wertung wie Buzzer-Fragen', () => {
+  const { TIP_MS, cleanItems } = require('../server/game');
+  const lib = show.games.find(g => g.id === 'verschluesselt');
+  assert.equal(lib.type, 'buzz'); assert.ok(lib.cipher);
+  for (const k of [1, 2, 3, 4, 5, ...show.modes.map(m => m.key)]) {
+    const own = lib.items.filter(it => it.set === k);
+    assert.equal(own.length, 5, `Verschlüsselt in ${k}`);
+    own.forEach(it => { assert.ok(it.q && it.a && it.tip, it.a); assert.notEqual(it.q.toLowerCase(), it.a.toLowerCase()); });
+  }
+  assert.equal(new Set(lib.items.map(it => it.a)).size, lib.items.length, 'kein Satz doppelt');
+  assert.equal(TIP_MS, 20000);
+  let t = 1; const g = new Game({ show, themes, now: () => t });
+  g.act('gm', null, 'lineupSet', 'memes'); g.act('gm', null, 'lineupLength', '45');
+  const x = g.games.find(y => y.id === 'verschluesselt');
+  assert.equal(x.items.length, 2); assert.ok(x.items.every(it => it.set === 'memes')); assert.equal(x.title, 'Meme-Kauderwelsch');
+  // Tipp lässt sich im Editor pflegen, fehlt er, bleibt die Frage gültig
+  assert.equal(cleanItems('buzz', [{ q: 'Proh Snoy Jahr', a: 'Prost Neujahr', tip: ' Um Mitternacht ' }])[0].tip, 'Um Mitternacht');
+  assert.equal(cleanItems('buzz', [{ q: 'Wer?', a: 'Ich' }])[0].tip, undefined);
+  // Fernseher und Handy sehen den verschlüsselten Satz, aber nicht die Lösung
+  g.act('gm', null, 'lineupLength', '45');
+  const k = g.games.findIndex(y => y.id === 'verschluesselt');
+  const pv = g.publicGame(g.games[k], g.S.g, 'player');
+  assert.ok(pv.cipher);
 });

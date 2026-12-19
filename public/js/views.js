@@ -209,6 +209,11 @@
           + (rev ? '' : `<div class="bar"><b style="width:${(pr * 100).toFixed(1)}%"></b></div>` + (b ? `<div class="who" data-k="who-${b.id}" style="background:${c.pc(b)}" data-flame="${c.pc(b)}">${c.pi(b)} ${esc(b.name)} hat gebuzzert</div>` : `<p class="sub">${esc(g.ask || 'Wer ist das?')} Buzzer drücken!</p>`)); }
       else if (g.type === 'mc') main = `<p class="q">${esc(it.q)}</p>` + (it.yt && !it.video ? eq() : '') + optsHTML();
       else if (g.type === 'tf') main = `<p class="q">${esc(it.q)}</p><div class="tf${rev && picked ? ' rv' : ''}">${[true,false].map(v => `<div class="opt ${rev ? (v === it.a ? 'right' : 'dim') : ''}"><span class="ot">${ic(v ? 'check' : 'cross')} ${v ? 'Wahr' : 'Gelogen'}</span>${whos(v ? 1 : 0)}</div>`).join('')}</div>`;
+      else if (g.type === 'buzz' && g.cipher) { cls = 'cipher'; const b = V.buzz && c.player(V.buzz), e = (V.pauseAt || now()) - V.playStart - (V.paused || 0), tipIn = Math.ceil(((V.consts.TIP_MS || 20000) - e) / 1000);
+        // Verschlüsselt: der Satz in Lautschrift, nach 20 Sekunden ein Tipp, bei der Auflösung der echte Satz darunter
+        main = `<div class="cipher-card"><span class="cipher-tag">Verschlüsselt</span><p class="q cq">${esc(it.q)}</p></div>`
+          + (it.tip ? (rev || tipIn <= 0 ? `<p class="sub tip" data-k="tip-${V.g}-${V.i}">${ic('star')} Tipp: ${esc(it.tip)}</p>` : `<p class="sub small muted num">Tipp in ${tipIn} s</p>`) : '')
+          + (rev ? '' : b ? `<div class="who" data-k="who-${b.id}" style="background:${c.pc(b)}" data-flame="${c.pc(b)}">${c.pi(b)} ${esc(b.name)} hat gebuzzert</div>` : `<p class="sub">${esc(g.ask || 'Laut vorlesen! Welcher Satz ist das?')} Buzzer drücken!</p>`); }
       else if (g.type === 'buzz') { const b = V.buzz && c.player(V.buzz);
         main = `<p class="q">${esc(it.q)}</p>` + (rev ? '' : b ? `<div class="who" data-k="who-${b.id}" style="background:${c.pc(b)}" data-flame="${c.pc(b)}">${c.pi(b)} ${esc(b.name)} hat gebuzzert</div>` : `<p class="sub">Wer weiß es? Buzzer drücken!</p>`); }
       else if (g.type === 'estimate') main = `<p class="q">${esc(it.q)}</p>` + (rev ? '' : `<p class="sub">Tippt eure Schätzung ins Handy.</p>`);

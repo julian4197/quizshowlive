@@ -803,3 +803,12 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .trside .sol small{display:block;font-size:1.3cqw;font-weight:700;color:var(--muted)}
 .trside .tsrc,.trside .trh{font-size:1.15cqw;max-width:none}
 .estl.trl li b{flex:1 1 auto}
+/* Verschlüsselt: der Satz in Lautschrift auf einer Karte, darunter Tipp und Buzzer-Hinweis */
+.tv-main.cipher{gap:1.4cqw}
+.cipher-card{position:relative;background:var(--accent);color:var(--bg);border-radius:calc(var(--radius) * 1.4);padding:3.2cqw 5cqw 2.6cqw;max-width:82cqw;box-shadow:0 1.2cqw 3cqw rgba(0,0,0,.35);transform:rotate(-1.2deg);animation:pop .6s var(--ease) both}
+.cipher-card .cq{color:inherit;font-size:4.6cqw;line-height:1.15;letter-spacing:.01em}
+.cipher-tag{position:absolute;top:-1.3cqw;left:50%;transform:translateX(-50%);background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:.3cqw 1.6cqw;font-size:1.2cqw;font-weight:800;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.tv-main.cipher .tip{font-size:2cqw;font-weight:700;display:flex;align-items:center;gap:.6cqw;animation:pop .6s var(--ease) both}
+.tv-main.cipher .tip svg{width:2cqw;height:2cqw;color:var(--accent)}
+.tv-main.done.cipher .cipher-card{padding:2cqw 4cqw 1.8cqw}
+.tv-main.done.cipher .cq{font-size:3.4cqw}
