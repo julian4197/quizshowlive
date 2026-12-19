@@ -6,6 +6,8 @@ const ANSWER_TYPES = ['mc', 'music', 'tf', 'estimate', 'stop10', 'sort', 'react'
 const PUSH_TYPES = ['tap', 'shake'];
 const BUZZ_TYPES = ['buzz', 'reveal', 'draw', 'act'];
 const REVEAL_MS = 24000;
+// Verschlüsselt: nach so vielen Millisekunden zeigt der Fernseher den Tipp
+const TIP_MS = 20000;
 const TAP_MS = 10000;
 const QUICK_SECS = 20; // Standard-Zeit pro Frage bei den 5 Leichten (zum Eintippen)
 const MAX_SHAKES_PER_SEC = 12;
@@ -22,7 +24,7 @@ const EST_GAME = 1.5, EST_BREAK = 2.5;
 function estimateMin(games, players) {
   let m = 0;
   (games || []).forEach((g, k) => { if (k === 0 || g.block) m += k === 0 ? 1 : EST_BREAK; m += EST_GAME;
-    (g.items || []).forEach(it => { m += g.type === 'live' ? (Number(it.seconds) || 60) / 60 + 2.5 : g.type === 'act' && it.how === 'emoji' ? 1.5 : EST_MIN[g.type] || 1.5; }); });
+    (g.items || []).forEach(it => { m += g.type === 'live' ? (Number(it.seconds) || 60) / 60 + 2.5 : g.type === 'act' && it.how === 'emoji' ? 1.5 : g.cipher ? 1 : EST_MIN[g.type] || 1.5; }); });
   return Math.round(m);
 }
 // Weihnachtsflunkern: so viele Antworten zeigen Fernseher und Handys höchstens (Wahrheit plus Flunkereien).
@@ -743,7 +745,7 @@ class Game {
     // „Welcher Film ist das?“ und „Emoji-Filme“ hatten kurz das Filmbild als Platzhalter, jetzt eigene Karten
     const stale = g.img === '/assets/games/filme.webp' && ['filmszenen', 'emoji-filme'].includes(lib.id);
     const img = (oldImg || stale ? null : g.img) || lib.img || null;
-    return { ask: g.ask || lib.ask || null, shownRules: this.solo && rulesSolo ? rulesSolo : g.rules, icon: g.icon || (oldImg ? lib.icon : null), img };
+    return { ask: g.ask || lib.ask || null, ...(g.cipher || lib.cipher ? { cipher: true } : {}), shownRules: this.solo && rulesSolo ? rulesSolo : g.rules, icon: g.icon || (oldImg ? lib.icon : null), img };
   }
 
   publicGame(g, k, role) {
@@ -774,7 +776,7 @@ class Game {
       itemWins: S.itemWins, playStart: S.playStart, pauseAt: S.pauseAt, paused: S.paused,
       taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil, fireAt: S.fireAt,
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
-      consts: { REVEAL_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
+      consts: { REVEAL_MS, TIP_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
       // Lieder: welcher Ausschnitt schon lief (0 = noch keiner) und wie lang die Ausschnitte sind
       mstage: S.mstage || 0, stages: this.game && staged(this.game, this.item) ? MUSIC_STAGES : null,
       search: S.search ? { target: S.search.target, n: S.search.n, gap: this.searchGap(), found: this.searchFound() } : null,
@@ -1356,6 +1358,7 @@ function cleanItem(type, it, n) {
     if (type === 'buzz') { out.q = str(it.q, 200); const e = need(out.q, 'Frage fehlt'); if (e) return e; }
     else { out.img = imgPath(it.img); const e = need(out.img, 'Bild fehlt'); if (e) return e; out.mode = it.mode === 'pixel' ? 'pixel' : 'tiles'; }
     out.a = str(it.a, 80); const e = need(out.a, 'Lösung fehlt'); if (e) return e;
+    if (type === 'buzz' && str(it.tip, 120)) out.tip = str(it.tip, 120);
   } else if (type === 'estimate') {
     out.q = str(it.q, 200); out.a = num(it.a); out.unit = str(it.unit, 16);
     const e = need(out.q, 'Frage fehlt') || need(!isNaN(out.a), 'Lösung muss eine Zahl sein'); if (e) return e;
@@ -1448,4 +1451,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
+module.exports = { TIP_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };

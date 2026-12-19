@@ -62,6 +62,9 @@
         "statistik": {
           "title": "Silvester-Statistik",
           "rules": "Der Fernseher zeigt den Anfang einer echten Statistik rund um Silvester und gute Vorsätze. Wie geht die Kurve weiter? Zeichnet den Verlauf mit dem Finger aufs Handy. Wer am nächsten an der echten Linie liegt, gewinnt die Runde."
+        },
+        "verschluesselt": {
+          "title": "Silvester verschlüsselt"
         }
       }
     },
@@ -121,6 +124,10 @@
         "statistik": {
           "title": "Meme-Kurven",
           "rules": "Der Fernseher zeigt, wie ein Internet-Hype angefangen hat. Wie geht die Kurve weiter? Zeichnet den Verlauf mit dem Finger aufs Handy. Wer am nächsten an der echten Linie liegt, gewinnt die Runde."
+        },
+        "verschluesselt": {
+          "title": "Meme-Kauderwelsch",
+          "rules": "Der Meme-Spruch auf dem Fernseher ist völlig verrückt geschrieben. Lest ihn laut vor, immer schneller, bis ihr hört, was gemeint ist! Wer es weiß, buzzert und sagt den echten Spruch. Nach 20 Sekunden kommt ein Tipp."
         }
       }
     }
@@ -185,6 +192,12 @@
           "id": "schaetzen",
           "n": 5,
           "block": "Köpfchen"
+        },
+        {
+          "id": "verschluesselt",
+          "n": 5,
+          "block": "Verschlüsselt",
+          "optional": true
         }
       ]
     },
@@ -227,6 +240,12 @@
         {
           "id": "emoji-filme",
           "n": 6
+        },
+        {
+          "id": "verschluesselt",
+          "n": 5,
+          "block": "Verschlüsselt",
+          "optional": true
         }
       ]
     },
@@ -286,6 +305,12 @@
         {
           "id": "schlitten",
           "n": 1
+        },
+        {
+          "id": "verschluesselt",
+          "n": 5,
+          "block": "Verschlüsselt",
+          "optional": true
         }
       ]
     },
@@ -4599,6 +4624,229 @@
         }
       ],
       "img": "/assets/games/flunkern.webp"
+    },
+    {
+      "id": "verschluesselt",
+      "type": "buzz",
+      "cipher": true,
+      "title": "Verschlüsselt",
+      "cat": "Laut vorlesen",
+      "ask": "Lest laut vor! Welcher Satz steckt dahinter?",
+      "rules": "Der Satz auf dem Fernseher ist völlig verrückt geschrieben. Lest ihn laut vor, immer schneller, bis ihr hört, was gemeint ist! Wer es weiß, buzzert und sagt den echten Satz. Nach 20 Sekunden kommt ein Tipp.",
+      "rounds": 3,
+      "img": "/assets/games/verschluesselt.webp",
+      "items": [
+        {
+          "q": "Shtih Lenarkt Hai Ligge Naachd",
+          "a": "Stille Nacht, heilige Nacht",
+          "tip": "Ein Lied aus Österreich, zum ersten Mal gesungen 1818",
+          "set": 1
+        },
+        {
+          "q": "Wär Hadmai Neschoh Kola Dege Gessn",
+          "a": "Wer hat meine Schokolade gegessen?",
+          "tip": "Der Adventskalender ist plötzlich leer",
+          "set": 1
+        },
+        {
+          "q": "Ichap Nockei Neeg Eschen Ke",
+          "a": "Ich hab noch keine Geschenke",
+          "tip": "Panik am 23. Dezember",
+          "set": 1
+        },
+        {
+          "q": "Dih Gann Zis Timmo Fenn",
+          "a": "Die Gans ist im Ofen",
+          "tip": "Das Festessen brutzelt schon",
+          "set": 1
+        },
+        {
+          "q": "Allé Yaa Rewie Dah",
+          "a": "Alle Jahre wieder",
+          "tip": "… kommt das Christuskind",
+          "set": 1
+        },
+        {
+          "q": "Lah Izer Iezel Drsh Nee",
+          "a": "Leise rieselt der Schnee",
+          "tip": "Still und starr ruht der See",
+          "set": 2
+        },
+        {
+          "q": "Klinng Lök Shenkling Elling Elinng",
+          "a": "Kling, Glöckchen, klingelingeling",
+          "tip": "Ein Lied mit einer kleinen Glocke",
+          "set": 2
+        },
+        {
+          "q": "Omma Hatt Wied Ap Letz Yenge Backn",
+          "a": "Oma hat wieder Plätzchen gebacken",
+          "tip": "Es duftet nach Zimt und Butter",
+          "set": 2
+        },
+        {
+          "q": "Dah Weinax Mann Shteckt Imm Kah Mienfesst",
+          "a": "Der Weihnachtsmann steckt im Kamin fest",
+          "tip": "Vielleicht ein paar Plätzchen zu viel",
+          "set": 2
+        },
+        {
+          "q": "Vier Seen Uns Untamm Is Tell Zwaik",
+          "a": "Wir sehen uns unterm Mistelzweig",
+          "tip": "Achtung, Kuss-Gefahr!",
+          "set": 2
+        },
+        {
+          "q": "Sühsa Dieklo Ckenni Klinng N",
+          "a": "Süßer die Glocken nie klingen",
+          "tip": "Ein Lied: als zu der Weihnachtszeit",
+          "set": 3
+        },
+        {
+          "q": "Frö Lisch Ewei Nach Den",
+          "a": "Fröhliche Weihnachten",
+          "tip": "Das sagt man am 24. zur Begrüßung",
+          "set": 3
+        },
+        {
+          "q": "Dabau Mnah Delldschon",
+          "a": "Der Baum nadelt schon",
+          "tip": "Ein Problem um den 27. Dezember",
+          "set": 3
+        },
+        {
+          "q": "Wo Hisdas Gesch Enkpa Pier",
+          "a": "Wo ist das Geschenkpapier?",
+          "tip": "Ohne geht nichts eingepackt",
+          "set": 3
+        },
+        {
+          "q": "Ir Kindal Ainkom Ett",
+          "a": "Ihr Kinderlein, kommet",
+          "tip": "Ein Lied: o kommet doch all",
+          "set": 3
+        },
+        {
+          "q": "Odu Fröh Lichoh Duse Lieg E",
+          "a": "O du fröhliche, o du selige",
+          "tip": "… gnadenbringende Weihnachtszeit",
+          "set": 4
+        },
+        {
+          "q": "Schnee Flök Chenvei Srök Chen",
+          "a": "Schneeflöckchen, Weißröckchen",
+          "tip": "Ein Lied: wann kommst du geschneit?",
+          "set": 4
+        },
+        {
+          "q": "Ichwil Lai Nenhun Tuntam Baum",
+          "a": "Ich will einen Hund unterm Baum",
+          "tip": "Ein Wunsch mit vier Pfoten",
+          "set": 4
+        },
+        {
+          "q": "Wah Hadie Lichta Ketteka Puddge Macht",
+          "a": "Wer hat die Lichterkette kaputt gemacht?",
+          "tip": "Eine Birne ist hin und alles bleibt dunkel",
+          "set": 4
+        },
+        {
+          "q": "Ruh Dolfmi Tdah Roh Tenna Ze",
+          "a": "Rudolph mit der roten Nase",
+          "tip": "Ein Rentier, das im Nebel leuchtet",
+          "set": 4
+        },
+        {
+          "q": "Essis Tein Rosent Shprung N",
+          "a": "Es ist ein Ros entsprungen",
+          "tip": "Ein sehr altes Weihnachtslied über eine Blume",
+          "set": 5
+        },
+        {
+          "q": "Last Unz Frohun Mun Tasain",
+          "a": "Lasst uns froh und munter sein",
+          "tip": "Ein Nikolauslied: lustig, lustig, tralalala",
+          "set": 5
+        },
+        {
+          "q": "Dag Lüvai Nisdalle",
+          "a": "Der Glühwein ist alle",
+          "tip": "Eine Katastrophe auf dem Weihnachtsmarkt",
+          "set": 5
+        },
+        {
+          "q": "Schöhne Bish Ärung",
+          "a": "Schöne Bescherung",
+          "tip": "Sagt man, wenn alles schiefgeht. Auch ein Filmtitel",
+          "set": 5
+        },
+        {
+          "q": "Keh Wina Lain Zuhaus",
+          "a": "Kevin – Allein zu Haus",
+          "tip": "Ein Film über einen Jungen und zwei Einbrecher",
+          "set": 5
+        },
+        {
+          "q": "Proh Snoi Yah",
+          "a": "Prost Neujahr",
+          "tip": "Das ruft man um Mitternacht",
+          "set": "silvester"
+        },
+        {
+          "q": "Gutn Rutschin Snoi Ejaa",
+          "a": "Guten Rutsch ins neue Jahr",
+          "tip": "Das wünscht man sich vorher",
+          "set": "silvester"
+        },
+        {
+          "q": "Dinna Fohr Wann",
+          "a": "Dinner for One",
+          "tip": "Same procedure as every year",
+          "set": "silvester"
+        },
+        {
+          "q": "Dira Kehten Sindal Lenass",
+          "a": "Die Raketen sind alle nass",
+          "tip": "Das Feuerwerk fällt leider aus",
+          "set": "silvester"
+        },
+        {
+          "q": "Guhdefor Setse Fürsnoi Eyah",
+          "a": "Gute Vorsätze fürs neue Jahr",
+          "tip": "Spätestens am 3. Januar vergessen",
+          "set": "silvester"
+        },
+        {
+          "q": "Wassis Dass Füa Ain Laif",
+          "a": "Was ist das für 1 Life",
+          "tip": "Ein Internet-Spruch von 2016, mit Zahl statt Wort",
+          "set": "memes"
+        },
+        {
+          "q": "Ichha Befea Tisch",
+          "a": "Ich habe fertig",
+          "tip": "Trapattonis berühmte Wutrede",
+          "set": "memes"
+        },
+        {
+          "q": "Loiff Tbai Dia",
+          "a": "Läuft bei dir",
+          "tip": "Jugendwort, wenn alles klappt",
+          "set": "memes"
+        },
+        {
+          "q": "Biele Feldgib Tesnischt",
+          "a": "Bielefeld gibt es nicht",
+          "tip": "Eine Verschwörung über eine Stadt",
+          "set": "memes"
+        },
+        {
+          "q": "Wehdas Lies Tisdohf",
+          "a": "Wer das liest, ist doof",
+          "tip": "Steht auf jeder zweiten Schulbank",
+          "set": "memes"
+        }
+      ]
     },
     {
       "type": "sort",
