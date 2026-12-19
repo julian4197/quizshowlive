@@ -41,6 +41,7 @@
     react:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 9h.01M14.5 8h.01M15.5 13.5h.01M9.5 15h.01M12 11.5h.01"/>',
     mc:'<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/>',
     estimate:'<path d="M3 17h18M6 17v-3M10 17v-6M14 17v-4M18 17V8"/>',
+    trend:'<path d="M3 20h18M4 16l4-5 4 3 3-6"/><path d="M15 8l5-3" stroke-dasharray="2 2.4"/>',
     sort:'<path d="M4 6h10M4 12h7M4 18h4M17 4v16M14 17l3 3 3-3"/>',
     film:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9h19M7 5l-2 4M12 5l-2 4M17 5l-2 4M10 12.5v4l3.5-2z"/>',
     draw:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 1.6-2.1-.5-1.3.3-2.4 1.7-2.4H18a3 3 0 0 0 2.5-3C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/>',

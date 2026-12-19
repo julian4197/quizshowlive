@@ -22,7 +22,7 @@
     const k = itemKey();
     const it = (V.games[V.g].items || [])[V.i] || {};
     if (L.sortKey !== k) { L.sortKey = k; L.sort = (it.start || []).slice(); }
-    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; L.emo = ''; L.foundAt = 0; }
+    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; L.emo = ''; L.foundAt = 0; L.trend = it.x && it.show ? Array(it.x.length - it.show).fill(null) : []; }
     if (setHTML(app, SQV.phoneHTML(V, L))) SQ.fitWords(app, '.ph-title');
     // Vormach-Runde: Emoji-Entwurf bleibt erhalten, auch wenn die Ansicht neu aufgebaut wird
     const ei = document.getElementById('emo'); if (ei && ei.value !== L.emo && document.activeElement !== ei) ei.value = L.emo;
@@ -154,6 +154,14 @@
     bluffPick(arg) { haptic(20); send('bluffPick', Number(arg)); },
     // Krampus-Joker schicken
     krampus(arg) { haptic([40, 30, 80]); send('krampus', arg); },
+    // Statistik raten: Linie verwerfen oder abschicken (Lücken werden gerade verbunden, am Ende bleibt der letzte Wert)
+    trendClear() { L.trend = L.trend.map(() => null); L.error = ''; render(); },
+    trendSend() { const it = V.games[V.g].items[V.i], k = it.show, d = L.trend.slice(), base = it.y[k - 1];
+      if (!d.some(v => v !== null)) { L.error = 'Erst die Kurve zeichnen.'; render(); return; }
+      const val = j => j < 0 ? base : d[j];
+      for (let j = 0; j < d.length; j++) if (d[j] === null) { let a = j - 1; while (a >= 0 && d[a] === null) a--; let b = j + 1; while (b < d.length && d[b] === null) b++;
+        d[j] = b >= d.length ? val(a) : val(a) + (d[b] - val(a)) * (j - a) / (b - a); }
+      L.error = ''; haptic(20); send('trend', d); },
     async drawSend(arg) { const k = Number(arg);
       if (!pad.strokes.some(x => x.length >= 4)) { L.error = 'Erst etwas malen.'; render(); return; }
       if (L.quick[k] !== undefined) return; L.quick[k] = 'draw'; L.error = ''; haptic(20); render();
@@ -183,6 +191,24 @@
   function flushStrokes() { if (!isPainter() || !pad.dirty) return; const t = performance.now(); if (t - lastSend < 250 && pad.cur) return; lastSend = t; pad.dirty = false; act('strokes', pad.strokes.slice(-300)); }
   setInterval(flushStrokes, 250);
   app.addEventListener('pointerup', endStroke); app.addEventListener('pointercancel', endStroke);
+
+  /* ---------- Statistik raten: mit dem Finger über die Kurve wischen ---------- */
+  // Jede Spalte rechts der gestrichelten Linie bekommt den Wert unter dem Finger; bei schnellen Wischern werden übersprungene Spalten aufgefüllt
+  let tr = null;
+  function trendAt(e) {
+    const sv = document.getElementById('trendpad'); if (!sv) return null; const D = sv.dataset, m = sv.getScreenCTM(); if (!m) return null;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), n = +D.n, k = +D.k, H = +D.h, W = 1000;
+    const i = Math.round((pt.x - D.l) / ((W - D.l - D.r) / (n - 1)));
+    let f = (H - +D.b - pt.y) / (H - +D.t - +D.b); if (D.inv === '1') f = 1 - f; f = Math.max(0, Math.min(1, f));
+    return { j: Math.max(k, Math.min(n - 1, i)) - k, v: +D.lo + f * (D.hi - D.lo), out: i < k - 0.5 };
+  }
+  function trendPaint(e) { const p = trendAt(e); if (!p || !L.trend.length) return;
+    if (tr && tr.j !== null && tr.j !== p.j) { const a = tr.j, step = p.j > a ? 1 : -1; for (let j = a + step; j !== p.j; j += step) L.trend[j] = tr.v + (p.v - tr.v) * (j - a) / (p.j - a); }
+    L.trend[p.j] = Math.round(p.v * 1000) / 1000; tr = p; if (L.error) L.error = ''; render(); }
+  app.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#trendpad')) return; if (V.answered.includes(V.me)) return; e.preventDefault(); try { e.target.closest('#trendpad').setPointerCapture(e.pointerId); } catch {} tr = { j: null }; trendPaint(e); });
+  app.addEventListener('pointermove', e => { if (!tr) return; e.preventDefault(); trendPaint(e); });
+  const trendEnd = () => { tr = null; };
+  app.addEventListener('pointerup', trendEnd); app.addEventListener('pointercancel', trendEnd);
 
   /* ---------- Schütteln ---------- */
   async function askMotion() {
