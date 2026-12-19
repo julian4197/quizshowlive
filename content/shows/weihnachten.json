@@ -195,7 +195,9 @@
         },
         {
           "id": "verschluesselt",
-          "n": 2
+          "n": 5,
+          "block": "Verschlüsselt",
+          "optional": true
         }
       ]
     },
@@ -238,6 +240,12 @@
         {
           "id": "emoji-filme",
           "n": 6
+        },
+        {
+          "id": "verschluesselt",
+          "n": 5,
+          "block": "Verschlüsselt",
+          "optional": true
         }
       ]
     },
@@ -295,8 +303,14 @@
           "n": 1
         },
         {
-          "id": "verschluesselt",
+          "id": "schlitten",
           "n": 1
+        },
+        {
+          "id": "verschluesselt",
+          "n": 5,
+          "block": "Verschlüsselt",
+          "optional": true
         }
       ]
     },
@@ -4623,211 +4637,211 @@
       "img": "/assets/games/verschluesselt.webp",
       "items": [
         {
-          "q": "Schtih Lena Chthei Lieh Genacht",
+          "q": "Shtih Lenarkt Hai Ligge Naachd",
           "a": "Stille Nacht, heilige Nacht",
           "tip": "Ein Lied aus Österreich, zum ersten Mal gesungen 1818",
           "set": 1
         },
         {
-          "q": "Wär Hatt Mai Nesch Okko Ladeh Gegessen",
+          "q": "Wär Hadmai Neschoh Kola Dege Gessn",
           "a": "Wer hat meine Schokolade gegessen?",
           "tip": "Der Adventskalender ist plötzlich leer",
           "set": 1
         },
         {
-          "q": "Ichha Bno Chkei Negge Schenkä",
+          "q": "Ichap Nockei Neeg Eschen Ke",
           "a": "Ich hab noch keine Geschenke",
           "tip": "Panik am 23. Dezember",
           "set": 1
         },
         {
-          "q": "Dieh Gahn Sis Tim Oh Fenn",
+          "q": "Dih Gann Zis Timmo Fenn",
           "a": "Die Gans ist im Ofen",
           "tip": "Das Festessen brutzelt schon",
           "set": 1
         },
         {
-          "q": "Alle Jah Rehwie Dah",
+          "q": "Allé Yaa Rewie Dah",
           "a": "Alle Jahre wieder",
           "tip": "… kommt das Christuskind",
           "set": 1
         },
         {
-          "q": "Lei Seh Rih Sell Tder Schnee",
+          "q": "Lah Izer Iezel Drsh Nee",
           "a": "Leise rieselt der Schnee",
           "tip": "Still und starr ruht der See",
           "set": 2
         },
         {
-          "q": "Klinkglö Kchen Klinge Ling Eling",
+          "q": "Klinng Lök Shenkling Elling Elinng",
           "a": "Kling, Glöckchen, klingelingeling",
           "tip": "Ein Lied mit einer kleinen Glocke",
           "set": 2
         },
         {
-          "q": "Oh Mahat Wie Dah Pläts Chen Geh Back En",
+          "q": "Omma Hatt Wied Ap Letz Yenge Backn",
           "a": "Oma hat wieder Plätzchen gebacken",
           "tip": "Es duftet nach Zimt und Butter",
           "set": 2
         },
         {
-          "q": "Deh Rwein Achz Mahn Schteck Tim Kah Minn Fest",
+          "q": "Dah Weinax Mann Shteckt Imm Kah Mienfesst",
           "a": "Der Weihnachtsmann steckt im Kamin fest",
           "tip": "Vielleicht ein paar Plätzchen zu viel",
           "set": 2
         },
         {
-          "q": "Wie Rseh Hen Un Sun Term Miss Tell Zweik",
+          "q": "Vier Seen Uns Untamm Is Tell Zwaik",
           "a": "Wir sehen uns unterm Mistelzweig",
           "tip": "Achtung, Kuss-Gefahr!",
           "set": 2
         },
         {
-          "q": "Süh Ser Dieglo Ken Nie Kling En",
+          "q": "Sühsa Dieklo Ckenni Klinng N",
           "a": "Süßer die Glocken nie klingen",
           "tip": "Ein Lied: als zu der Weihnachtszeit",
           "set": 3
         },
         {
-          "q": "Fröh Lieh Schäwai Nach Tenn",
+          "q": "Frö Lisch Ewei Nach Den",
           "a": "Fröhliche Weihnachten",
           "tip": "Das sagt man am 24. zur Begrüßung",
           "set": 3
         },
         {
-          "q": "Där Bau Mna Delt Schohn",
+          "q": "Dabau Mnah Delldschon",
           "a": "Der Baum nadelt schon",
           "tip": "Ein Problem um den 27. Dezember",
           "set": 3
         },
         {
-          "q": "Woh Isd Ass Gäschenk Pah Pier",
+          "q": "Wo Hisdas Gesch Enkpa Pier",
           "a": "Wo ist das Geschenkpapier?",
           "tip": "Ohne geht nichts eingepackt",
           "set": 3
         },
         {
-          "q": "Ier Kinn Dalein Komm Ätt",
+          "q": "Ir Kindal Ainkom Ett",
           "a": "Ihr Kinderlein, kommet",
           "tip": "Ein Lied: o kommet doch all",
           "set": 3
         },
         {
-          "q": "Oh Dufrö Lieh Cheo Duse Lieh Ge",
+          "q": "Odu Fröh Lichoh Duse Lieg E",
           "a": "O du fröhliche, o du selige",
           "tip": "… gnadenbringende Weihnachtszeit",
           "set": 4
         },
         {
-          "q": "Schneh Flö Kchen Vais Rö Kchen",
+          "q": "Schnee Flök Chenvei Srök Chen",
           "a": "Schneeflöckchen, Weißröckchen",
           "tip": "Ein Lied: wann kommst du geschneit?",
           "set": 4
         },
         {
-          "q": "Ichwi Lai Nenn Hun Tun Term Baum",
+          "q": "Ichwil Lai Nenhun Tuntam Baum",
           "a": "Ich will einen Hund unterm Baum",
           "tip": "Ein Wunsch mit vier Pfoten",
           "set": 4
         },
         {
-          "q": "Wer Hadi Lichta Kätte Kaput Gämacht",
+          "q": "Wah Hadie Lichta Ketteka Puddge Macht",
           "a": "Wer hat die Lichterkette kaputt gemacht?",
           "tip": "Eine Birne ist hin und alles bleibt dunkel",
           "set": 4
         },
         {
-          "q": "Ruh Dolf Mit Där Roh Tenna Se",
+          "q": "Ruh Dolfmi Tdah Roh Tenna Ze",
           "a": "Rudolph mit der roten Nase",
           "tip": "Ein Rentier, das im Nebel leuchtet",
           "set": 4
         },
         {
-          "q": "Esis Tein Rohs Ent Schprung En",
+          "q": "Essis Tein Rosent Shprung N",
           "a": "Es ist ein Ros entsprungen",
           "tip": "Ein sehr altes Weihnachtslied über eine Blume",
           "set": 5
         },
         {
-          "q": "Lass Tunz Froh Unmun Tasein",
+          "q": "Last Unz Frohun Mun Tasain",
           "a": "Lasst uns froh und munter sein",
           "tip": "Ein Nikolauslied: lustig, lustig, tralalala",
           "set": 5
         },
         {
-          "q": "Där Glüh Wei Nisd Alle",
+          "q": "Dag Lüvai Nisdalle",
           "a": "Der Glühwein ist alle",
           "tip": "Eine Katastrophe auf dem Weihnachtsmarkt",
           "set": 5
         },
         {
-          "q": "Schö Nebe Schäh Rung",
+          "q": "Schöhne Bish Ärung",
           "a": "Schöne Bescherung",
           "tip": "Sagt man, wenn alles schiefgeht. Auch ein Filmtitel",
           "set": 5
         },
         {
-          "q": "Käh Vina Lein Zu Hauss",
+          "q": "Keh Wina Lain Zuhaus",
           "a": "Kevin – Allein zu Haus",
           "tip": "Ein Film über einen Jungen und zwei Einbrecher",
           "set": 5
         },
         {
-          "q": "Proh Snoy Jahr",
+          "q": "Proh Snoi Yah",
           "a": "Prost Neujahr",
           "tip": "Das ruft man um Mitternacht",
           "set": "silvester"
         },
         {
-          "q": "Guh Tenn Rutschin Snoi Ejahr",
+          "q": "Gutn Rutschin Snoi Ejaa",
           "a": "Guten Rutsch ins neue Jahr",
           "tip": "Das wünscht man sich vorher",
           "set": "silvester"
         },
         {
-          "q": "Dinn Afor Wann",
+          "q": "Dinna Fohr Wann",
           "a": "Dinner for One",
           "tip": "Same procedure as every year",
           "set": "silvester"
         },
         {
-          "q": "Dira Keh Tensin Dalle Nass",
+          "q": "Dira Kehten Sindal Lenass",
           "a": "Die Raketen sind alle nass",
           "tip": "Das Feuerwerk fällt leider aus",
           "set": "silvester"
         },
         {
-          "q": "Guh Tefor Sätze Für Snoi Ejahr",
+          "q": "Guhdefor Setse Fürsnoi Eyah",
           "a": "Gute Vorsätze fürs neue Jahr",
           "tip": "Spätestens am 3. Januar vergessen",
           "set": "silvester"
         },
         {
-          "q": "Wassis Tass Für Ein Leif",
+          "q": "Wassis Dass Füa Ain Laif",
           "a": "Was ist das für 1 Life",
           "tip": "Ein Internet-Spruch von 2016, mit Zahl statt Wort",
           "set": "memes"
         },
         {
-          "q": "Ichha Befer Tich",
+          "q": "Ichha Befea Tisch",
           "a": "Ich habe fertig",
           "tip": "Trapattonis berühmte Wutrede",
           "set": "memes"
         },
         {
-          "q": "Loif Tbai Dier",
+          "q": "Loiff Tbai Dia",
           "a": "Läuft bei dir",
           "tip": "Jugendwort, wenn alles klappt",
           "set": "memes"
         },
         {
-          "q": "Bie Le Felt Kip Täss Nicht",
+          "q": "Biele Feldgib Tesnischt",
           "a": "Bielefeld gibt es nicht",
           "tip": "Eine Verschwörung über eine Stadt",
           "set": "memes"
         },
         {
-          "q": "Wer Das Lies Tisd Oof",
+          "q": "Wehdas Lies Tisdohf",
           "a": "Wer das liest, ist doof",
           "tip": "Steht auf jeder zweiten Schulbank",
           "set": "memes"

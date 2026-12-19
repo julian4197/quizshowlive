@@ -1012,7 +1012,10 @@ test('Showlänge: 30, 45, 60, 90 Minuten oder alles, geschätzte Zeit passt, Fra
   for (const L of show.lengths) {
     assert.ok(g.act('gm', null, 'lineupLength', L.key).ok, L.key);
     assert.equal(g.S.length, L.key);
-    const est = estimateMin(g.games, 8);
+    // Optionale Spiele (Verschlüsselt mit 5 Runden) nimmt der Spielleiter bei Bedarf raus, sie zählen nicht zur Länge
+    const opt = (L.games || []).filter(x => x.optional).map(x => x.id);
+    assert.ok(opt.every(id => g.games.some(y => y.id === id)), `${L.key}: optionale Spiele sind im Ablauf`);
+    const est = estimateMin(g.games.filter(y => !opt.includes(y.id)), 8);
     if (L.min) assert.ok(est <= L.min + 3 && est >= L.min - 8, `${L.key}: geschätzt ${est} Minuten`);
     assert.ok(g.games[0].block, 'jede Länge beginnt mit einem Block');
     assert.ok(!g.games.some(x => ['hunt', 'buzz', 'live', 'who'].includes(x.type) && !x.cipher), 'kein Finale, kein Schnell-Buzzer, kein Turm, kein Wer war\'s');
@@ -1459,7 +1462,7 @@ test('Verschlüsselt: 5 Sätze pro Fragen-Set und Modus, Tipp nach 20 Sekunden, 
   let t = 1; const g = new Game({ show, themes, now: () => t });
   g.act('gm', null, 'lineupSet', 'memes'); g.act('gm', null, 'lineupLength', '45');
   const x = g.games.find(y => y.id === 'verschluesselt');
-  assert.equal(x.items.length, 2); assert.ok(x.items.every(it => it.set === 'memes')); assert.equal(x.title, 'Meme-Kauderwelsch');
+  assert.equal(x.items.length, 5); assert.ok(x.items.every(it => it.set === 'memes')); assert.equal(x.title, 'Meme-Kauderwelsch');
   // Tipp lässt sich im Editor pflegen, fehlt er, bleibt die Frage gültig
   assert.equal(cleanItems('buzz', [{ q: 'Proh Snoy Jahr', a: 'Prost Neujahr', tip: ' Um Mitternacht ' }])[0].tip, 'Um Mitternacht');
   assert.equal(cleanItems('buzz', [{ q: 'Wer?', a: 'Ich' }])[0].tip, undefined);
