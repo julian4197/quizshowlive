@@ -125,11 +125,11 @@ test('Schätzen: näher dran gewinnt, Komma wird verstanden', () => {
 test('Statistik raten: Handys sehen nur den Anfang, wer näher an der echten Kurve liegt, gewinnt', () => {
   const { trendRange, cleanItems } = require('../server/game');
   const { g, a, b } = setup();
-  const it = { q: 'Testkurve', unit: 'Stück', x: ['A', 'B', 'C', 'D', 'E', 'F'], y: [10, 20, 30, 40, 50, 100], show: 3 };
+  const it = { q: 'Testkurve', unit: 'Stück', x: ['A', 'B', 'C', 'D', 'E', 'F'], y: [10, 20, 30, 40, 50, 100], show: 3, why: 'Am Ende geht es steil hoch.' };
   g.games.find(x => x.type === 'trend').items = [it];
   toGame(g, 'trend');
   for (const role of ['tv', 'player']) { const v = g.view(role, a.id), c = v.games[v.g].items[0];
-    assert.deepEqual(c.y, [10, 20, 30], role + ' sieht nur den Anfang'); assert.equal(c.lo, 0); assert.ok(c.hi >= 100, 'Achse reicht über den Höchstwert'); }
+    assert.deepEqual(c.y, [10, 20, 30], role + ' sieht nur den Anfang'); assert.equal(c.why, undefined, 'die Erklärung verrät den Verlauf'); assert.equal(c.lo, 0); assert.ok(c.hi >= 100, 'Achse reicht über den Höchstwert'); }
   assert.ok(g.act('player', a.id, 'trend', [40, 50]).error, 'zu wenige Werte');
   assert.ok(g.act('player', a.id, 'trend', [40, 'x', 60]).error, 'keine Zahl');
   assert.ok(!g.act('player', a.id, 'trend', [40, 50, 90]).error);
@@ -141,7 +141,7 @@ test('Statistik raten: Handys sehen nur den Anfang, wer näher an der echten Kur
   assert.ok(g.S.res.players[a.id].ok && !g.S.res.players[b.id].ok);
   assert.match(g.S.res.players[a.id].text, /Ø 3,3 daneben/);
   assert.match(g.S.res.answer, /^Mia/);
-  const v = g.view('player', b.id); assert.deepEqual(v.games[v.g].items[0].y, it.y, 'bei der Auflösung die ganze Kurve');
+  const v = g.view('player', b.id); assert.deepEqual(v.games[v.g].items[0].y, it.y, 'bei der Auflösung die ganze Kurve'); assert.equal(v.games[v.g].items[0].why, it.why);
   // Eigene Kurven im Editor: Werte mit ; getrennt, zu sehen höchstens n-2 Werte
   const ok = cleanItems('trend', [{ q: 'Q', x: 'a; b; c; d; e', y: '1; 2,5; 3; 4; 5', show: 2, invert: 'true' }]);
   assert.deepEqual(ok[0].y, [1, 2.5, 3, 4, 5]); assert.equal(ok[0].invert, true);

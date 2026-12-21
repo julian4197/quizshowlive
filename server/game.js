@@ -763,8 +763,8 @@ class Game {
     const cur = k === this.S.g;
     const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, block: g.block || null, ...(g.wait ? { wait: g.wait } : {}), ...this.look(g) };
     if (cur) out.items = g.items.map(it => {
-      // a, b, acc: Lösungen (b ist beim Lieder-Mix die Melodie, acc die erlaubten Schreibweisen beim Flunkern)
-      const c = { ...it }; delete c.a; delete c.b; delete c.acc; delete c.years;
+      // why: Erklärung zur Kurve, verrät den Verlauf. a, b, acc: Lösungen (b ist beim Lieder-Mix die Melodie, acc die erlaubten Schreibweisen beim Flunkern)
+      const c = { ...it }; delete c.a; delete c.b; delete c.acc; delete c.years; delete c.why;
       // Statistik raten: nur der bekannte Anfang der Kurve, dazu der Wertebereich der Achse
       if (g.type === 'trend' && Array.isArray(it.y)) { Object.assign(c, trendRange(it)); c.y = it.y.slice(0, it.show); }
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
@@ -1397,7 +1397,7 @@ function cleanItem(type, it, n) {
     out.x = xs.slice(0, n); out.y = ys.slice(0, n);
     const k = Math.round(num(it.show)); out.show = isNaN(k) ? Math.ceil(n / 2) : k;
     e = need(out.show >= 2 && out.show <= n - 2, `zu sehen: 2 bis ${n - 2} Werte`); if (e) return e;
-    const src = str(it.src, 120); if (src) out.src = src;
+    const src = str(it.src, 120), why = str(it.why, 200); if (src) out.src = src; if (why) out.why = why;
     for (const f of ['min', 'max', 'dec']) { const v = num(it[f]); if (!isNaN(v) && String(it[f] ?? '').trim() !== '') out[f] = v; }
     if (out.max !== undefined && !(out.max > (out.min || 0) && out.max >= Math.max(...out.y))) delete out.max;
     if (it.invert === true || it.invert === 'true' || it.invert === '1') out.invert = true;

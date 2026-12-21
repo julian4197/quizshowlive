@@ -150,7 +150,7 @@
       return area('q', x.q, 'Was zeigt die Kurve? (z. B. Spotify-Streams von „Last Christmas“ pro Woche)') + `<div class="eopts">${inp('unit', x.unit, 'Einheit der y-Achse', 'maxlength="40" placeholder="z. B. Mio. Streams"')}${inp('show', x.show, 'So viele Werte sind am Anfang zu sehen', 'inputmode="numeric" placeholder="z. B. 5"')}</div>`
         + area('x', j(x.x), 'Beschriftungen der x-Achse, mit ; getrennt (z. B. Jan; Feb; Mär)', 600) + area('y', j(x.y), 'Echte Werte in derselben Reihenfolge, mit ; getrennt', 600)
         + `<div class="eopts">${inp('min', x.min, 'Achse von (optional)', 'inputmode="decimal" placeholder="0"')}${inp('max', x.max, 'Achse bis (optional)', 'inputmode="decimal" placeholder="automatisch"')}${sel('invert', x.invert ? 'true' : '', 'Richtung', [['', 'Große Werte oben'], ['true', 'Platz 1 oben (Charts)']])}</div>`
-        + inp('src', x.src, 'Quelle (steht bei der Auflösung)', 'maxlength="120"'); }
+        + inp('why', x.why, 'Was dahintersteckt (steht bei der Auflösung, optional)', 'maxlength="200"') + inp('src', x.src, 'Quelle (steht bei der Auflösung)', 'maxlength="120"'); }
     if (type === 'estimate') return area('q', x.q, 'Frage') + `<div class="eopts">${inp('a', typeof x.a === 'number' ? String(x.a).replace('.', ',') : x.a, 'Richtige Zahl', 'inputmode="decimal"')}${inp('unit', x.unit, 'Einheit', 'placeholder="optional" maxlength="16"')}</div>`;
     if (type === 'sort') { const n = Math.max(5, (x.list || []).length);
       return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`
