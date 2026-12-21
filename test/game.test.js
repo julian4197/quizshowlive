@@ -497,7 +497,7 @@ test('Plätzchen-Alarm: zu früh verbrennt, schnellste Reaktion gewinnt', () => 
   assert.equal(g.S.ans[b.id], 280);
   g.act('gm', null, 'reveal');
   assert.equal(g.S.res.players[b.id].ok, true);
-  assert.equal(g.S.res.players[a.id].text, 'zu früh, verbrannt');
+  assert.equal(g.S.res.players[a.id].text, 'zu früh');
   assert.equal(g.S.res.answer, 'Ben · 280 ms');
 });
 
@@ -1471,4 +1471,56 @@ test('Verschlüsselt: 5 Sätze pro Fragen-Set und Modus, Tipp nach 20 Sekunden, 
   const k = g.games.findIndex(y => y.id === 'verschluesselt');
   const pv = g.publicGame(g.games[k], g.S.g, 'player');
   assert.ok(pv.cipher);
+});
+
+test('Gesamttest Dezember 2026: Zahlen, Doppeltipp, Titel im Modus, Springen und Entfernen mitten in der Runde', () => {
+  const { cleanItems } = require('../server/game');
+  // Deutsche Tausenderpunkte beim Schätzen
+  { const { g, a, b } = setup(); start(g); toGame(g, 'estimate');
+    g.act('player', a.id, 'est', '1.984'); g.act('player', b.id, 'est', '1,5');
+    assert.equal(g.S.ans[a.id], 1984); assert.equal(g.S.ans[b.id], 1.5);
+    assert.equal(cleanItems('estimate', [{ q: 'Meter?', a: '12.350' }])[0].a, 12350);
+    assert.equal(cleanItems('estimate', [{ q: 'Meter?', a: 2.5 }])[0].a, 2.5); }
+  // Die 5 Leichten: ein Doppeltipp auf „weiter“ überspringt keine Frage
+  { const { g } = setup(); start(g); toGame(g, 'quick');
+    g.act('gm', null, 'quickNext', '0'); g.act('gm', null, 'quickNext', '0');
+    assert.equal(g.S.qk, 1); }
+  // Springen: gewonnene Runden aus dem abgebrochenen Spiel zählen nicht im nächsten
+  { const { g, a } = setup(); start(g); g.S.pwins = { [a.id]: 3 }; g.act('gm', null, 'jump', 2);
+    assert.deepEqual(g.S.pwins, {}); }
+  // Showtitel: Grundlage ist der Titel des Modus, beim Wechsel fällt der alte Gewinnername weg
+  { const { g, a } = setup(); g.act('gm', null, 'mode', 'solo'); g.act('gm', null, 'lineupSet', 'memes');
+    const base = show.modes.find(m => m.key === 'memes').title;
+    g.S.phase = 'final'; g.S.pscores = { [a.id]: 5 };
+    assert.ok(g.act('gm', null, 'titleTake').ok);
+    assert.ok(g.S.title.includes(base.replace(/^(die|der|das)\s+/i, '')), g.S.title);
+    g.S.phase = 'lobby'; g.act('gm', null, 'lineupSet', 'mix'); assert.equal(g.S.title, undefined); }
+  // Fehlgeschlagene Änderungen am Ablauf lassen die gewählte Länge stehen
+  { const { g } = setup(); g.act('gm', null, 'lineupLength', '45');
+    assert.ok(g.act('gm', null, 'lineupMove', { k: 0, d: -1 }).error); assert.equal(g.S.length, '45');
+    start(g); assert.ok(g.act('gm', null, 'lineupRemove', 0).error); assert.equal(g.S.length, '45'); }
+  // Wer gebuzzert hat, wird entfernt: Buzzer wieder frei, Zeit läuft weiter
+  { const { g, a, clock } = setup(); start(g); toGame(g, 'reveal'); clock.add(1000);
+    g.act('player', a.id, 'buzz'); clock.add(2000); g.act('gm', null, 'kick', a.id);
+    assert.equal(g.S.buzz, null); assert.equal(g.S.pauseAt, null); assert.equal(g.S.paused, 2000); }
+  // Wer malt, wird entfernt: jemand anderes übernimmt
+  { const { g, a } = setup(); g.join(null, 'Cem', 0); start(g); toGame(g, 'draw');
+    const was = g.S.draw.painter; g.act('gm', null, 'kick', was);
+    assert.ok(g.S.draw.painter && g.S.draw.painter !== was); assert.ok(a); }
+});
+
+test('Wer offline ist, hält die Runde nicht auf', () => {
+  const { g, a, b } = setup(); const c = g.join(null, 'Cem', 0).player; start(g); toGame(g, 'bluff');
+  g.act('player', a.id, 'bluffWrite', 'Ein Hering'); c.online = false;
+  g.act('player', b.id, 'bluffWrite', 'Ein Besen');
+  assert.equal(g.S.bluff.stage, 'vote');
+});
+
+test('Wem das Spiel gehört: bei Punkten pro Frage zählt, wer mehr geholt hat, nicht wer überhaupt etwas hatte', () => {
+  const g = new Game({ show, themes }); g.act('gm', null, 'mode', 'solo');
+  const a = g.join(null, 'Mia').player, b = g.join(null, 'Ben').player;
+  const res = { players: { [a.id]: { ok: true }, [b.id]: { ok: true } }, award: { [a.id]: 4, [b.id]: 1 } };
+  g.countWins(res, 1); assert.deepEqual(g.S.pwins, { [a.id]: 4, [b.id]: 1 });
+  g.S.phase = 'result'; g.act('gm', null, 'award', null);
+  assert.deepEqual(g.S.gameWinners[0], [a.id], 'nur Mia, nicht beide');
 });

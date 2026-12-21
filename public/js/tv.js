@@ -33,9 +33,13 @@
     });
     return yt.ready;
   }
+  // „Ton aus“ gilt auch für YouTube
+  function ytSound(p) { try { sound.on ? p.unMute() : p.mute(); } catch {} }
   function stopMedia() { clearTimeout(yt.stopT); yt.key = ''; if (yt.el) yt.el.className = 'ytwrap'; try { yt.player && yt.player.pauseVideo(); } catch {} }
   const ERR = { 2: 'Ungültige Video-ID', 5: 'Video lässt sich hier nicht abspielen', 100: 'Video gibt es nicht mehr oder es ist privat', 101: 'Der Rechteinhaber erlaubt kein Einbetten', 150: 'Der Rechteinhaber erlaubt kein Einbetten' };
+  const MUTED = 'Der Ton am Fernseher ist aus. Dort die Maus bewegen und unten rechts auf „Ton“ klicken.';
   async function playMedia(m) {
+    if (!sound.on) conn.emit('tvError', { text: MUTED });
     try { await ytApi(); } catch (e) { conn.emit('tvError', { text: 'YouTube ist am Fernseher nicht erreichbar. Läuft der Fernseher-Browser mit Internet?' }); return; }
     if (!yt.el) { yt.el = document.createElement('div'); yt.el.className = 'ytwrap'; yt.el.innerHTML = '<div class="ytbox"><div id="ytp"></div></div>'; box.appendChild(yt.el); }
     clearTimeout(yt.stopT); yt.key = m.key;
@@ -44,14 +48,14 @@
     if (!yt.player) {
       await new Promise(res => { yt.player = new YT.Player('ytp', { width: '100%', height: '100%', videoId: m.yt,
         playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, start: m.start || 0, end: m.end || undefined },
-        events: { onReady: e => { try { e.target.unMute(); e.target.setVolume(100); e.target.loadVideoById(opts); } catch {} res(); },
+        events: { onReady: e => { try { ytSound(e.target); e.target.setVolume(100); e.target.loadVideoById(opts); } catch {} res(); },
           onStateChange: e => { const P = YT.PlayerState;
             // Vorhang erst weg, wenn das Bild läuft; bei Pause, Ende oder neuem Video sofort wieder davor (da zeigt YouTube Titel und Vorschläge).
             // Kurzes Nachladen mitten im Clip lässt den Vorhang, wie er ist.
             if (yt.el && e.data !== P.BUFFERING) yt.el.classList.toggle('playing', e.data === P.PLAYING && !!yt.key);
             if (e.data === P.ENDED) stopMedia(); },
           onError: e => { stopMedia(); conn.emit('tvError', { text: 'YouTube: ' + (ERR[e.data] || 'Fehler ' + e.data) + '. Bitte im Editor einen anderen Link eintragen.' }); } } }); });
-    } else { try { yt.player.unMute(); yt.player.loadVideoById(opts); } catch {} }
+    } else { try { ytSound(yt.player); yt.player.loadVideoById(opts); } catch {} }
     const ms = ((m.end || (m.start || 0) + 20) - (m.start || 0)) * 1000 + 2500;
     yt.stopT = setTimeout(stopMedia, ms);
   }
@@ -64,24 +68,31 @@
       // Lieder in Häppchen (3, 5, 10 Sekunden): nach der Länge anhalten
       au.el.addEventListener('timeupdate', () => { if (au.limit && au.el.currentTime >= au.limit) { au.el.pause(); au.limit = 0; } }); }
     stopMedia(); au.key = m.key; au.limit = Number(m.secs) > 0 && Number(m.secs) < 60 ? Number(m.secs) : 0; au.el.src = m.audio; au.el.currentTime = 0;
-    if (!sound.on) return;
+    au.el.muted = !sound.on; if (!sound.on) conn.emit('tvError', { text: MUTED });
     au.el.play().catch(() => conn.emit('tvError', { text: 'Ton am Fernseher ist noch gesperrt. Einmal auf „Ton an“ klicken.' }));
   }
 
   /* ---------- Der Stern wandert: Führungswechsel als Einblendung ----------
      Liegt jemand Neues vorne, fliegt der Stern hinüber: kurze Einblendung, Ton und Konfetti in der Farbe der neuen Spitze. */
   const stealEl = document.createElement('div'); stealEl.className = 'steal'; stealEl.setAttribute('role', 'status'); box.appendChild(stealEl);
-  let lastLead, stealT = 0, lastKr = '';
+  let lastLead, stealT = 0, stealIn = 0, lastKr = '';
+  const STEAL_MS = 3000; // wie die Animation stealfade in app.css
   function starCheck(v) {
+    // Geht es schon weiter, liegt nichts mehr über der nächsten Frage
+    if (['intro', 'play', 'lobby'].includes(v.phase)) { clearTimeout(stealIn); stealEl.classList.remove('on'); }
     if (v.phase === 'lobby') { lastLead = null; return; }
     const L = SQV.ctx(v).standing().lead, key = L ? (L.id || 't' + L.team) : null;
     if (lastLead === undefined) { lastLead = key; return; } // erster Stand nach dem Laden: keine Einblendung
     if (key && key !== lastLead) {
       const stolen = lastLead !== null;
-      stealEl.innerHTML = `<div class="st-in" style="--c:${L.color}">${ic('star')}<b class="disp">${stolen ? 'Stern geklaut!' : 'Der Stern wandert!'}</b><span>${SQ.esc(L.name)} ${stolen ? 'liegt jetzt vorne' : 'geht in Führung'}</span></div>`;
-      stealEl.classList.remove('on'); void stealEl.offsetWidth; stealEl.classList.add('on');
-      clearTimeout(stealT); stealT = setTimeout(() => stealEl.classList.remove('on'), 4200);
-      SFX.steal(); const t = v.themes[v.theme]; fx.celebrate([L.color, t.accent, t.text]);
+      // Bei der Auflösung erst die Lösung lesen lassen, dann fliegt der Stern
+      const show = () => {
+        stealEl.innerHTML = `<div class="st-in" style="--c:${L.color}">${ic('star')}<b class="disp">${stolen ? 'Stern geklaut!' : 'Der Stern wandert!'}</b><span>${SQ.esc(L.name)} ${stolen ? 'liegt jetzt vorne' : 'geht in Führung'}</span></div>`;
+        stealEl.classList.remove('on'); void stealEl.offsetWidth; stealEl.classList.add('on');
+        clearTimeout(stealT); stealT = setTimeout(() => stealEl.classList.remove('on'), STEAL_MS);
+        SFX.steal(); const t = v.themes[v.theme]; fx.celebrate([L.color, t.accent, t.text]);
+      };
+      clearTimeout(stealIn); stealIn = setTimeout(show, v.phase === 'reveal' ? 2200 : 300);
     }
     lastLead = key;
   }
@@ -119,7 +130,7 @@
   const paint = () => { soundBtn.innerHTML = `${ic(sound.on ? 'sound' : 'mute')} Ton ${sound.on ? 'an' : 'aus'}`; fsBtn.innerHTML = `${ic('full')} Vollbild`; };
   const full = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); };
   unlock.addEventListener('click', () => { unlockAudio(); SFX.reveal(); unlock.remove(); paint(); });
-  soundBtn.addEventListener('click', () => { if (sound.on) sound.on = false; else { unlockAudio(); SFX.reveal(); } paint(); });
+  soundBtn.addEventListener('click', () => { if (sound.on) sound.on = false; else { unlockAudio(); SFX.reveal(); } ytSound(yt.player); if (au.el) au.el.muted = !sound.on; paint(); });
   fsBtn.addEventListener('click', full);
   document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') full(); });
   paint();

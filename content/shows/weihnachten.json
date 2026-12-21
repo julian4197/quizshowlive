@@ -3588,14 +3588,14 @@
           "set": "silvester"
         },
         {
-          "q": "Wie viele Kristalle hat die Silvesterkugel am Times Square in New York?",
-          "a": 2688,
+          "q": "Wie viele Kristalle hat die neue Silvesterkugel am Times Square in New York?",
+          "a": 5280,
           "unit": "",
           "set": "silvester"
         },
         {
-          "q": "Wie viel wiegt die Silvesterkugel am Times Square?",
-          "a": 5386,
+          "q": "Wie viel wiegt die neue Silvesterkugel am Times Square?",
+          "a": 5602,
           "unit": "kg",
           "set": "silvester"
         },

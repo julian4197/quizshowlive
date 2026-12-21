@@ -99,7 +99,7 @@ test('Spielleiter, Fernseher und 12 Handys spielen zusammen', async () => {
 
 test('Spielleiter lädt eigene Bilder hoch, nur mit PIN und nur JPEG', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'showquiz-'));
-  const port = 3800 + Math.floor(Math.random() * 500);
+  const port = 3800 + Math.floor(Math.random() * 200); // ohne 4045 und 4190: die sperrt fetch
   const srv = createServer({ port, dataDir: dir, pin: '4242', quiet: true });
   await srv.listen();
   const base = `http://localhost:${port}`;
