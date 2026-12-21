@@ -115,7 +115,7 @@
     },
     mc(arg) { haptic(20); send('mc', Number(arg)); },
     tf(arg) { haptic(20); send('tf', arg === '1'); },
-    est() { const el = document.getElementById('est'); const v = el && parseFloat(el.value.replace(',', '.')); if (isNaN(v)) { L.error = 'Bitte eine Zahl eingeben.'; render(); return; } L.error = ''; send('est', v); },
+    est() { const el = document.getElementById('est'); const v = el ? SQ.numDe(el.value) : NaN; if (isNaN(v)) { L.error = 'Bitte eine Zahl eingeben.'; render(); return; } L.error = ''; send('est', v); },
     stop() { haptic(40); send('stop', Math.round(now() - V.playStart)); },
     move(arg) { const [k, d] = arg.split(':').map(Number); const o = L.sort; const j = k + d; if (j < 0 || j >= o.length) return; [o[k], o[j]] = [o[j], o[k]]; render(); },
     sortSend() { send('sort', L.sort.slice()); },

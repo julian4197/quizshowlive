@@ -331,5 +331,7 @@
     return out;
   }
 
-  W.SQ = { ROOM, withRoom, resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, fitTV, fitWords, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, pixelCols, pixelate, GARLAND, tvBox, cues };
+  // Zahl so, wie man sie auf Deutsch tippt: „1.984“ ist eintausendneunhundertvierundachtzig (wie numDe im Server)
+  const numDe = v => { const s = String(v ?? '').replace(/[\s\u00a0\u202f]/g, ''); return parseFloat((/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) ? s.replace(/\./g, '') : s).replace(',', '.')); };
+  W.SQ = { numDe, ROOM, withRoom, resetTheme: () => { appliedTheme = null; }, P, ic, esc, badImg, fmt, pts, now, connect, applyTheme, setHTML, fitTV, fitWords, morph, fx, sound, unlockAudio, tone, SFX, playMelody, tileOrder, pixelCols, pixelate, GARLAND, tvBox, cues };
 })(window);

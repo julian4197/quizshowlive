@@ -151,7 +151,7 @@
         + area('x', j(x.x), 'Beschriftungen der x-Achse, mit ; getrennt (z. B. Jan; Feb; Mär)', 600) + area('y', j(x.y), 'Echte Werte in derselben Reihenfolge, mit ; getrennt', 600)
         + `<div class="eopts">${inp('min', x.min, 'Achse von (optional)', 'inputmode="decimal" placeholder="0"')}${inp('max', x.max, 'Achse bis (optional)', 'inputmode="decimal" placeholder="automatisch"')}${sel('invert', x.invert ? 'true' : '', 'Richtung', [['', 'Große Werte oben'], ['true', 'Platz 1 oben (Charts)']])}</div>`
         + inp('src', x.src, 'Quelle (steht bei der Auflösung)', 'maxlength="120"'); }
-    if (type === 'estimate') return area('q', x.q, 'Frage') + `<div class="eopts">${inp('a', x.a, 'Richtige Zahl', 'inputmode="decimal"')}${inp('unit', x.unit, 'Einheit', 'placeholder="optional" maxlength="16"')}</div>`;
+    if (type === 'estimate') return area('q', x.q, 'Frage') + `<div class="eopts">${inp('a', typeof x.a === 'number' ? String(x.a).replace('.', ',') : x.a, 'Richtige Zahl', 'inputmode="decimal"')}${inp('unit', x.unit, 'Einheit', 'placeholder="optional" maxlength="16"')}</div>`;
     if (type === 'sort') { const n = Math.max(5, (x.list || []).length);
       return area('q', x.q, 'Aufgabe') + `<p class="small muted" style="margin:0">Einträge mit Jahreszahl. Die Reihenfolge ergibt sich aus den Jahren, gemischt wird automatisch.</p>`
         + Array.from({ length: Math.min(6, n + ((x.list || []).length >= 6 ? 0 : 1)) }, (_, k) => `<div class="eopts erow">${inp(`list.${k}`, (x.list || [])[k], 'Eintrag ' + (k + 1), (k < 3 ? '' : 'placeholder="optional"') + ' maxlength="60"')}${inp(`years.${k}`, (x.years || [])[k], 'Jahr', 'inputmode="numeric"')}</div>`).join(''); }
