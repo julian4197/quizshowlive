@@ -781,6 +781,7 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .tv-main.trend{gap:1.2cqw}
 .tv .q.tq{font-size:3cqw;max-width:88cqw}
 .tv-main.trend>.sub{max-width:88cqw}
+.tv-main.trend>.twhy{font-size:1.75cqw;color:var(--text);max-width:80cqw}
 .tgbox{width:min(66cqw,100%);padding:1cqw 1.4cqw .4cqw;border-radius:var(--radius);background:color-mix(in srgb, var(--surface) 86%, transparent);border:1px solid var(--line)}
 .tg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--font-body)}
 .tg-grid{stroke:var(--line);stroke-width:2}
@@ -818,7 +819,8 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .tg-name.win{font-size:28px}
 @media (prefers-reduced-motion: reduce){.tg-name{animation:none;opacity:1}}
 .trside .sol small{display:block;font-size:1.3cqw;font-weight:700;color:var(--muted)}
-.trside .tsrc,.trside .trh{font-size:1.15cqw;max-width:none}
+.trv .tsrc,.trside .trh{font-size:1.15cqw;max-width:none}
+.trv .tsrc{margin:.2cqw -4cqw .4cqw 0;text-align:left}
 .estl.trl li b{flex:1 1 auto}
 /* Verschlüsselt: der Satz in Lautschrift auf einer Karte, darunter Tipp und Buzzer-Hinweis */
 .tv-main.cipher{gap:1.4cqw}
