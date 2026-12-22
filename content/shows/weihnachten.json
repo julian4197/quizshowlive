@@ -337,12 +337,12 @@
           "a": 0
         },
         {
-          "q": "In welchem Land ist Brathähnchen aus dem Fast-Food-Eimer ein beliebtes Weihnachtsessen?",
+          "q": "In welchem Land legen 13 freche Weihnachtsgesellen den Kindern Geschenke in die Schuhe?",
           "o": [
-            "USA",
-            "Japan",
-            "Australien",
-            "Brasilien"
+            "Finnland",
+            "Island",
+            "Schottland",
+            "Kanada"
           ],
           "a": 1
         }
@@ -376,7 +376,8 @@
         {
           "q": "Der erste Adventskranz hing 1839 in einem Hamburger Kinderheim und hatte mehr als 20 Kerzen.",
           "a": true,
-          "set": 1
+          "set": 1,
+          "thema": "adventskranz"
         },
         {
           "q": "„Jingle Bells“ war das erste Lied, das im Weltall gespielt wurde.",
@@ -461,7 +462,8 @@
         {
           "q": "„Last Christmas“ von Wham! war 1984 in England auf Platz 1.",
           "a": false,
-          "set": 3
+          "set": 3,
+          "thema": "last-christmas-1984"
         },
         {
           "q": "Eine Gurke im Weihnachtsbaum zu verstecken, ist ein alter deutscher Brauch.",
@@ -496,12 +498,14 @@
         {
           "q": "In Spanien isst man um Mitternacht zwölf Weintrauben, eine pro Glockenschlag.",
           "a": true,
-          "set": "silvester"
+          "set": "silvester",
+          "thema": "trauben"
         },
         {
           "q": "Silvester heißt so, weil ein Papst namens Silvester an einem 31. Dezember gestorben ist.",
           "a": true,
-          "set": "silvester"
+          "set": "silvester",
+          "thema": "papst"
         },
         {
           "q": "Bleigießen mit echtem Blei ist in der EU seit 2018 verboten.",
@@ -511,7 +515,8 @@
         {
           "q": "Die ersten Menschen, die Neujahr feiern, leben auf Inseln des Staates Kiribati im Pazifik.",
           "a": true,
-          "set": "silvester"
+          "set": "silvester",
+          "thema": "kiribati"
         },
         {
           "q": "Jeder Schaumwein, der in der Flasche gärt, darf Champagner heißen.",
@@ -546,12 +551,14 @@
         {
           "q": "Das Wort „Meme“ ist älter als das Internet.",
           "a": true,
-          "set": "memes"
+          "set": "memes",
+          "thema": "dawkins"
         },
         {
           "q": "Der Rickroll-Song „Never Gonna Give You Up“ erschien schon 1987.",
           "a": true,
-          "set": "memes"
+          "set": "memes",
+          "thema": "rickroll"
         },
         {
           "q": "„Gangnam Style“ war das erste YouTube-Video mit einer Milliarde Aufrufen.",
@@ -561,12 +568,14 @@
         {
           "q": "Grumpy Cat hatte im echten Leben wirklich ständig schlechte Laune.",
           "a": false,
-          "set": "memes"
+          "set": "memes",
+          "thema": "grumpy"
         },
         {
           "q": "Das Foto hinter „Hide the Pain Harold“ stammt aus einer Stockfoto-Serie.",
           "a": true,
-          "set": "memes"
+          "set": "memes",
+          "thema": "stockfoto"
         },
         {
           "q": "Die ersten Emojis wurden in den USA erfunden.",
@@ -576,12 +585,14 @@
         {
           "q": "Nyan Cat ist eine Katze mit einem Körper aus Pizza.",
           "a": false,
-          "set": "memes"
+          "set": "memes",
+          "thema": "poptart"
         },
         {
           "q": "Die Ice Bucket Challenge sammelte Spenden für die Krebsforschung.",
           "a": false,
-          "set": "memes"
+          "set": "memes",
+          "thema": "als"
         },
         {
           "q": "„Baby Shark“ ist das meistgesehene Video auf YouTube.",
@@ -596,7 +607,8 @@
         {
           "q": "Das „This is fine“-Bild mit dem Hund im brennenden Zimmer ist ein echtes Foto.",
           "a": false,
-          "set": "memes"
+          "set": "memes",
+          "thema": "this-is-fine"
         },
         {
           "q": "Das Foto zum „Distracted Boyfriend“-Meme hat ein Fotograf aus Spanien gemacht.",
@@ -968,7 +980,8 @@
               ]
             }
           ],
-          "set": "memes"
+          "set": "memes",
+          "thema": "kabosu"
         },
         {
           "secs": 20,
@@ -1012,7 +1025,8 @@
               "a": 2
             }
           ],
-          "set": "memes"
+          "set": "memes",
+          "thema": "grumpy"
         }
       ],
       "rounds": 1,
@@ -1876,7 +1890,7 @@
           "set": 4
         },
         {
-          "q": "Welcher Film ist das? Nach einem Sturz vom Dach zieht ein Vater den Mantel des Weihnachtsmanns an und muss dessen Job übernehmen.",
+          "q": "Welcher Film ist das? Der Weihnachtsmann stürzt vom Dach, ein Vater zieht seinen Mantel an und muss ab da den Job übernehmen.",
           "o": [
             "Santa Clause – Eine schöne Bescherung",
             "Schöne Bescherung",
@@ -1997,7 +2011,7 @@
           "set": "silvester"
         },
         {
-          "q": "In welchem Film gesteht Harry seiner besten Freundin an Silvester endlich seine Liebe?",
+          "q": "In welchem Film rennt ein Mann an Silvester durch New York, um seiner besten Freundin endlich seine Liebe zu gestehen?",
           "o": [
             "Notting Hill",
             "Pretty Woman",
@@ -3423,10 +3437,11 @@
         {
           "q": "In welchem Jahr erschien „Last Christmas“?",
           "a": 1984,
-          "unit": ""
+          "unit": "",
+          "thema": "last-christmas-1984"
         },
         {
-          "q": "In welchem Jahr kam „Kevin – Allein zu Haus“ in die Kinos?",
+          "q": "In welchem Jahr kam „Kevin – Allein zu Haus“ in die US-Kinos?",
           "a": 1990,
           "unit": "",
           "set": 3
@@ -3477,7 +3492,8 @@
           "q": "In welchem Jahr wurde der erste Adventskranz aufgehängt?",
           "a": 1839,
           "unit": "",
-          "set": 2
+          "set": 2,
+          "thema": "adventskranz"
         },
         {
           "q": "In welchem Jahr erschien „All I Want for Christmas Is You“ von Mariah Carey?",
@@ -3492,7 +3508,7 @@
           "set": 2
         },
         {
-          "q": "In welchem Jahr kam „Nightmare Before Christmas“ in die Kinos?",
+          "q": "In welchem Jahr kam „Nightmare Before Christmas“ in die US-Kinos?",
           "a": 1993,
           "unit": "",
           "set": 2
@@ -3510,7 +3526,7 @@
           "set": 3
         },
         {
-          "q": "Seit welchem Jahr malt Coca-Cola den Weihnachtsmann für die Werbung, gezeichnet von Haddon Sundblom?",
+          "q": "In welchem Jahr zeichnete Haddon Sundblom zum ersten Mal den Weihnachtsmann für die Coca-Cola-Werbung?",
           "a": 1931,
           "unit": "",
           "set": 3
@@ -3564,7 +3580,7 @@
           "set": 5
         },
         {
-          "q": "In welchem Jahr kam „Ist das Leben nicht schön?“ in die Kinos?",
+          "q": "In welchem Jahr kam „Ist das Leben nicht schön?“ in die US-Kinos?",
           "a": 1946,
           "unit": "",
           "set": 5
@@ -3597,11 +3613,12 @@
           "q": "Wie viel wiegt die neue Silvesterkugel am Times Square?",
           "a": 5602,
           "unit": "kg",
-          "set": "silvester"
+          "set": "silvester",
+          "thema": "silvesterkugel"
         },
         {
-          "q": "Wie viele Stunden liegen zwischen dem ersten und dem letzten Ort der Welt, der Neujahr feiert?",
-          "a": 26,
+          "q": "Wie viele Stunden liegen zwischen dem ersten und dem letzten bewohnten Ort der Welt, der Neujahr feiert?",
+          "a": 25,
           "unit": "Std.",
           "set": "silvester"
         },
@@ -3627,13 +3644,15 @@
           "q": "In welchem Jahr wurde das allererste YouTube-Video hochgeladen?",
           "a": 2005,
           "unit": "",
-          "set": "memes"
+          "set": "memes",
+          "thema": "youtube-2005"
         },
         {
           "q": "In welchem Jahr erschien „Never Gonna Give You Up“?",
           "a": 1987,
           "unit": "",
-          "set": "memes"
+          "set": "memes",
+          "thema": "rickroll"
         },
         {
           "q": "In welchem Jahr erschien „Gangnam Style“?",
@@ -3645,13 +3664,15 @@
           "q": "Wie viele Millionen Dollar sammelte die Ice Bucket Challenge 2014 ungefähr für die ALS-Forschung?",
           "a": 115,
           "unit": "Mio. $",
-          "set": "memes"
+          "set": "memes",
+          "thema": "als"
         },
         {
           "q": "In welchem Jahr erfand Richard Dawkins das Wort „Meme“?",
           "a": 1976,
           "unit": "",
-          "set": "memes"
+          "set": "memes",
+          "thema": "dawkins"
         },
         {
           "q": "Wie viele Zeichen durfte ein Tweet anfangs höchstens haben?",
@@ -3663,7 +3684,8 @@
           "q": "Wie alt wurde Kabosu, der Shiba Inu hinter dem Doge-Meme?",
           "a": 18,
           "unit": "Jahre",
-          "set": "memes"
+          "set": "memes",
+          "thema": "kabosu"
         },
         {
           "q": "In welchem Jahr erschien das Video „Nyan Cat“?",
@@ -3870,7 +3892,8 @@
           "min": 0,
           "max": 50,
           "why": "30 Mal hat der Riesenbock gebrannt. Nach 2016 aber nur noch ein einziges Mal, im Jahr 2021.",
-          "src": "gavlegoat.com, Wikipedia (Gävle goat)"
+          "src": "gavlegoat.com, Wikipedia (Gävle goat)",
+          "thema": "gaevle"
         },
         {
           "q": "Oktoberfest: Wie viele Brathendl werden auf der Wiesn verputzt?",
@@ -4065,7 +4088,8 @@
           "min": 0,
           "max": 6400,
           "why": "Früher war sie aus Eisen und Holz, 1955 aus Alu und so leicht wie ein Mensch. Heute wiegt sie so viel wie ein Elefant.",
-          "src": "timessquarenyc.org, Baruch College, Untapped New York"
+          "src": "timessquarenyc.org, Baruch College, Untapped New York",
+          "thema": "silvesterkugel"
         },
         {
           "set": "silvester",
@@ -4545,7 +4569,8 @@
             "Ziege",
             "Strohbock"
           ],
-          "set": 5
+          "set": 5,
+          "thema": "gaevle"
         },
         {
           "q": "In Japan essen viele Familien an Weihnachten ___ aus dem Eimer.",
@@ -4782,7 +4807,8 @@
             "Traube",
             "Trauben"
           ],
-          "set": "silvester"
+          "set": "silvester",
+          "thema": "trauben"
         },
         {
           "q": "In Dänemark springt man um Mitternacht von ___ ins neue Jahr.",
@@ -4873,7 +4899,8 @@
           "acc": [
             "Kabozu"
           ],
-          "set": "memes"
+          "set": "memes",
+          "thema": "kabosu"
         },
         {
           "q": "Die „Grumpy Cat“ hieß im echten Leben ___.",
@@ -4883,7 +4910,8 @@
             "Tartar Sauce",
             "Tartar"
           ],
-          "set": "memes"
+          "set": "memes",
+          "thema": "grumpy"
         },
         {
           "q": "Der Mann aus dem „Hide the Pain Harold“-Meme ist im echten Leben ein ungarischer ___.",
@@ -4910,7 +4938,8 @@
             "Poptart",
             "Pop-Tarts"
           ],
-          "set": "memes"
+          "set": "memes",
+          "thema": "poptart"
         },
         {
           "q": "Die Ice Bucket Challenge sammelte Spenden gegen die Nervenkrankheit ___.",
@@ -4918,7 +4947,8 @@
           "acc": [
             "Amyotrophe Lateralsklerose"
           ],
-          "set": "memes"
+          "set": "memes",
+          "thema": "als"
         },
         {
           "q": "Das Wort „Meme“ erfand 1976 der britische ___ Richard Dawkins.",
@@ -4927,7 +4957,8 @@
             "Evolutionsbiologe",
             "Zoologe"
           ],
-          "set": "memes"
+          "set": "memes",
+          "thema": "dawkins"
         },
         {
           "q": "Das Foto zum „Distracted Boyfriend“-Meme ist eigentlich ein ___.",
@@ -4937,7 +4968,8 @@
             "Stockbild",
             "Archivfoto"
           ],
-          "set": "memes"
+          "set": "memes",
+          "thema": "stockfoto"
         },
         {
           "q": "Der Kopf aus dem „Stonks“-Meme heißt im Internet „Meme ___“.",
@@ -5337,22 +5369,22 @@
           "a": 1
         },
         {
-          "q": "In welchem Jahr kam „Drei Haselnüsse für Aschenbrödel“ heraus?",
+          "q": "Was steckt NICHT in den „Drei Haselnüssen für Aschenbrödel“?",
           "o": [
-            "1965",
-            "1969",
-            "1973",
-            "1981"
+            "Ein Ballkleid",
+            "Ein Jägerkostüm",
+            "Gläserne Schuhe",
+            "Ein Brautkleid"
           ],
           "a": 2
         },
         {
-          "q": "Welches Land schenkt London jedes Jahr den Weihnachtsbaum für den Trafalgar Square?",
+          "q": "Was brachten die Weisen aus dem Morgenland laut Bibel NICHT mit?",
           "o": [
-            "Norwegen",
-            "Dänemark",
-            "Schweden",
-            "Kanada"
+            "Silber",
+            "Gold",
+            "Weihrauch",
+            "Myrrhe"
           ],
           "a": 0
         },
@@ -5374,7 +5406,8 @@
             "Von einem Feuerwerker"
           ],
           "a": 2,
-          "set": "silvester"
+          "set": "silvester",
+          "thema": "papst"
         },
         {
           "q": "Wo feiern Menschen als Erste Neujahr?",
@@ -5385,7 +5418,8 @@
             "Australien"
           ],
           "a": 2,
-          "set": "silvester"
+          "set": "silvester",
+          "thema": "kiribati"
         },
         {
           "q": "Wer sagt in „Dinner for One“: „The same procedure as every year, James“?",
@@ -5429,7 +5463,8 @@
             "Mops"
           ],
           "a": 1,
-          "set": "memes"
+          "set": "memes",
+          "thema": "kabosu"
         },
         {
           "q": "Wo sitzt der Hund im Meme „This is fine“?",
@@ -5440,7 +5475,8 @@
             "Im Schneesturm"
           ],
           "a": 2,
-          "set": "memes"
+          "set": "memes",
+          "thema": "this-is-fine"
         },
         {
           "q": "Welche Plattform wurde 2005 gegründet?",
@@ -5451,7 +5487,8 @@
             "Facebook"
           ],
           "a": 2,
-          "set": "memes"
+          "set": "memes",
+          "thema": "youtube-2005"
         },
         {
           "q": "Wofür steht „GIF“?",
@@ -5528,34 +5565,34 @@
       "rules": "Vier Antworten, eine stimmt. Alles rund um Filme zur Weihnachtszeit.",
       "items": [
         {
-          "q": "Wie heißt der Junge, der in „Kevin – Allein zu Haus“ zurückbleibt?",
+          "q": "In welche Stadt fliegt die Familie in „Kevin – Allein zu Haus“ ohne Kevin?",
           "o": [
-            "Kevin",
-            "Tim",
-            "Max",
-            "Paul"
+            "London",
+            "Paris",
+            "Rom",
+            "Miami"
           ],
-          "a": 0
+          "a": 1
         },
         {
-          "q": "Welche Märchenfigur verliert in „Drei Haselnüsse für Aschenbrödel“ ihren Schuh?",
+          "q": "Was verliert Aschenbrödel in „Drei Haselnüsse für Aschenbrödel“ auf dem Ball?",
           "o": [
-            "Aschenbrödel",
-            "Schneewittchen",
-            "Rapunzel",
-            "Rotkäppchen"
+            "Ihre Krone",
+            "Eine Haselnuss",
+            "Ihren Schuh",
+            "Einen Handschuh"
           ],
-          "a": 0
+          "a": 2
         },
         {
-          "q": "Welches grüne Wesen will in einem Kinderbuch-Klassiker Weihnachten stehlen?",
+          "q": "Wie heißt der Hund des Grinch?",
           "o": [
-            "Der Grinch",
-            "Shrek",
-            "Yoda",
-            "Kermit"
+            "Rex",
+            "Bello",
+            "Olaf",
+            "Max"
           ],
-          "a": 0
+          "a": 3
         }
       ],
       "img": "/assets/games/filme.webp"
@@ -5572,7 +5609,7 @@
           "a": false
         },
         {
-          "q": "Rudolph mit der roten Nase wurde für die Werbebroschüre eines Kaufhauses erfunden.",
+          "q": "Rund um Weihnachten ist die Erde der Sonne näher als im Sommer.",
           "a": true
         },
         {
