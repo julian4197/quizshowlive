@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { Game, MELODIES, BET_JAR, cleanEmoji, itemKey, topicOf } = require('../server/game');
+const { Game, MELODIES, BET_JAR, cleanEmoji, itemKey, topicOf, topicsOf } = require('../server/game');
 
 const ROOT = path.join(__dirname, '..');
 const themes = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/themes.json'), 'utf8'));
@@ -1512,7 +1512,7 @@ test('Gesamttest Dezember 2026: Zahlen, Doppeltipp, Titel im Modus, Springen und
 test('Wer offline ist, hält die Runde nicht auf', () => {
   const { g, a, b } = setup(); const c = g.join(null, 'Cem', 0).player; start(g); toGame(g, 'bluff');
   g.act('player', a.id, 'bluffWrite', 'Ein Hering'); c.online = false;
-  g.act('player', b.id, 'bluffWrite', 'Ein Besen');
+  g.act('player', b.id, 'bluffWrite', 'Ein Kaktus');
   assert.equal(g.S.bluff.stage, 'vote');
 });
 
@@ -1523,4 +1523,22 @@ test('Wem das Spiel gehört: bei Punkten pro Frage zählt, wer mehr geholt hat, 
   g.countWins(res, 1); assert.deepEqual(g.S.pwins, { [a.id]: 4, [b.id]: 1 });
   g.S.phase = 'result'; g.act('gm', null, 'award', null);
   assert.deepEqual(g.S.gameWinners[0], [a.id], 'nur Mia, nicht beide');
+});
+
+test('Keine Frage verrät die Lösung einer anderen: jedes "thema" kommt pro Show nur einmal vor', () => {
+  for (const qset of [null, 1, 2, 3, 4, 5, 'silvester', 'memes']) for (const len of ['90', 'alles']) for (let n = 0; n < 15; n++) {
+    const g = new Game({ show, themes }); g.act('gm', null, 'lineupSet', qset); g.act('gm', null, 'lineupLength', len);
+    g.join(null, 'Mia', 0); g.join(null, 'Ben', 1); start(g);
+    const T = g.games.flatMap(x => x.items.flatMap(it => topicsOf(x, it).filter(t => t[0] === '#')));
+    assert.equal(new Set(T).size, T.length, `${qset}/${len}: ${T.join(', ')}`);
+    if (n === 0) assert.ok(!JSON.stringify(g.view('player', null).games).includes('"thema"'), 'thema bleibt geheim');
+  }
+});
+
+test('Gespeicherte Abläufe bekommen korrigierte Fragen, eigene Fragen bleiben', () => {
+  const g = new Game({ show, themes }); const S = JSON.parse(JSON.stringify(g.S)), est = S.games.find(x => x.id === 'schaetzen');
+  const alt = { q: 'Wie viele Stunden liegen zwischen dem ersten und dem letzten Ort der Welt, der Neujahr feiert?', a: 26, unit: 'Std.', set: 'silvester' };
+  est.items = [alt, { ...alt, a: 24 }, { q: 'Wie alt ist Oma?', a: 81, unit: '' }];
+  const it = new Game({ show, themes, state: S }).games.find(x => x.id === 'schaetzen').items;
+  assert.equal(it[0].a, 25); assert.match(it[0].q, /bewohnten/); assert.equal(it[1].a, 24); assert.equal(it[2].a, 81);
 });

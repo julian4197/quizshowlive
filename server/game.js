@@ -69,6 +69,27 @@ function topicOf(g, it) {
   if ((g.type === 'mc' || g.type === 'music') && Array.isArray(it.o)) return norm(it.o[it.a]);
   return '';
 }
+// Alles, was sich in einer Show nicht wiederholen soll: das Thema selbst und "thema" aus dem Inhaltspaket
+// (gleiches Wissen in zwei Spielen, eine Frage würde sonst die Lösung der anderen verraten)
+const topicsOf = (g, it) => [topicOf(g, it), it && it.thema ? '#' + it.thema : ''].filter(Boolean);
+// Korrigierte Fragen (Dezember 2026): Fingerabdruck der alten Fassung aus Frage, Antworten und Lösung -> neue Frage im Inhaltspaket
+const FIXES = {
+  '9ea5349aea': "Wie viele Stunden liegen zwischen dem ersten und dem letzten bewohnten Ort der Welt, der Neujahr feiert?",
+  '6ad3fe5754': "In welchem Jahr kam „Kevin – Allein zu Haus“ in die US-Kinos?",
+  'd3bde6bd36': "In welchem Jahr kam „Nightmare Before Christmas“ in die US-Kinos?",
+  '8a369d657b': "In welchem Jahr kam „Ist das Leben nicht schön?“ in die US-Kinos?",
+  '251de2b60d': "In welchem Jahr zeichnete Haddon Sundblom zum ersten Mal den Weihnachtsmann für die Coca-Cola-Werbung?",
+  'c20c88b06b': "Welcher Film ist das? Der Weihnachtsmann stürzt vom Dach, ein Vater zieht seinen Mantel an und muss ab da den Job übernehmen.",
+  'a10bb2c7fb': "In welchem Film rennt ein Mann an Silvester durch New York, um seiner besten Freundin endlich seine Liebe zu gestehen?",
+  'c6e905f28e': "In welchem Land legen 13 freche Weihnachtsgesellen den Kindern Geschenke in die Schuhe?",
+  '5615ce42e9': "Was steckt NICHT in den „Drei Haselnüssen für Aschenbrödel“?",
+  'bcddc30a55': "Was brachten die Weisen aus dem Morgenland laut Bibel NICHT mit?",
+  'a161ffc63c': "In welche Stadt fliegt die Familie in „Kevin – Allein zu Haus“ ohne Kevin?",
+  '49d33e4140': "Was verliert Aschenbrödel in „Drei Haselnüsse für Aschenbrödel“ auf dem Ball?",
+  'f26ecf1203': "Wie heißt der Hund des Grinch?",
+  'b317292c51': "Rund um Weihnachten ist die Erde der Sonne näher als im Sommer.",
+};
+const askKey = it => crypto.createHash('sha1').update(JSON.stringify([it.q, it.o || null, it.a])).digest('hex').slice(0, 10);
 const SEEN_MAX = 60;
 // Standard-Ablauf bis Dezember 2026 (19 Spiele, ohne Längen-Auswahl)
 const PREV_DEFAULT = 'welt wahr leichte5 lieder filme-raten figuren montagsmaler vormachen werwars schaetzen flunkern zeitstrahl stopp10 plaetzchen buzzer schlitten turm plaetzchendose baumjagd';
@@ -207,12 +228,21 @@ class Game {
     });
     // Zoomen gibt es nicht mehr: alte Einträge decken mit Kacheln auf
     this.S.games.forEach(g => { if (g.type === 'reveal') g.items.forEach(it => { if (it.mode === 'zoom') it.mode = 'tiles'; delete it.focus; }); });
+    if (this.S.phase === 'lobby') this.S.games = this.corrected(this.S.games);
     if (this.S.g >= this.S.games.length) this.S.g = 0;
     // Der Schlüssel für die Baum-Codes bleibt über Neustarts gleich, damit gedruckte Bäume gültig bleiben
     if (!this.S.huntSeed) this.S.huntSeed = crypto.randomBytes(8).toString('hex');
   }
 
   get games() { return this.S.games; }
+
+  // Gespeicherte Abläufe und eigene Sets enthalten Kopien der Fragen: inzwischen korrigierte ersetzen, selbst geänderte bleiben
+  corrected(games) {
+    return games.map(g => { const lib = this.library.find(x => x.id === baseId(g.id)); if (!lib) return g;
+      return { ...g, items: g.items.map(it => {
+        const q = it.q && FIXES[askKey(it)], neu = lib.items.find(x => q ? x.q === q : x.thema && !it.thema && JSON.stringify({ ...x, thema: undefined }) === JSON.stringify(it));
+        return neu ? clone(neu) : it; }) }; });
+  }
 
   // ---------- Showlänge ----------
   // Längen kommen aus dem Inhaltspaket (show.lengths): welche Spiele, wie viele Runden, wo ein Block beginnt.
@@ -241,11 +271,11 @@ class Game {
   sample(items, n, o = {}) {
     if (!(n > 0) || n >= items.length) return items.slice();
     const seen = o.seen || [], avoid = o.avoid || new Set(), g = o.g || {};
-    const score = items.map((it, k) => { const pos = seen.indexOf(itemKey(it)), t = topicOf(g, it);
-      return { k, s: (t && avoid.has(t) ? 1e6 : 0) + (pos >= 0 ? 1000 + pos : 0) + Math.random() }; }).sort((a, b) => a.s - b.s);
+    const score = items.map((it, k) => { const pos = seen.indexOf(itemKey(it)), t = topicsOf(g, it);
+      return { k, s: (t.some(x => avoid.has(x)) ? 1e6 : 0) + (pos >= 0 ? 1000 + pos : 0) + Math.random() }; }).sort((a, b) => a.s - b.s);
     // Auch innerhalb des Spiels jedes Thema nur einmal (Filmmusik und Filmbeschreibung zum selben Film)
-    const keep = [], mine = new Set(), take = (list, max) => { for (const x of list) { if (keep.length >= n || max <= 0) break; const t = topicOf(g, items[x.k]);
-      if (keep.includes(x) || (t && mine.has(t))) continue; keep.push(x); if (t) mine.add(t); max--; } };
+    const keep = [], mine = new Set(), take = (list, max) => { for (const x of list) { if (keep.length >= n || max <= 0) break; const t = topicsOf(g, items[x.k]);
+      if (keep.includes(x) || t.some(y => mine.has(y))) continue; keep.push(x); t.forEach(y => mine.add(y)); max--; } };
     if (o.quota) for (const [how, q] of Object.entries(o.quota)) take(score.filter(x => items[x.k].how === how), q);
     take(score, n);
     // Reicht die Auswahl nicht (zu wenige verschiedene Themen), dann eben doch doppelt
@@ -266,7 +296,7 @@ class Game {
       // Fragen-Set: das Spiel spielt genau seine Runden aus diesem Set. Spiele ohne Set-Runden ziehen wie sonst.
       if (own) g.items = src.type === 'act' ? shuffle(own) : own;
       else g.items = this.sample(g.items, n, { g, avoid, seen: seen[src.id], quota: src.quota && n ? src.quota[n] || null : null, mix: src.type === 'act' });
-      g.items.forEach(it => { const t = topicOf(g, it); if (t) avoid.add(t); });
+      g.items.forEach(it => topicsOf(g, it).forEach(t => avoid.add(t)));
       if (x.block) g.block = x.block; else delete g.block;
       return g; }).filter(Boolean);
   }
@@ -281,11 +311,11 @@ class Game {
     info.slice().sort((a, b) => a.spare.length - b.spare.length || a.k - b.k).forEach(({ g, lib, spare }) => {
       const libKeys = new Set(lib ? lib.items.map(itemKey) : []), mine = new Set();
       const age = x => { const pos = (seen[baseId(g.id)] || []).indexOf(itemKey(x)); return pos < 0 ? -1 : pos; };
-      g.items = g.items.map(it => { const t = topicOf(g, it);
-        if (!t || (!used.has(t) && !mine.has(t)) || !libKeys.has(itemKey(it))) { if (t) mine.add(t); return it; }
-        const alt = spare.filter(x => { const u = topicOf(g, x); return u && !used.has(u) && !mine.has(u); }).sort((a, b) => age(a) - age(b))[0];
-        if (!alt) { mine.add(t); return it; }
-        spare.splice(spare.indexOf(alt), 1); mine.add(topicOf(g, alt)); return clone(alt); });
+      g.items = g.items.map(it => { const t = topicsOf(g, it), taken = x => used.has(x) || mine.has(x), add = l => l.forEach(x => mine.add(x));
+        if (!t.some(taken) || !libKeys.has(itemKey(it))) { add(t); return it; }
+        const alt = spare.filter(x => !topicsOf(g, x).some(taken)).sort((a, b) => age(a) - age(b))[0];
+        if (!alt) { add(t); return it; }
+        spare.splice(spare.indexOf(alt), 1); add(topicsOf(g, alt)); return clone(alt); });
       mine.forEach(t => used.add(t));
     });
   }
@@ -764,7 +794,7 @@ class Game {
     const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, block: g.block || null, ...(g.wait ? { wait: g.wait } : {}), ...this.look(g) };
     if (cur) out.items = g.items.map(it => {
       // why: Erklärung zur Kurve, verrät den Verlauf. a, b, acc: Lösungen (b ist beim Lieder-Mix die Melodie, acc die erlaubten Schreibweisen beim Flunkern)
-      const c = { ...it }; delete c.a; delete c.b; delete c.acc; delete c.years; delete c.why;
+      const c = { ...it }; delete c.a; delete c.b; delete c.acc; delete c.years; delete c.why; delete c.thema;
       // Statistik raten: nur der bekannte Anfang der Kurve, dazu der Wertebereich der Achse
       if (g.type === 'trend' && Array.isArray(it.y)) { Object.assign(c, trendRange(it)); c.y = it.y.slice(0, it.show); }
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
@@ -1241,7 +1271,7 @@ const GM = {
     g.items = clone(this.pool(src, this.S.qset) || this.pool(src, null));
     const own = this.setItems(src, this.S.qset);
     if (own) g.items = src.type === 'act' ? shuffle(own) : own;
-    else if (src.rounds) { const avoid = new Set(); this.games.forEach(x => x.items.forEach(it => { const t = topicOf(x, it); if (t) avoid.add(t); }));
+    else if (src.rounds) { const avoid = new Set(); this.games.forEach(x => x.items.forEach(it => topicsOf(x, it).forEach(t => avoid.add(t))));
       g.items = this.sample(g.items, src.rounds, { g, avoid, seen: (this.S.seen || {})[src.id], quota: src.quota ? src.quota[src.rounds] || null : null, mix: src.type === 'act' }); }
     this.S.length = null; this.games.push(g);
   },
@@ -1286,7 +1316,7 @@ const GM = {
     if (this.S.phase !== 'lobby') return { error: 'Ein Set lässt sich nur vor dem Start laden' };
     const set = this.mySet(id); if (!set) return { error: 'Dieses Set gibt es nicht mehr' };
     if (this.mode) delete this.S.title;
-    Object.assign(this.S, { games: clone(set.games), length: null, qset: null, myset: set.id, g: 0 });
+    Object.assign(this.S, { games: this.corrected(clone(set.games)), length: null, qset: null, myset: set.id, g: 0 });
   },
   mySetRename(_, arg) {
     const set = this.mySet(arg && arg.id); if (!set) return { error: 'Dieses Set gibt es nicht mehr' };
@@ -1476,4 +1506,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { TIP_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
+module.exports = { TIP_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, topicsOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
