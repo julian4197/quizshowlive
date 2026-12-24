@@ -8615,7 +8615,7 @@
           ]
         },
         {
-          "q": "In der finnischen Stadt Turku wird an Heiligabend seit dem Mittelalter der Weihnachts-___ ausgerufen.",
+          "q": "In der finnischen Stadt Turku wird an Heiligabend seit Jahrhunderten der Weihnachts-___ ausgerufen.",
           "a": "Friede",
           "acc": [
             "Frieden",
@@ -8716,7 +8716,7 @@
           "set": "memes"
         },
         {
-          "q": "Das erste Ding, das je auf der Plattform eBay verkauft wurde, war ein kaputter ___.",
+          "q": "Das erste Ding, das der Gründer von eBay auf seiner Seite anbot, war ein kaputter ___.",
           "a": "Laserpointer",
           "acc": [
             "Laser-Pointer",
@@ -10154,7 +10154,7 @@
           "a": true
         },
         {
-          "q": "Glühwein muss in Deutschland mindestens 7 Prozent Alkohol haben.",
+          "q": "Glühwein mit Alkohol muss mindestens 7 Prozent Alkohol haben.",
           "a": true
         },
         {
@@ -10396,7 +10396,7 @@
           "q": "Ich bin leicht, bunt und komme nie allein.",
           "hints": [
             "Manchmal werde ich aus einer Kanone geschossen.",
-            "Erfunden wurde ich aus Resten vom Papier.",
+            "Wer einen Locher hat, kann mich selbst machen.",
             "Der Staubsauger findet mich noch im März.",
             "Ich bin aus Papierschnipseln und werde auf Partys in die Luft geworfen."
           ],
@@ -10672,7 +10672,7 @@
           "a": "Elisenlebkuchen"
         },
         {
-          "q": "Wie heißt das weiße Getränk aus Eiern, Milch und Alkohol, das es im Winter gibt?",
+          "q": "Welches heiße, gelbe Getränk mit Ei und Alkohol gibt es auf dem Weihnachtsmarkt, oft mit Sahnehaube?",
           "a": "Eierpunsch"
         },
         {
