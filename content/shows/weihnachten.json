@@ -26,7 +26,7 @@
         },
         "filme-raten": {
           "title": "Silvester im Fernsehen",
-          "rules": "Vier Antworten, eine stimmt. Alles rund um Filme und Sendungen, die an Silvester spielen oder laufen. Alle tippen gleichzeitig aufs Handy."
+          "rules": "Vier Antworten, eine stimmt. Alles rund um Filme und Sendungen, die an Silvester spielen oder laufen. Filmszenen laufen erst 5 Sekunden, dann 10, dann 20. Wer dabei zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1."
         },
         "montagsmaler": {
           "title": "Silvester-Montagsmaler"
@@ -91,7 +91,7 @@
         },
         "filme-raten": {
           "title": "Woher kommt das Meme?",
-          "rules": "Vier Antworten, eine stimmt: Aus welchem Film oder welcher Serie stammt das Meme oder der Spruch? Alle tippen gleichzeitig aufs Handy."
+          "rules": "Vier Antworten, eine stimmt: Aus welchem Film oder welcher Serie stammt das Meme oder der Spruch? Filmszenen laufen erst 5 Sekunden, dann 10, dann 20. Wer dabei zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1."
         },
         "montagsmaler": {
           "title": "Meme-Montagsmaler"
@@ -345,11 +345,112 @@
             "Kanada"
           ],
           "a": 1
+        },
+        {
+          "q": "Welches Land feiert am 13. Dezember das Luciafest, bei dem Mädchen einen Lichterkranz auf dem Kopf tragen?",
+          "o": [
+            "Portugal",
+            "Schweden",
+            "Irland",
+            "Ungarn"
+          ],
+          "a": 1
+        },
+        {
+          "q": "In welchem Land isst man an Heiligabend traditionell gebratenen Karpfen mit Kartoffelsalat?",
+          "o": [
+            "Norwegen",
+            "Irland",
+            "Tschechien",
+            "Portugal"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Zu welchem Land gehört die Weihnachtsinsel im Indischen Ozean?",
+          "o": [
+            "Indonesien",
+            "Australien",
+            "Frankreich",
+            "Indien"
+          ],
+          "a": 1
+        },
+        {
+          "q": "In welcher Sprache wünscht man sich „God Jul“?",
+          "o": [
+            "Schwedisch",
+            "Polnisch",
+            "Niederländisch",
+            "Finnisch"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Land kommt der Weihnachtskuchen Panettone?",
+          "o": [
+            "Frankreich",
+            "Griechenland",
+            "Spanien",
+            "Italien"
+          ],
+          "a": 3
+        },
+        {
+          "q": "In welchem Land gibt es zu Weihnachten eine Kuchenrolle, die wie ein Baumstamm aussieht, die „Bûche de Noël“?",
+          "o": [
+            "Italien",
+            "Dänemark",
+            "Polen",
+            "Frankreich"
+          ],
+          "a": 3
+        },
+        {
+          "q": "In welchem Land ziehen die Menschen neun Abende lang bei den „Posadas“ von Haus zu Haus und spielen die Herbergssuche nach?",
+          "o": [
+            "Mexiko",
+            "Japan",
+            "Island",
+            "Russland"
+          ],
+          "a": 0
+        },
+        {
+          "q": "In welchem Land heißt der Weihnachtsmann „Joulupukki“, wörtlich übersetzt Weihnachtsbock?",
+          "o": [
+            "Ungarn",
+            "Finnland",
+            "Island",
+            "Niederlande"
+          ],
+          "a": 1
+        },
+        {
+          "q": "In welchem Land beginnt das Essen an Heiligabend traditionell erst, wenn der erste Stern am Himmel steht?",
+          "o": [
+            "England",
+            "Polen",
+            "Dänemark",
+            "Spanien"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Wo heißt der 26. Dezember „Boxing Day“?",
+          "o": [
+            "Norwegen",
+            "England",
+            "Frankreich",
+            "Italien"
+          ],
+          "a": 1
         }
       ],
       "img": "/assets/games/mc.webp",
       "id": "welt",
-      "block": "Aufwärmen"
+      "block": "Aufwärmen",
+      "rounds": 2
     },
     {
       "type": "tf",
@@ -597,7 +698,8 @@
         {
           "q": "„Baby Shark“ ist das meistgesehene Video auf YouTube.",
           "a": true,
-          "set": "memes"
+          "set": "memes",
+          "thema": "youtube-rekord"
         },
         {
           "q": "„Sandstorm“ von Darude kommt aus Finnland.",
@@ -613,6 +715,168 @@
         {
           "q": "Das Foto zum „Distracted Boyfriend“-Meme hat ein Fotograf aus Spanien gemacht.",
           "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "Heiligabend und Silvester fallen immer auf denselben Wochentag.",
+          "a": true
+        },
+        {
+          "q": "Im 17. Jahrhundert war Weihnachten in England eine Zeit lang verboten.",
+          "a": true
+        },
+        {
+          "q": "Auf der Weihnachtsinsel wandern jedes Jahr Millionen rote Krabben zum Meer.",
+          "a": true
+        },
+        {
+          "q": "Auch weibliche Rentiere haben ein Geweih.",
+          "a": true
+        },
+        {
+          "q": "In klassische Zimtsterne kommt kein Mehl.",
+          "a": true
+        },
+        {
+          "q": "Echter Dresdner Christstollen darf nur in und um Dresden gebacken werden.",
+          "a": true
+        },
+        {
+          "q": "Christrosen blühen mitten im Winter.",
+          "a": true
+        },
+        {
+          "q": "Am Nordpol geht die Sonne an Heiligabend gar nicht auf.",
+          "a": true
+        },
+        {
+          "q": "Die Mistel zapft andere Bäume an, um an Wasser zu kommen.",
+          "a": true
+        },
+        {
+          "q": "In der Bibel steht, dass Jesus am 25. Dezember geboren wurde.",
+          "a": false
+        },
+        {
+          "q": "Der Puderzucker auf dem Christstollen soll an einen verschneiten Berg erinnern.",
+          "a": false
+        },
+        {
+          "q": "In freier Natur können sich Eisbären und Pinguine begegnen.",
+          "a": false
+        },
+        {
+          "q": "Der Film „Stirb langsam“ spielt an Silvester.",
+          "a": false
+        },
+        {
+          "q": "Vanillekipferl kommen ursprünglich aus Italien.",
+          "a": false
+        },
+        {
+          "q": "Spekulatius wird traditionell mit Chili gewürzt.",
+          "a": false
+        },
+        {
+          "q": "Auf Samoa gab es den 30. Dezember 2011 nicht, er wurde einfach übersprungen.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "In einer Sektflasche ist der Druck höher als in einem Autoreifen.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "Die Astronauten auf der Raumstation ISS sehen an einem Tag rund 16 Sonnenaufgänge.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "In Äthiopien beginnt das neue Jahr im September.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "Der Januar ist nach dem römischen Gott Janus benannt.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "Das Rot im Feuerwerk kommt vom Metall Strontium.",
+          "a": true,
+          "set": "silvester"
+        },
+        {
+          "q": "Das Jahr 2100 ist ein Schaltjahr.",
+          "a": false,
+          "set": "silvester"
+        },
+        {
+          "q": "Das chinesische Neujahrsfest fällt immer auf den 1. Februar.",
+          "a": false,
+          "set": "silvester"
+        },
+        {
+          "q": "Alle Marienkäfer haben genau sieben Punkte.",
+          "a": false,
+          "set": "silvester"
+        },
+        {
+          "q": "Raclette kommt ursprünglich aus den Niederlanden.",
+          "a": false,
+          "set": "silvester"
+        },
+        {
+          "q": "Das Trollface wurde mit Microsoft Paint gezeichnet.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "Der Smiley :-) wurde 1982 von einem Informatiker vorgeschlagen.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "Pepe der Frosch kommt ursprünglich aus einem Comic.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "Das meistgelikte Bild auf Instagram war eine Zeit lang ein ganz normales Ei.",
+          "a": true,
+          "thema": "instagram-ei",
+          "set": "memes"
+        },
+        {
+          "q": "Auf Dänisch heißt das @-Zeichen wörtlich „Rüssel-a“.",
+          "a": true,
+          "thema": "at-zeichen",
+          "set": "memes"
+        },
+        {
+          "q": "Der Dino im Chrome-Browser erscheint, wenn das Internet weg ist.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "Der Erfinder des GIF wollte, dass man es wie „Dschif“ ausspricht.",
+          "a": true,
+          "set": "memes"
+        },
+        {
+          "q": "TikTok kommt von einer Firma aus den USA.",
+          "a": false,
+          "set": "memes"
+        },
+        {
+          "q": "Der allererste Tweet lautete „Hello World“.",
+          "a": false,
+          "set": "memes"
+        },
+        {
+          "q": "WhatsApp wurde von Facebook erfunden.",
+          "a": false,
           "set": "memes"
         }
       ],
@@ -1027,6 +1291,310 @@
           ],
           "set": "memes",
           "thema": "grumpy"
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wortsalat! Welches Weihnachtswort steckt in NENMASCHEN?",
+              "acc": [
+                "Schneemann"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: einen Weihnachtswichtel",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Welches Datum hat der zweite Weihnachtsfeiertag?",
+              "acc": [
+                "26. Dezember",
+                "26.12.",
+                "26.12",
+                "26",
+                "der 26.",
+                "26. Dez",
+                "26 Dezember"
+              ]
+            },
+            {
+              "q": "Wie viele Türchen hat ein normaler Adventskalender?",
+              "acc": [
+                "24",
+                "vierundzwanzig"
+              ]
+            },
+            {
+              "q": "Welcher Vogel ist auf englischen Weihnachtskarten besonders beliebt?",
+              "o": [
+                "Amsel",
+                "Rotkehlchen",
+                "Möwe",
+                "Specht"
+              ],
+              "a": 1
+            }
+          ]
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wortsalat! Welches Weihnachtswort steckt in GNELE?",
+              "acc": [
+                "Engel"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: einen Elch",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Wie viele Monate im Jahr haben einen 24. Tag?",
+              "acc": [
+                "12",
+                "zwölf",
+                "alle",
+                "alle 12",
+                "alle zwölf"
+              ]
+            },
+            {
+              "q": "Aus welchen Kernen wird Marzipan gemacht?",
+              "acc": [
+                "Mandeln",
+                "Mandel",
+                "Mandelkerne",
+                "Mandelkernen"
+              ]
+            },
+            {
+              "q": "Was ist Myrrhe?",
+              "o": [
+                "Ein Baumharz",
+                "Ein Olivenöl",
+                "Ein Metall",
+                "Ein Edelstein"
+              ],
+              "a": 0
+            }
+          ],
+          "thema": "harz"
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wortsalat! Welches Winterwort steckt in LITTSCHEN?",
+              "acc": [
+                "Schlitten"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: einen Stall mit Krippe",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Bei wie viel Grad Celsius gefriert Wasser?",
+              "acc": [
+                "0",
+                "null",
+                "0 Grad",
+                "null Grad",
+                "0°",
+                "0 °C"
+              ]
+            },
+            {
+              "q": "Wie viele Ecken hat ein Stern mit sechs Zacken, innen und außen gezählt?",
+              "acc": [
+                "12",
+                "zwölf"
+              ]
+            },
+            {
+              "q": "Welche Farbe haben die Beeren am Mistelzweig?",
+              "o": [
+                "Blau",
+                "Schwarz",
+                "Rot",
+                "Weiß"
+              ],
+              "a": 3
+            }
+          ]
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wortsalat! Welches Silvesterwort steckt in FETTIKON?",
+              "acc": [
+                "Konfetti"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: einen Schornsteinfeger",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Wie viele Monate haben 28 Tage?",
+              "acc": [
+                "12",
+                "zwölf",
+                "alle",
+                "alle 12",
+                "alle zwölf"
+              ]
+            },
+            {
+              "q": "Wie viele Minuten hat eine Viertelstunde?",
+              "acc": [
+                "15",
+                "fünfzehn"
+              ]
+            },
+            {
+              "q": "Aus welchem Land kommt das Käsefondue?",
+              "o": [
+                "Norwegen",
+                "Schweiz",
+                "Griechenland",
+                "Belgien"
+              ],
+              "a": 1
+            }
+          ],
+          "set": "silvester"
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wortsalat! Welches Silvesterwort steckt in KETS?",
+              "acc": [
+                "Sekt"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: einen Marienkäfer",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "In welcher Stadt steht das Brandenburger Tor?",
+              "acc": [
+                "Berlin"
+              ]
+            },
+            {
+              "q": "Wie viele Blätter hat ein Glücksklee?",
+              "acc": [
+                "4",
+                "vier"
+              ]
+            },
+            {
+              "q": "Wie viele Stunden hat der Silvestertag?",
+              "o": [
+                "24",
+                "25",
+                "23",
+                "12"
+              ],
+              "a": 0
+            }
+          ],
+          "set": "silvester"
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wortsalat! Welches Internetwort steckt in JEOMI?",
+              "acc": [
+                "Emoji"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: das Trollface",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Wofür steht die Abkürzung „AFK“?",
+              "acc": [
+                "away from keyboard",
+                "weg von der Tastatur",
+                "nicht an der Tastatur",
+                "away from the keyboard"
+              ]
+            },
+            {
+              "q": "Was ist orange und läuft durch den Wald?",
+              "acc": [
+                "Wanderine",
+                "eine Wanderine",
+                "die Wanderine"
+              ]
+            },
+            {
+              "q": "Was bedeutet „FOMO“?",
+              "o": [
+                "Die Angst vor Montagen",
+                "Müde vom Handy",
+                "Die Angst, etwas zu verpassen",
+                "Freude am Essen"
+              ],
+              "a": 2
+            }
+          ],
+          "set": "memes"
+        },
+        {
+          "secs": 20,
+          "qs": [
+            {
+              "q": "Wortsalat! Welches Internetwort steckt in HTSHGAA?",
+              "acc": [
+                "Hashtag"
+              ]
+            },
+            {
+              "q": "Zeichne aus dem Kopf: Pikachu",
+              "draw": true,
+              "secs": 45
+            },
+            {
+              "q": "Wofür steht die Abkürzung „BRB“?",
+              "acc": [
+                "be right back",
+                "bin gleich zurück",
+                "bin gleich wieder da"
+              ]
+            },
+            {
+              "q": "Wie hieß die Plattform X früher?",
+              "acc": [
+                "Twitter"
+              ]
+            },
+            {
+              "q": "Welches Tier ist das Maskottchen von Duolingo?",
+              "o": [
+                "Papagei",
+                "Fuchs",
+                "Eule",
+                "Pinguin"
+              ],
+              "a": 2
+            }
+          ],
+          "set": "memes"
         }
       ],
       "rounds": 1,
@@ -1689,6 +2257,510 @@
           ],
           "a": 1,
           "set": "memes"
+        },
+        {
+          "yt": "Dkq3LD-4pmM",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Winter Wonderland",
+            "Holly Jolly Christmas",
+            "Let It Snow!",
+            "White Christmas"
+          ],
+          "a": 1
+        },
+        {
+          "yt": "UwY0VjJUzXQ",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Let It Snow!",
+            "Baby, It’s Cold Outside",
+            "White Christmas",
+            "Winter Wonderland"
+          ],
+          "a": 1
+        },
+        {
+          "yt": "wKhRnZZ0cJI",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Blue Christmas",
+            "Silent Night",
+            "The Christmas Song",
+            "White Christmas"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "4EvZOXEoJ84",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Underneath the Tree",
+            "All I Want for Christmas Is You",
+            "Christmas (Baby Please Come Home)",
+            "Sleigh Ride"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "YiadNVhaGwk",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Rockin’ Around the Christmas Tree",
+            "Jingle Bell Rock",
+            "Run Rudolph Run",
+            "Blue Christmas"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "j-_1-uJ6Ml4",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "One More Sleep",
+            "Underneath the Tree",
+            "Mistletoe",
+            "Santa Tell Me"
+          ],
+          "a": 0
+        },
+        {
+          "yt": "z1rYmzQ8C9Q",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Christmas Lights",
+            "Driving Home for Christmas",
+            "Stay Another Day",
+            "Wonderful Christmastime"
+          ],
+          "a": 0
+        },
+        {
+          "yt": "-wNhdjoF-6M",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Do They Know It’s Christmas?",
+            "Last Christmas",
+            "Christmas Lights",
+            "Stay Another Day"
+          ],
+          "a": 3
+        },
+        {
+          "yt": "xrNKF7G7DRw",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Step into Christmas",
+            "I Wish It Could Be Christmas Everyday",
+            "Christmas Time (Don’t Let the Bells End)",
+            "Merry Xmas Everybody"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "gset79KMmt0",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Santa Tell Me",
+            "Santa Baby",
+            "Snowman",
+            "One More Sleep"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "uA4STm4hx7Q",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Santa Tell Me",
+            "Underneath the Tree",
+            "You Make It Feel Like Christmas",
+            "Mistletoe"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "yWcFiGKm-JU",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Here Comes Santa Claus",
+            "Run Rudolph Run",
+            "Blue Christmas",
+            "Santa Claus Is Coming to Town"
+          ],
+          "a": 0
+        },
+        {
+          "yt": "HhiUOCo8LYQ",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Here Comes Santa Claus",
+            "Feliz Navidad",
+            "Santa Claus Is Coming to Town",
+            "Rockin’ Around the Christmas Tree"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "XZTzai1H9DM",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Let It Snow!",
+            "Jingle Bell Rock",
+            "Sleigh Ride",
+            "Winter Wonderland"
+          ],
+          "a": 2
+        },
+        {
+          "yt": "44bL90HP0Ys",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Rudolph the Red-Nosed Reindeer",
+            "Frosty the Snowman",
+            "Here Comes Santa Claus",
+            "Jingle Bells"
+          ],
+          "a": 0
+        },
+        {
+          "yt": "1vn5PI2B8-4",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Weihnachtsmann vom Dach",
+            "In der Weihnachtsbäckerei",
+            "Morgen kommt der Weihnachtsmann",
+            "Merry Xmas Everybody"
+          ],
+          "a": 0
+        },
+        {
+          "yt": "Gs069dndIYk",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "I Will Survive",
+            "September",
+            "Y.M.C.A.",
+            "Celebration"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "yt": "eH3giaIzONA",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Livin’ on a Prayer",
+            "Dancing Queen",
+            "I Wanna Dance with Somebody",
+            "I Will Survive"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "yt": "CeADaAg0f_w",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Dancing Queen",
+            "September",
+            "Celebration",
+            "Y.M.C.A."
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "yt": "lDK9QqIzhwk",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "The Final Countdown",
+            "Eye of the Tiger",
+            "Livin’ on a Prayer",
+            "Don’t Stop Believin’"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "yt": "uMaoBvGPEvI",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Major Tom (völlig losgelöst)",
+            "Ein Stern (der deinen Namen trägt)",
+            "Wahnsinn",
+            "Atemlos durch die Nacht"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "yt": "vr_UK0tSb8M",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Ein Stern (der deinen Namen trägt)",
+            "Major Tom (völlig losgelöst)",
+            "99 Luftballons",
+            "Wahnsinn"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "yt": "Fpu5a0Bl8eY",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Major Tom (völlig losgelöst)",
+            "Wahnsinn",
+            "Atemlos durch die Nacht",
+            "99 Luftballons"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "yt": "IcrbM1l_BoI",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Dynamite",
+            "Levels",
+            "Happy",
+            "Wake Me Up"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "yt": "_qDML_BCju8",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "The Final Countdown",
+            "Livin’ on a Prayer",
+            "Don’t Stop Me Now",
+            "Eye of the Tiger"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "yt": "6dYWe1c3OyU",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Dancing Queen",
+            "I Will Survive",
+            "I Wanna Dance with Somebody",
+            "September"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "yt": "VUjdiDeJ0xg",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Dynamite",
+            "Party Rock Anthem",
+            "Firework",
+            "I Gotta Feeling"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "yt": "zIh5AHxh-Ok",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Party Rock Anthem",
+            "Uptown Funk",
+            "Dynamite",
+            "I Gotta Feeling"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "yt": "mOYZaiDZ7BM",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Cotton Eye Joe",
+            "Macarena",
+            "We Like to Party! (The Vengabus)",
+            "Scatman"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "yt": "6Zbi0XmGtMw",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Cotton Eye Joe",
+            "Blue (Da Ba Dee)",
+            "Macarena",
+            "We Like to Party! (The Vengabus)"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "yt": "YnopHCL1Jk8",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Dragostea Din Tei",
+            "Blue (Da Ba Dee)",
+            "Caramelldansen",
+            "Macarena"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "yt": "fPO76Jlnz6c",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Take On Me",
+            "What Is Love",
+            "Gangsta’s Paradise",
+            "Africa"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "yt": "HEXWRTEbj1I",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Blue (Da Ba Dee)",
+            "What Is Love",
+            "Sandstorm",
+            "Dragostea Din Tei"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "yt": "NfuiB52K7X8",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Caramelldansen",
+            "Baby Shark",
+            "Gangnam Style",
+            "Pen-Pineapple-Apple-Pen"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "yt": "qV0LHCHf-pE",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Crab Rave",
+            "Gangnam Style",
+            "Sandstorm",
+            "Harlem Shake"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "yt": "6-8E4Nirh9s",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Caramelldansen",
+            "Axel F (Crazy Frog)",
+            "Dragostea Din Tei",
+            "Baby Shark"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "yt": "Hy8kmNEo1i8",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Scatman",
+            "What Is Love",
+            "Cotton Eye Joe",
+            "Trololo"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "yt": "zWaymcVmJ-A",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Dragostea Din Tei",
+            "Despacito",
+            "Macarena",
+            "We Like to Party! (The Vengabus)"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "yt": "qP-7GNoDJ5c",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Africa",
+            "Trololo",
+            "The Fox (What Does the Fox Say?)",
+            "Wellerman"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "yt": "iLBBRuVDOo4",
+          "start": 0,
+          "end": 30,
+          "o": [
+            "Harlem Shake",
+            "Sandstorm",
+            "Crab Rave",
+            "Astronomia (Coffin Dance)"
+          ],
+          "a": 3,
+          "set": "memes"
         }
       ],
       "block": "Musik & Film",
@@ -1701,7 +2773,7 @@
       "type": "mc",
       "title": "Weihnachtsfilme raten",
       "cat": "Film & Musik",
-      "rules": "Filmszene, Filmmusik, ein Zitat oder eine kurze Beschreibung: Welcher Weihnachtsfilm ist das? Alle tippen gleichzeitig aufs Handy.",
+      "rules": "Filmszene, Filmmusik, ein Zitat oder eine kurze Beschreibung: Welcher Weihnachtsfilm ist das? Ausschnitte laufen erst 5 Sekunden, dann 10, dann 20. Wer dabei zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.",
       "icon": "film",
       "items": [
         {
@@ -2196,6 +3268,1134 @@
           ],
           "a": 0,
           "set": "memes"
+        },
+        {
+          "q": "Welcher Film ist das? Eine junge Königin lässt aus Versehen mitten im Sommer ihr ganzes Land zufrieren.",
+          "o": [
+            "Die Chroniken von Narnia",
+            "Die Eiskönigin",
+            "Die Schneekönigin",
+            "Der Polarexpress"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Welcher Film ist das? Zwei Geschwister verstecken sich im Schlitten und bringen ihn zum Absturz. Kurt Russell spielt den Weihnachtsmann.",
+          "o": [
+            "Die Weihnachtschroniken",
+            "Klaus",
+            "Red One",
+            "Santa Clause"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Welcher Film ist das? Weihnachtsmann, Osterhase, Zahnfee und Sandmann kämpfen gemeinsam gegen den Schwarzen Mann.",
+          "o": [
+            "Der Polarexpress",
+            "Die Hüter des Lichts",
+            "Nightmare Before Christmas",
+            "Arthur Weihnachtsmann"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Welcher Film ist das? Ein ständig betrunkener Kaufhaus-Weihnachtsmann räumt jedes Jahr an Heiligabend den Tresor aus.",
+          "o": [
+            "Violent Night",
+            "Verrückte Weihnachten",
+            "Das Wunder von Manhattan",
+            "Bad Santa"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Welcher Film ist das? Bill Murray spielt einen eiskalten Fernsehchef, den an Heiligabend drei Geister heimsuchen.",
+          "o": [
+            "Eine Weihnachtsgeschichte",
+            "Die Geister, die ich rief",
+            "Ghostbusters",
+            "Und täglich grüßt das Murmeltier"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Welcher Film ist das? Ein sanfter junger Mann schneidet mit seinen Klingen-Händen Eisfiguren, und plötzlich schneit es.",
+          "o": [
+            "Charlie und die Schokoladenfabrik",
+            "Corpse Bride",
+            "Edward mit den Scherenhänden",
+            "Nightmare Before Christmas"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Welcher Film ist das? Clara sucht einen Schlüssel und landet in einer Zauberwelt mit der Zuckerfee und einem Mäusekönig.",
+          "o": [
+            "Alice im Wunderland",
+            "Die Eiskönigin",
+            "Der Nussknacker und die vier Reiche",
+            "Der Zauberer von Oz"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Welcher Film ist das? Söldner überfallen an Heiligabend eine reiche Familie, aber der echte Weihnachtsmann ist im Haus und schlägt zurück.",
+          "o": [
+            "Violent Night",
+            "Red One",
+            "Stirb langsam",
+            "Bad Santa"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Welcher Film ist das? Der Weihnachtsmann wird entführt. Sein Sicherheitschef, gespielt von Dwayne Johnson, sucht ihn mit einem Kopfgeldjäger.",
+          "o": [
+            "Red One – Alarmstufe Weihnachten",
+            "Jumanji",
+            "Die Weihnachtschroniken",
+            "Violent Night"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Welcher Film läuft jedes Jahr an Weihnachten? Eine junge Prinzessin aus Bayern verliebt sich in Kaiser Franz Joseph.",
+          "o": [
+            "Die Schneekönigin",
+            "Der kleine Lord",
+            "Sissi",
+            "Drei Haselnüsse für Aschenbrödel"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Fernsehklassiker stammt der Satz „Früher war mehr Lametta“?",
+          "o": [
+            "Dinner for One",
+            "Ein Herz und eine Seele",
+            "Der kleine Lord",
+            "Weihnachten bei Hoppenstedts"
+          ],
+          "a": 3
+        },
+        {
+          "q": "In welchem Film retten Geisterjäger in der Silvesternacht New York vor rosa Schleim?",
+          "o": [
+            "Ghostbusters II",
+            "Der Exorzist",
+            "Gremlins",
+            "Men in Black"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Film erfährt Tim nach einer verpatzten Silvesterparty, dass die Männer seiner Familie durch die Zeit reisen können?",
+          "o": [
+            "Zurück in die Zukunft",
+            "Und täglich grüßt das Murmeltier",
+            "Butterfly Effect",
+            "Alles eine Frage der Zeit"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Film fährt ein Zug in genau einem Jahr einmal um die eingefrorene Erde?",
+          "o": [
+            "Snowpiercer",
+            "Der Polarexpress",
+            "Bullet Train",
+            "Mord im Orient-Express"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Film tauschen ein reicher Börsenmakler und ein Bettler wegen einer Wette das Leben? Das Finale läuft im Silvesterzug.",
+          "o": [
+            "Die Glücksritter",
+            "Wall Street",
+            "Pretty Woman",
+            "Ziemlich beste Freunde"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Film lernen sich Troy und Gabriella beim Karaoke auf einer Silvesterparty kennen?",
+          "o": [
+            "Grease",
+            "High School Musical",
+            "Camp Rock",
+            "Dirty Dancing"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Film feiert die Hauptfigur Silvester in New York mit Leutnant Dan?",
+          "o": [
+            "Forrest Gump",
+            "Good Morning, Vietnam",
+            "Top Gun",
+            "Cast Away"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "„Das ist Sparta!“ – aus welchem Film?",
+          "o": [
+            "Kampf der Titanen",
+            "Troja",
+            "300",
+            "Gladiator"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "„Warum so ernst?“ – aus welchem Film?",
+          "o": [
+            "Es",
+            "Fight Club",
+            "Scream",
+            "The Dark Knight"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "q": "„Houston, wir haben ein Problem.“ – durch welchen Film wurde der Spruch weltberühmt?",
+          "o": [
+            "Interstellar",
+            "Apollo 13",
+            "Gravity",
+            "Armageddon"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "„Hasta la vista, Baby.“ – aus welchem Film?",
+          "o": [
+            "Terminator 2",
+            "Predator",
+            "RoboCop",
+            "Rambo"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "q": "„Was, wenn ich dir sage …“ steht über einem Mann mit runder Sonnenbrille. Aus welchem Film ist er?",
+          "o": [
+            "Matrix",
+            "Inception",
+            "Men in Black",
+            "Blade"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "q": "„Du bist ein Zauberer!“, sagt der riesige Hagrid. In welcher Filmreihe?",
+          "o": [
+            "Harry Potter",
+            "Der Herr der Ringe",
+            "Die Chroniken von Narnia",
+            "Percy Jackson"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "q": "Ein gelbes Tier mit offenem Mund schaut völlig überrascht. Aus welcher Serie ist das Meme?",
+          "o": [
+            "Digimon",
+            "Pokémon",
+            "Die Simpsons",
+            "SpongeBob"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "Der Mann mit Zylinder und lila Jacke grinst „Erzähl mir mehr“. Aus welchem Film ist das Meme?",
+          "o": [
+            "Alice im Wunderland",
+            "Mary Poppins",
+            "Charlie und die Schokoladenfabrik",
+            "Der Zauberer von Oz"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Eine Frau schreit eine weiße Katze am Esstisch an. Aus welcher Art Sendung stammt die Frau?",
+          "o": [
+            "Kochshow",
+            "Krimiserie",
+            "Reality-Show",
+            "Nachrichten"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "LHp1RZ2WQiY",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Red One – Alarmstufe Weihnachten",
+            "Die Weihnachtschroniken",
+            "Kevin – Allein zu Haus",
+            "Bad Santa"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "bh4MyW4FfbA",
+          "start": 8,
+          "end": 28,
+          "video": true,
+          "o": [
+            "Die Chroniken von Narnia",
+            "Die Geister, die ich rief",
+            "Kevin – Allein in New York",
+            "Die Muppets-Weihnachtsgeschichte"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "vYU-YjgsrNc",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Kevin – Allein zu Haus",
+            "Sissi",
+            "Gremlins",
+            "Buddy – Der Weihnachtself"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "XEx6Cy1JeiE",
+          "start": 15,
+          "end": 35,
+          "video": true,
+          "o": [
+            "Die Geister, die ich rief",
+            "Kevin – Allein in New York",
+            "Drei Haselnüsse für Aschenbrödel",
+            "Stirb langsam"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "Yl0vdRutwcw",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Stirb langsam",
+            "Red One – Alarmstufe Weihnachten",
+            "Schöne Bescherung",
+            "Weihnachten bei Hoppenstedts"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "aUm2K6eDuMU",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Das Wunder von Manhattan",
+            "Tatsächlich … Liebe",
+            "Gremlins",
+            "Edward mit den Scherenhänden"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "5AknLHFwUPY",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Gremlins",
+            "Last Christmas",
+            "Drei Haselnüsse für Aschenbrödel",
+            "Stirb langsam"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "v6gjejIYdG8",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Liebe braucht keine Ferien",
+            "Kevin – Allein zu Haus",
+            "Drei Haselnüsse für Aschenbrödel",
+            "Versprochen ist versprochen"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "NLZP4QA4mU4",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Gremlins",
+            "Edward mit den Scherenhänden",
+            "Die Weihnachtschroniken",
+            "Tatsächlich … Liebe"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "uA3fkrdm3f0",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "Die Weihnachtschroniken",
+            "Tatsächlich … Liebe",
+            "Buddy – Der Weihnachtself",
+            "Schöne Bescherung"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "sAu_foUmCI4",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Bad Santa",
+            "Santa Clause – Eine schöne Bescherung",
+            "Sissi",
+            "Schöne Bescherung"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "o6wzgNqNjBY",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "Schöne Bescherung",
+            "Drei Haselnüsse für Aschenbrödel",
+            "Violent Night",
+            "Kevin – Allein zu Haus"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "QnGcQcPUc18",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Die Weihnachtschroniken",
+            "Tatsächlich … Liebe",
+            "Red One – Alarmstufe Weihnachten",
+            "Drei Haselnüsse für Aschenbrödel"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "64IwbhFYuUM",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Edward mit den Scherenhänden",
+            "Drei Haselnüsse für Aschenbrödel",
+            "Santa Clause – Eine schöne Bescherung",
+            "Das Wunder von Manhattan"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "IaDs1WTvFYs",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "Drei Haselnüsse für Aschenbrödel",
+            "Liebe braucht keine Ferien",
+            "Die Geister, die ich rief",
+            "Der Nussknacker und die vier Reiche"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "4KElYWsPUAs",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Die Chroniken von Narnia",
+            "Drei Haselnüsse für Aschenbrödel",
+            "Sissi",
+            "Tatsächlich … Liebe"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "OKYZzOa7VFo",
+          "start": 180,
+          "end": 200,
+          "video": true,
+          "o": [
+            "Weihnachten bei Hoppenstedts",
+            "Die Weihnachtschroniken",
+            "Kevin – Allein zu Haus",
+            "Red One – Alarmstufe Weihnachten"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "oMzBI0n3MVI",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Violent Night",
+            "Edward mit den Scherenhänden",
+            "Tatsächlich … Liebe",
+            "Die Muppets-Weihnachtsgeschichte"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "QKw4QbPFedw",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Das Wunder von Manhattan",
+            "Schöne Bescherung",
+            "Gremlins",
+            "Buddy – Der Weihnachtself"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "D5YSD6P9P3g",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Bad Santa",
+            "Last Christmas",
+            "Santa Clause – Eine schöne Bescherung",
+            "Die Weihnachtschroniken"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "NCjL2sKa7fc",
+          "start": 15,
+          "end": 35,
+          "video": true,
+          "o": [
+            "Das Wunder von Manhattan",
+            "Kevin – Allein zu Haus",
+            "Last Christmas",
+            "Bad Santa"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "K0zvX6AGd7Q",
+          "start": 25,
+          "end": 45,
+          "video": true,
+          "o": [
+            "Santa Clause – Eine schöne Bescherung",
+            "Die Geister, die ich rief",
+            "Die Chroniken von Narnia",
+            "Der Nussknacker und die vier Reiche"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "iV-puh2Ch5k",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Die Weihnachtschroniken",
+            "Buddy – Der Weihnachtself",
+            "Violent Night",
+            "Der Nussknacker und die vier Reiche"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "8huL5_5zbr8",
+          "start": 15,
+          "end": 35,
+          "video": true,
+          "o": [
+            "Der Nussknacker und die vier Reiche",
+            "Die Chroniken von Narnia",
+            "Die Weihnachtschroniken",
+            "Sissi"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "DS_u6saQYAY",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Die Hüter des Lichts",
+            "Die Eiskönigin",
+            "Die Peanuts – Fröhliche Weihnachten",
+            "Arthur Weihnachtsmann"
+          ],
+          "a": 1
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "X9-jogNZW5U",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Klaus",
+            "Arthur Weihnachtsmann",
+            "Der Polarexpress",
+            "Die Peanuts – Fröhliche Weihnachten"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "5x6-_TQCh-w",
+          "start": 25,
+          "end": 45,
+          "video": true,
+          "o": [
+            "Nightmare Before Christmas",
+            "Die Eiskönigin",
+            "Der Polarexpress",
+            "Arthur Weihnachtsmann"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "zwARbv8dXiA",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "Die Hüter des Lichts",
+            "Die Peanuts – Fröhliche Weihnachten",
+            "Nightmare Before Christmas",
+            "Der Schneemann"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "MGe8HY7npEc",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Die Hüter des Lichts",
+            "Nightmare Before Christmas",
+            "Eine Weihnachtsgeschichte",
+            "Die Eiskönigin"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "ghw-spFnjqA",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "Die Peanuts – Fröhliche Weihnachten",
+            "Die Hüter des Lichts",
+            "Eine Weihnachtsgeschichte",
+            "Nightmare Before Christmas"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "Yt5ipSHzdnM",
+          "start": 6,
+          "end": 26,
+          "video": true,
+          "o": [
+            "Die Peanuts – Fröhliche Weihnachten",
+            "Der Polarexpress",
+            "Die Eiskönigin",
+            "Nightmare Before Christmas"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "96NSjrXIshY",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Der Schneemann",
+            "Klaus",
+            "Arthur Weihnachtsmann",
+            "Die Hüter des Lichts"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "mlg8qR87OQQ",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Harry und Sally",
+            "Bridget Jones – Schokolade zum Frühstück",
+            "Ghostbusters II",
+            "Die Glücksritter"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "Nysm_ErwdFE",
+          "start": 200,
+          "end": 220,
+          "video": true,
+          "o": [
+            "High School Musical",
+            "Happy New Year",
+            "Alles eine Frage der Zeit",
+            "Dinner for One"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "J7LCUsZrDkM",
+          "start": 20,
+          "end": 40,
+          "video": true,
+          "o": [
+            "Happy New Year",
+            "Harry und Sally",
+            "Die Glücksritter",
+            "Poseidon"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "9czDjY0EtGM",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Dinner for One",
+            "Poseidon",
+            "Forrest Gump",
+            "High School Musical"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "TaTWl0sMgG4",
+          "start": 15,
+          "end": 35,
+          "video": true,
+          "o": [
+            "Ghostbusters II",
+            "Dinner for One",
+            "Bridget Jones – Schokolade zum Frühstück",
+            "Snowpiercer"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "9VsHtn_RSHY",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Poseidon",
+            "Happy New Year",
+            "High School Musical",
+            "Forrest Gump"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "n0yhI69bWRk",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Bridget Jones – Schokolade zum Frühstück",
+            "Harry und Sally",
+            "High School Musical",
+            "Poseidon"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "uir69iOa3h4",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Dinner for One",
+            "Snowpiercer",
+            "Happy New Year",
+            "Bridget Jones – Schokolade zum Frühstück"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "U3vLa-d6KBY",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "Poseidon",
+            "Die Glücksritter",
+            "Harry und Sally",
+            "Bridget Jones – Schokolade zum Frühstück"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "1L-Cm5zbt9Q",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Dinner for One",
+            "Happy New Year",
+            "Harry und Sally",
+            "Bridget Jones – Schokolade zum Frühstück"
+          ],
+          "a": 1,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "Gap7uR0HZQg",
+          "start": 4,
+          "end": 24,
+          "video": true,
+          "o": [
+            "Harry und Sally",
+            "Snowpiercer",
+            "Ghostbusters II",
+            "Alles eine Frage der Zeit"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "4Prc1UfuokY",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Drive",
+            "Matrix",
+            "Der Schuh des Manitu",
+            "300"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "zeUsI-duhgc",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "Charlie und die Schokoladenfabrik",
+            "300",
+            "The Dark Knight",
+            "Titanic"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "zE7PKRjrid4",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Drive",
+            "Star Wars",
+            "Matrix",
+            "Der Herr der Ringe"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "k73BvJhiSfg",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Avengers: Endgame",
+            "Terminator 2",
+            "Matrix",
+            "Charlie und die Schokoladenfabrik"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "UE5KcYjO5d8",
+          "start": 25,
+          "end": 45,
+          "video": true,
+          "o": [
+            "Avengers: Endgame",
+            "Titanic",
+            "Harry Potter",
+            "300"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "fz4gS9XE-XQ",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Matrix",
+            "Der Herr der Ringe",
+            "Star Wars",
+            "Terminator 2"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "pbuUQIbAkac",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "Der Herr der Ringe",
+            "Matrix",
+            "Charlie und die Schokoladenfabrik",
+            "Drive"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "LIYNk4ARUR8",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "The Dark Knight",
+            "Charlie und die Schokoladenfabrik",
+            "Matrix",
+            "Der Herr der Ringe"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "KxzNWdOGZsc",
+          "start": 6,
+          "end": 26,
+          "video": true,
+          "o": [
+            "Avengers: Endgame",
+            "Star Wars",
+            "Matrix",
+            "300"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "iqFP6dqkxsc",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "Matrix",
+            "Der Herr der Ringe",
+            "Der Schuh des Manitu",
+            "Titanic"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "9xN_gabI11k",
+          "start": 90,
+          "end": 110,
+          "video": true,
+          "o": [
+            "Matrix",
+            "Drive",
+            "Der Schuh des Manitu",
+            "Charlie und die Schokoladenfabrik"
+          ],
+          "a": 1,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "z9GwIeh5FIY",
+          "start": 40,
+          "end": 60,
+          "video": true,
+          "o": [
+            "Charlie und die Schokoladenfabrik",
+            "Der Schuh des Manitu",
+            "Avengers: Endgame",
+            "Harry Potter"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "lzWJiZP7j6o",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Die Unglaublichen",
+            "Ich – Einfach unverbesserlich",
+            "Madagascar",
+            "Shrek"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "JQJJjcrwXQE",
+          "start": 15,
+          "end": 35,
+          "video": true,
+          "o": [
+            "Megamind",
+            "Die Unglaublichen",
+            "Madagascar",
+            "Ich – Einfach unverbesserlich"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welchem Film ist diese Szene?",
+          "yt": "cTBvUhOvINA",
+          "start": 60,
+          "end": 80,
+          "video": true,
+          "o": [
+            "Drachenzähmen leicht gemacht",
+            "Shrek",
+            "Ich – Einfach unverbesserlich",
+            "Megamind"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Aus welcher Serie ist diese Szene?",
+          "yt": "CQ_eDE0OMds",
+          "start": 30,
+          "end": 50,
+          "video": true,
+          "o": [
+            "The Office",
+            "Brooklyn Nine-Nine",
+            "How I Met Your Mother",
+            "Friends"
+          ],
+          "a": 0,
+          "set": "memes"
         }
       ],
       "img": "/assets/games/filme.webp",
@@ -2566,6 +4766,216 @@
         {
           "a": "Kackhaufen-Emoji",
           "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Tannenzapfen",
+          "secs": 60
+        },
+        {
+          "a": "Schneeschaufel",
+          "secs": 60
+        },
+        {
+          "a": "Bratapfel",
+          "secs": 60
+        },
+        {
+          "a": "Schneekugel",
+          "secs": 60
+        },
+        {
+          "a": "Weihnachtsgans",
+          "secs": 60
+        },
+        {
+          "a": "Skifahrer",
+          "secs": 60
+        },
+        {
+          "a": "Handschuhe",
+          "secs": 60
+        },
+        {
+          "a": "Kutsche im Schnee",
+          "secs": 75
+        },
+        {
+          "a": "Nussknacker",
+          "secs": 60
+        },
+        {
+          "a": "Räuchermännchen",
+          "secs": 60
+        },
+        {
+          "a": "Weihnachtspyramide",
+          "secs": 75
+        },
+        {
+          "a": "Wunschzettel",
+          "secs": 60
+        },
+        {
+          "a": "Glühwein",
+          "secs": 60
+        },
+        {
+          "a": "Schneeballschlacht",
+          "secs": 75
+        },
+        {
+          "a": "Rotkehlchen",
+          "secs": 60
+        },
+        {
+          "a": "Plätzchen ausstechen",
+          "secs": 75
+        },
+        {
+          "a": "Kamin",
+          "secs": 60
+        },
+        {
+          "a": "Sternschnuppe",
+          "secs": 60
+        },
+        {
+          "a": "Weihnachtspulli",
+          "secs": 60
+        },
+        {
+          "a": "Katze reißt den Baum um",
+          "secs": 75
+        },
+        {
+          "a": "Marienkäfer",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Sektkorken",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Discokugel",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Knallbonbon",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Kalender",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Uhr um Mitternacht",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "a": "Neujahrsbrezel",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Luftballon",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Feuerwehr",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Brandenburger Tor",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "a": "Wunderkerzen-Herz",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "a": "Fondue",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Fernglas",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Karaoke",
+          "secs": 60,
+          "set": "silvester"
+        },
+        {
+          "a": "Trollface",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Keyboard Cat",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "a": "Among Us",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Selfie",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Dino aus dem Chrome-Browser",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "a": "WLAN",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Einhorn",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Minion",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "SpongeBob",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Capybara",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Avocado-Toast",
+          "secs": 60,
+          "set": "memes"
+        },
+        {
+          "a": "Ente mit Messer",
+          "secs": 75,
           "set": "memes"
         }
       ],
@@ -2955,6 +5365,246 @@
         {
           "how": "emoji",
           "a": "Crab Rave",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Bad Santa",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Edward mit den Scherenhänden",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Violent Night",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Red One – Alarmstufe Weihnachten",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Weihnachten bei Hoppenstedts",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Die Schneekönigin",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Sissi",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Der Schneemann",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Die kleine Hexe",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Pettersson und Findus: Das schönste Weihnachten überhaupt",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Charlie Brown und seine Freunde",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Die Chroniken von Narnia",
+          "hint": "Weihnachtsfilm",
+          "secs": 75
+        },
+        {
+          "how": "emoji",
+          "a": "Karaoke",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Um Mitternacht küssen",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Schornsteinfeger",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Die Glücksritter",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Käsefondue",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Mitternachtssuppe",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Konfetti",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Zwölf Weintrauben",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Nachbarn beschweren sich",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Silvesterlauf",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Neujahrsspringen",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Marienkäfer",
+          "hint": "Silvester",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "emoji",
+          "a": "Pepe der Frosch",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Woman Yelling at a Cat",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Gollum: Mein Schatz",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Among Us",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Flappy Bird",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Pokémon Go",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Keyboard Cat",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Naruto Run",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Boaty McBoatface",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Coffin Dance",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Karen",
+          "hint": "Meme",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "emoji",
+          "a": "Bielefeld gibt es nicht",
           "hint": "Meme",
           "secs": 75,
           "set": "memes"
@@ -3410,6 +6060,323 @@
           "hint": "Zwei Meme-Songs",
           "secs": 90,
           "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "Schneeflöckchen, Weißröckchen",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "gurgle",
+          "a": "In der Weihnachtsbäckerei",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "gurgle",
+          "a": "All I Want for Christmas Is You",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "gurgle",
+          "a": "Kommet, ihr Hirten",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "gurgle",
+          "a": "Driving Home for Christmas",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "gurgle",
+          "a": "Es ist ein Ros entsprungen",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "gurgle",
+          "a": "Rockin’ Around the Christmas Tree",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "gurgle",
+          "a": "Macht hoch die Tür",
+          "hint": "Weihnachtslied",
+          "secs": 75
+        },
+        {
+          "how": "mime",
+          "a": "Tannenbaum aufs Auto binden",
+          "hint": "Weihnachten",
+          "secs": 90
+        },
+        {
+          "how": "mime",
+          "a": "Heimlich Geschenke suchen",
+          "hint": "Weihnachten",
+          "secs": 90
+        },
+        {
+          "how": "mime",
+          "a": "Pulli von Oma anprobieren",
+          "hint": "Weihnachten",
+          "secs": 90
+        },
+        {
+          "how": "mime",
+          "a": "Weihnachtsbaum fällt um",
+          "hint": "Weihnachten",
+          "secs": 90
+        },
+        {
+          "how": "mime",
+          "a": "Nussknacker",
+          "hint": "Weihnachten",
+          "secs": 90
+        },
+        {
+          "how": "mime",
+          "a": "Schneeengel machen",
+          "hint": "Winterspaß",
+          "secs": 90
+        },
+        {
+          "how": "mime",
+          "a": "Skifahren",
+          "hint": "Winterspaß",
+          "secs": 90
+        },
+        {
+          "how": "mime",
+          "a": "Auf Glatteis ausrutschen",
+          "hint": "Winterspaß",
+          "secs": 90
+        },
+        {
+          "how": "mix",
+          "a": "Schneeflöckchen, Weißröckchen",
+          "b": "Stille Nacht",
+          "hint": "Zwei Weihnachtslieder",
+          "secs": 90
+        },
+        {
+          "how": "mix",
+          "a": "Feliz Navidad",
+          "b": "O Tannenbaum",
+          "hint": "Zwei Weihnachtslieder",
+          "secs": 90
+        },
+        {
+          "how": "mix",
+          "a": "In der Weihnachtsbäckerei",
+          "b": "Last Christmas",
+          "hint": "Zwei Weihnachtslieder",
+          "secs": 90
+        },
+        {
+          "how": "gurgle",
+          "a": "99 Luftballons",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Y.M.C.A.",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "I Will Survive",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Ein Stern (der deinen Namen trägt)",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Wahnsinn",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Celebration",
+          "hint": "Partyhit",
+          "secs": 75,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Um Mitternacht anstoßen",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Wunderkerze schwenken",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Polonaise tanzen",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Countdown zählen",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Mit Kater aufwachen",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mime",
+          "a": "Erster Tag im Fitnessstudio",
+          "hint": "Silvester",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mix",
+          "a": "99 Luftballons",
+          "b": "Y.M.C.A.",
+          "hint": "Zwei Partyhits",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "mix",
+          "a": "Wahnsinn",
+          "b": "I Will Survive",
+          "hint": "Zwei Partyhits",
+          "secs": 90,
+          "set": "silvester"
+        },
+        {
+          "how": "gurgle",
+          "a": "Dragostea Din Tei",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "Macarena",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "Axel F (Crazy Frog)",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "Wellerman",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "What Is Love",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "gurgle",
+          "a": "Take On Me",
+          "hint": "Meme-Song",
+          "secs": 75,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Naruto Run",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Bottle Flip",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Selfie mit Duckface",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Facepalm",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Handy fällt aufs Gesicht",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mime",
+          "a": "Flache Hand: „Talk to the hand“",
+          "hint": "Meme",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mix",
+          "a": "Macarena",
+          "b": "Take On Me",
+          "hint": "Zwei Meme-Songs",
+          "secs": 90,
+          "set": "memes"
+        },
+        {
+          "how": "mix",
+          "a": "Wellerman",
+          "b": "What Is Love",
+          "hint": "Zwei Meme-Songs",
+          "secs": 90,
+          "set": "memes"
         }
       ],
       "img": "/assets/games/vormachen.webp",
@@ -3689,6 +6656,179 @@
         },
         {
           "q": "In welchem Jahr erschien das Video „Nyan Cat“?",
+          "a": 2011,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr kam „Die Eiskönigin“ in die Kinos?",
+          "a": 2013,
+          "unit": "",
+          "thema": "eiskoenigin-2013"
+        },
+        {
+          "q": "Wie alt war Macaulay Culkin, als „Kevin – Allein zu Haus“ in die Kinos kam?",
+          "a": 10,
+          "unit": "Jahre"
+        },
+        {
+          "q": "Wie viele Minuten dauert der Film „Kevin – Allein zu Haus“ ungefähr?",
+          "a": 103,
+          "unit": "Min."
+        },
+        {
+          "q": "In welchem Jahr hatte das Ballett „Der Nussknacker“ Premiere?",
+          "a": 1892,
+          "unit": ""
+        },
+        {
+          "q": "In welchem Jahr erschien „Rockin’ Around the Christmas Tree“ von Brenda Lee?",
+          "a": 1958,
+          "unit": ""
+        },
+        {
+          "q": "In welchem Jahr erschien „Feliz Navidad“ von José Feliciano?",
+          "a": 1970,
+          "unit": ""
+        },
+        {
+          "q": "In welchem Jahr wurde Rudolph mit der roten Nase erfunden?",
+          "a": 1939,
+          "unit": "",
+          "thema": "rudolph-alter"
+        },
+        {
+          "q": "Wie viele Kilometer pro Stunde schafft ein Rentier im Sprint, höchstens ungefähr?",
+          "a": 80,
+          "unit": "km/h"
+        },
+        {
+          "q": "Mit wie vielen Kilometern pro Stunde fällt eine Schneeflocke ungefähr?",
+          "a": 4,
+          "unit": "km/h"
+        },
+        {
+          "q": "Wie viele Tage liegen zwischen dem Nikolaustag und Heiligabend?",
+          "a": 18,
+          "unit": "Tage"
+        },
+        {
+          "q": "In welchem Jahr brachte Rolf Zuckowski „In der Weihnachtsbäckerei“ heraus?",
+          "a": 1987,
+          "unit": ""
+        },
+        {
+          "q": "Wie viele Knochen hat ein erwachsener Weihnachtsmann, wenn er gebaut ist wie jeder Mensch?",
+          "a": 206,
+          "unit": "Knochen"
+        },
+        {
+          "q": "Wie hoch ist der Burj Khalifa in Dubai, an dem jedes Silvester ein Riesenfeuerwerk startet?",
+          "a": 828,
+          "unit": "m",
+          "thema": "burj",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie viele Sekunden hat ein normales Jahr mit 365 Tagen?",
+          "a": 31536000,
+          "unit": "Sekunden",
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Jahr sank zum ersten Mal eine Silvesterkugel am Times Square?",
+          "a": 1907,
+          "unit": "",
+          "thema": "silvesterkugel",
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Jahr sang David Hasselhoff an Silvester an der Berliner Mauer?",
+          "a": 1989,
+          "unit": "",
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Jahr konnte man in Deutschland an Neujahr zum ersten Mal mit Euro-Scheinen bezahlen?",
+          "a": 2002,
+          "unit": "",
+          "thema": "euro-2002",
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Jahr fand die erste Vierschanzentournee statt?",
+          "a": 1953,
+          "unit": "",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie viele Milliliter passen in eine Magnumflasche Sekt?",
+          "a": 1500,
+          "unit": "ml",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie viele Kalenderwochen hat das Jahr 2026?",
+          "a": 53,
+          "unit": "Wochen",
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Jahr erschien „99 Luftballons“ von Nena?",
+          "a": 1983,
+          "unit": "",
+          "set": "silvester"
+        },
+        {
+          "q": "In welchem Jahr ging Facebook an den Start?",
+          "a": 2004,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr ging Wikipedia online?",
+          "a": 2001,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr kam das erste iPhone in die Läden?",
+          "a": 2007,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr wurde der erste Tweet verschickt?",
+          "a": 2006,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr kam „Pokémon Go“ heraus?",
+          "a": 2016,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "Wie viele Pokémon gab es in der ersten Generation?",
+          "a": 151,
+          "unit": "Pokémon",
+          "set": "memes"
+        },
+        {
+          "q": "Wie viele Sekunden dauert das allererste YouTube-Video?",
+          "a": 19,
+          "unit": "Sekunden",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr erschien „Flappy Bird“?",
+          "a": 2013,
+          "unit": "",
+          "set": "memes"
+        },
+        {
+          "q": "In welchem Jahr erschien die Vollversion von „Minecraft“?",
           "a": 2011,
           "unit": "",
           "set": "memes"
@@ -4502,6 +7642,418 @@
           ],
           "show": 3,
           "src": "SteamCharts (steamcharts.com)"
+        },
+        {
+          "q": "„Last Christmas“ in Großbritannien: bester Platz in den Charts, Winter für Winter",
+          "unit": "Platz in den britischen Singlecharts",
+          "x": [
+            "2007",
+            "2008",
+            "2009",
+            "2010",
+            "2011",
+            "2012",
+            "2013",
+            "2014",
+            "2015",
+            "2016",
+            "2017",
+            "2018",
+            "2019",
+            "2020",
+            "2021",
+            "2022",
+            "2023",
+            "2024"
+          ],
+          "y": [
+            14,
+            26,
+            34,
+            53,
+            26,
+            34,
+            36,
+            28,
+            18,
+            7,
+            2,
+            3,
+            3,
+            1,
+            2,
+            1,
+            1,
+            1
+          ],
+          "show": 8,
+          "min": 1,
+          "max": 61,
+          "invert": true,
+          "why": "Erst durch Streaming ging es ganz nach oben: Im Winter 2020/21 stand das Lied zum allerersten Mal auf Platz 1, 36 Jahre nach dem Erscheinen.",
+          "src": "Official Charts Company (Winter 2007/08 bis 2024/25)",
+          "thema": "last-christmas-1984"
+        },
+        {
+          "q": "Elsa als Babyname in den USA: Welchen Platz belegt der Name?",
+          "unit": "Platz in der Rangliste der Mädchennamen",
+          "x": [
+            "2005",
+            "2006",
+            "2007",
+            "2008",
+            "2009",
+            "2010",
+            "2011",
+            "2012",
+            "2013",
+            "2014",
+            "2015",
+            "2016",
+            "2017",
+            "2018",
+            "2019",
+            "2020",
+            "2021",
+            "2022"
+          ],
+          "y": [
+            761,
+            785,
+            742,
+            720,
+            683,
+            603,
+            580,
+            549,
+            528,
+            286,
+            486,
+            626,
+            686,
+            887,
+            791,
+            915,
+            951,
+            994
+          ],
+          "show": 8,
+          "min": 1,
+          "max": 1101,
+          "invert": true,
+          "why": "Ende 2013 kam „Die Eiskönigin“ ins Kino, 2014 sprang Elsa auf Platz 286. Danach hatten viele Eltern offenbar genug davon.",
+          "src": "US-Namensstatistik (Social Security), behindthename.com",
+          "thema": "eiskoenigin-2013"
+        },
+        {
+          "q": "Der Weihnachtsbaum am Rockefeller Center in New York: Wie hoch ist er?",
+          "unit": "Meter",
+          "x": [
+            "1991",
+            "1992",
+            "1993",
+            "1994",
+            "1995",
+            "1996",
+            "1997",
+            "1998",
+            "1999",
+            "2000",
+            "2001",
+            "2002",
+            "2003",
+            "2004",
+            "2005"
+          ],
+          "y": [
+            19.8,
+            19.8,
+            25.9,
+            25.9,
+            22.9,
+            27.4,
+            21.3,
+            22.9,
+            30.5,
+            24.4,
+            24.7,
+            23.2,
+            24.1,
+            21.6,
+            22.6
+          ],
+          "show": 7,
+          "min": 10,
+          "max": 36,
+          "dec": 1,
+          "why": "1999 stand dort der höchste Baum aller Zeiten: 100 Fuß, also gut 30 Meter.",
+          "src": "Wikipedia (Rockefeller Center Christmas Tree), in Meter umgerechnet"
+        },
+        {
+          "q": "Das höchste Gebäude der Welt: Wie hoch ist es?",
+          "unit": "Meter",
+          "x": [
+            "1960",
+            "1970",
+            "1980",
+            "1990",
+            "2000",
+            "2005",
+            "2010",
+            "2015",
+            "2020",
+            "2025"
+          ],
+          "y": [
+            381,
+            381,
+            442,
+            442,
+            452,
+            508,
+            828,
+            828,
+            828,
+            828
+          ],
+          "show": 5,
+          "min": 200,
+          "max": 1100,
+          "why": "2010 eröffnete der Burj Khalifa in Dubai: 828 Meter, über 300 Meter mehr als der alte Rekord. Dort startet jedes Silvester ein Riesenfeuerwerk.",
+          "src": "Wikipedia (Tallest building)",
+          "thema": "burj",
+          "set": "silvester"
+        },
+        {
+          "q": "Ein Monat ohne Alkohol: Wie viele melden sich beim britischen „Dry January“ an?",
+          "unit": "Tausend Anmeldungen (gerundet)",
+          "x": [
+            "2013",
+            "2018",
+            "2019",
+            "2020",
+            "2021",
+            "2022",
+            "2023",
+            "2024",
+            "2025",
+            "2026"
+          ],
+          "y": [
+            4,
+            40,
+            80,
+            100,
+            130,
+            130,
+            175,
+            215,
+            200,
+            160
+          ],
+          "show": 4,
+          "min": 0,
+          "max": 320,
+          "why": "2013 fing es mit 4.000 Leuten an. Der Höhepunkt war 2024 mit rund 215.000, seitdem geht es wieder zurück.",
+          "src": "Alcohol Change UK",
+          "set": "silvester"
+        },
+        {
+          "q": "Alexa als Babyname in den USA: Wie viele von 10.000 neugeborenen Mädchen heißen so?",
+          "unit": "von 10.000 Mädchen",
+          "x": [
+            "2005",
+            "2006",
+            "2007",
+            "2008",
+            "2009",
+            "2010",
+            "2011",
+            "2012",
+            "2013",
+            "2014",
+            "2015",
+            "2016",
+            "2017",
+            "2018",
+            "2019",
+            "2020",
+            "2021",
+            "2022",
+            "2023",
+            "2024"
+          ],
+          "y": [
+            23,
+            29.3,
+            27.3,
+            25.1,
+            26.2,
+            25.7,
+            23.3,
+            22.2,
+            21.3,
+            21.7,
+            31,
+            24.7,
+            20.6,
+            16.5,
+            10.9,
+            7.3,
+            4,
+            3.2,
+            2.8,
+            2
+          ],
+          "show": 10,
+          "min": 0,
+          "max": 45,
+          "dec": 1,
+          "why": "2015 war Alexa so beliebt wie lange nicht. Dann zog Amazons Lautsprecher in die Wohnzimmer ein, und kaum jemand wollte sein Kind noch so nennen.",
+          "src": "US-Namensstatistik (Social Security), behindthename.com",
+          "set": "memes"
+        },
+        {
+          "q": "Fall Guys: Wie viele spielen gleichzeitig auf Steam?",
+          "unit": "Tausend Spieler im Monatsschnitt",
+          "x": [
+            "Jan 21",
+            "Feb",
+            "Mär",
+            "Apr",
+            "Mai",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Okt",
+            "Nov",
+            "Dez",
+            "Jan 22",
+            "Feb",
+            "Mär",
+            "Apr",
+            "Mai",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Okt",
+            "Nov",
+            "Dez"
+          ],
+          "y": [
+            10.9,
+            9.0,
+            9.2,
+            8.7,
+            7.1,
+            6.6,
+            9.7,
+            10.6,
+            10.9,
+            7.0,
+            6.3,
+            8.7,
+            8.2,
+            6.1,
+            8.4,
+            6.7,
+            6.4,
+            17.5,
+            29.8,
+            14.4,
+            8.6,
+            5.6,
+            3.9,
+            4.2
+          ],
+          "show": 15,
+          "min": 0,
+          "max": 42,
+          "dec": 1,
+          "why": "Im Juni 2022 wurde das Spiel kostenlos, und plötzlich waren viermal so viele da. Der Hype hielt genau einen Sommer.",
+          "src": "SteamCharts (steamcharts.com)",
+          "set": "memes"
+        },
+        {
+          "q": "Lethal Company, das Horrorspiel eines einzigen Entwicklers: Wie viele spielen gleichzeitig?",
+          "unit": "Tausend Spieler im Monatsschnitt",
+          "x": [
+            "Okt 23",
+            "Nov",
+            "Dez",
+            "Jan 24",
+            "Feb",
+            "Mär",
+            "Apr",
+            "Mai",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Okt",
+            "Nov",
+            "Dez"
+          ],
+          "y": [
+            1.0,
+            39.0,
+            107.9,
+            94.5,
+            51.3,
+            26.7,
+            24.0,
+            13.8,
+            12.1,
+            14.3,
+            16.7,
+            15.9,
+            13.5,
+            14.4,
+            13.1
+          ],
+          "show": 2,
+          "min": 0,
+          "max": 150,
+          "dec": 1,
+          "src": "SteamCharts (steamcharts.com)",
+          "set": "memes"
+        },
+        {
+          "q": "Das meistgesehene YouTube-Video der Welt: Wie viele Aufrufe hat der Rekordhalter?",
+          "unit": "Mio. Aufrufe",
+          "x": [
+            "Mai 06",
+            "Mär 08",
+            "Okt 09",
+            "Jul 10",
+            "Nov 12",
+            "Mai 14",
+            "Aug 17",
+            "Apr 18",
+            "Okt 20",
+            "Jan 22"
+          ],
+          "y": [
+            11,
+            78,
+            129,
+            245,
+            804,
+            2000,
+            3000,
+            5000,
+            7000,
+            10000
+          ],
+          "show": 5,
+          "min": 0,
+          "max": 14000,
+          "why": "Erst Gangnam Style, dann Despacito, dann Baby Shark: Im Januar 2022 fiel die Marke von 10 Milliarden Aufrufen.",
+          "src": "Wikipedia (List of most-viewed YouTube videos)",
+          "thema": "youtube-rekord",
+          "set": "memes"
         }
       ]
     },
@@ -4987,6 +8539,232 @@
             "Fourchan"
           ],
           "set": "memes"
+        },
+        {
+          "q": "In Finnland geht man an Heiligabend vor dem Festessen traditionell in die ___.",
+          "a": "Sauna",
+          "acc": [
+            "Dampfsauna"
+          ]
+        },
+        {
+          "q": "In Dänemark versteckt man im Milchreis-Nachtisch eine ganze ___. Wer sie findet, bekommt ein Geschenk.",
+          "a": "Mandel",
+          "acc": [
+            "Mandeln",
+            "Nuss"
+          ]
+        },
+        {
+          "q": "In Polen legt man an Heiligabend ___ unter die Tischdecke.",
+          "a": "Heu",
+          "acc": [
+            "Stroh"
+          ]
+        },
+        {
+          "q": "In Griechenland sollen zwischen Weihnachten und Dreikönig freche ___ durch den Schornstein ins Haus klettern.",
+          "a": "Kobolde",
+          "acc": [
+            "Kobold",
+            "Trolle",
+            "Wichtel",
+            "Dämonen",
+            "Geister"
+          ]
+        },
+        {
+          "q": "In der philippinischen Stadt San Fernando leuchten zu Weihnachten riesige ___, so groß wie ein Haus.",
+          "a": "Laternen",
+          "acc": [
+            "Laterne",
+            "Lampions"
+          ]
+        },
+        {
+          "q": "In Neuseeland gilt ein Baum mit leuchtend roten ___ als der Weihnachtsbaum.",
+          "a": "Blüten",
+          "acc": [
+            "Blüte",
+            "Blumen"
+          ]
+        },
+        {
+          "q": "In Äthiopien spielt man an Weihnachten ein uraltes Spiel, das an ___ erinnert.",
+          "a": "Hockey",
+          "acc": [
+            "Feldhockey"
+          ]
+        },
+        {
+          "q": "In Tschechien schneidet man an Heiligabend einen ___ quer durch, um aus dem Kerngehäuse die Zukunft zu lesen.",
+          "a": "Apfel",
+          "acc": [
+            "Äpfel"
+          ]
+        },
+        {
+          "q": "In Katalonien hockt in jeder Weihnachtskrippe eine Figur, die gerade ___.",
+          "a": "ihr Geschäft macht",
+          "acc": [
+            "kackt",
+            "scheißt",
+            "aufs Klo geht",
+            "ein Häufchen macht",
+            "kacken"
+          ]
+        },
+        {
+          "q": "In der finnischen Stadt Turku wird an Heiligabend seit Jahrhunderten der Weihnachts-___ ausgerufen.",
+          "a": "Friede",
+          "acc": [
+            "Frieden",
+            "Weihnachtsfriede",
+            "Weihnachtsfrieden"
+          ]
+        },
+        {
+          "q": "In Ecuador verbrennt man um Mitternacht selbst gebastelte ___.",
+          "a": "Puppen",
+          "acc": [
+            "Puppe",
+            "Figuren",
+            "Strohpuppen"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Estland bringt es Glück, am Silvestertag sieben, neun oder zwölf Mal zu ___.",
+          "a": "essen",
+          "acc": [
+            "speisen"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Japan isst man an Silvester besonders lange ___, damit auch das Leben lang wird.",
+          "a": "Nudeln",
+          "acc": [
+            "Nudel",
+            "Soba",
+            "Soba-Nudeln",
+            "Buchweizennudeln"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "Auf den Philippinen trägt man an Silvester Kleidung mit ___, weil sie an Münzen erinnern.",
+          "a": "Punkten",
+          "acc": [
+            "Punkte",
+            "Tupfen",
+            "Kreisen"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Griechenland backt man eine ___ in den Neujahrskuchen. Wer sie findet, hat das ganze Jahr Glück.",
+          "a": "Münze",
+          "acc": [
+            "Münzen",
+            "Geldmünze",
+            "Goldmünze"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Rumänien tanzen Menschen zum Jahreswechsel verkleidet als ___ durch die Dörfer.",
+          "a": "Bären",
+          "acc": [
+            "Bär",
+            "Braunbären"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Thailand feiert man Neujahr im April mit einer riesigen ___.",
+          "a": "Wasserschlacht",
+          "acc": [
+            "Wasserschlachten"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "In Italien isst man zum Jahreswechsel ___, weil sie wie kleine Münzen aussehen.",
+          "a": "Linsen",
+          "acc": [
+            "Linse",
+            "Linsensuppe"
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "2019 wurde das Foto von einem ___ zum meistgelikten Bild auf Instagram.",
+          "a": "Ei",
+          "acc": [
+            "Hühnerei"
+          ],
+          "thema": "instagram-ei",
+          "set": "memes"
+        },
+        {
+          "q": "Das „Success Kid“ hat auf dem berühmten Foto eine Faust voller ___.",
+          "a": "Sand",
+          "acc": [
+            "Strandsand"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Das erste Ding, das der Gründer von eBay auf seiner Seite anbot, war ein kaputter ___.",
+          "a": "Laserpointer",
+          "acc": [
+            "Laser-Pointer",
+            "Laser"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Die erste Webcam der Welt zeigte rund um die Uhr eine ___.",
+          "a": "Kaffeemaschine",
+          "acc": [
+            "Kaffeekanne"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "2010 bezahlte ein Mann zwei Pizzen mit 10.000 ___.",
+          "a": "Bitcoin",
+          "acc": [
+            "Bitcoins"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Bei einer Internet-Abstimmung sollte ein britisches Forschungsschiff den Namen „___“ bekommen.",
+          "a": "Boaty McBoatface",
+          "acc": [
+            "Boaty Mc Boatface"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "2019 wollten Millionen Menschen im Internet die „Area 51“ stürmen und dabei rennen wie die Anime-Figur ___.",
+          "a": "Naruto",
+          "acc": [
+            "Naruto Uzumaki"
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Das @-Zeichen heißt auf Dänisch wörtlich „___-a“.",
+          "a": "Rüssel",
+          "acc": [
+            "Elefantenrüssel",
+            "Elefanten-Rüssel"
+          ],
+          "thema": "at-zeichen",
+          "set": "memes"
         }
       ],
       "img": "/assets/games/flunkern.webp"
@@ -5211,6 +8989,176 @@
           "a": "Wer das liest, ist doof",
           "tip": "Steht auf jeder zweiten Schulbank",
           "set": "memes"
+        },
+        {
+          "q": "Mor Gnkoh Mtdah Nieko Laus",
+          "a": "Morgen kommt der Nikolaus",
+          "tip": "Schnell noch die Stiefel putzen!"
+        },
+        {
+          "q": "Machtoh Chdih Tüah Dieto Amacht Wait",
+          "a": "Macht hoch die Tür, die Tor macht weit",
+          "tip": "Ein Adventslied, bei dem alles offen steht"
+        },
+        {
+          "q": "Oh Pahsh Nah Chtun Tamm Baum",
+          "a": "Opa schnarcht unterm Baum",
+          "tip": "Nach dem Festessen wird es laut im Wohnzimmer"
+        },
+        {
+          "q": "Kah Toffl Sah Laht Mitt Wühr Sdchen",
+          "a": "Kartoffelsalat mit Würstchen",
+          "tip": "Ein Klassiker auf dem Teller an Heiligabend"
+        },
+        {
+          "q": "Shnee Balsh Lachtimm Gah Tn",
+          "a": "Schneeballschlacht im Garten",
+          "tip": "Wer getroffen wird, wird nass"
+        },
+        {
+          "q": "Dih Kahtzeh Sitz Timm Baum",
+          "a": "Die Katze sitzt im Baum",
+          "tip": "Die Christbaumkugeln sind in Gefahr"
+        },
+        {
+          "q": "Dass Kriss Kinntkohm Tballt",
+          "a": "Das Christkind kommt bald",
+          "tip": "Kinder können es kaum erwarten"
+        },
+        {
+          "q": "Wihfi Elmahl Nohch Shlah Fen",
+          "a": "Wie viel Mal noch schlafen?",
+          "tip": "Das fragen Kinder im Advent jeden Abend"
+        },
+        {
+          "q": "Dih Kär Tzenn Bränn Enshon",
+          "a": "Die Kerzen brennen schon",
+          "tip": "Am Baum wird es hell und warm"
+        },
+        {
+          "q": "Dah Shnee Mannhat Kall Teh Füh Sse",
+          "a": "Der Schneemann hat kalte Füße",
+          "tip": "Obwohl er gar keine hat"
+        },
+        {
+          "q": "Deah Säcktis Tkalt Gesch Tellt",
+          "a": "Der Sekt ist kalt gestellt",
+          "tip": "Er wartet im Kühlschrank auf Mitternacht",
+          "set": "silvester"
+        },
+        {
+          "q": "Zeh Nnoi Nach Tzieh Bn",
+          "a": "Zehn, neun, acht, sieben",
+          "tip": "Gleich ist es so weit",
+          "set": "silvester"
+        },
+        {
+          "q": "Wah Hattdi Böh Lavah Gessn",
+          "a": "Wer hat die Böller vergessen?",
+          "tip": "Kein Knall um Mitternacht",
+          "set": "silvester"
+        },
+        {
+          "q": "Dass Rack Lettis Thaiss",
+          "a": "Das Raclette ist heiß",
+          "tip": "Vorsicht am Pfännchen",
+          "set": "silvester"
+        },
+        {
+          "q": "Mihr Bru Mmtdeh Akopf",
+          "a": "Mir brummt der Kopf",
+          "tip": "So klingt der Neujahrsmorgen",
+          "set": "silvester"
+        },
+        {
+          "q": "Umm Mitta Naach Tknall Tehs",
+          "a": "Um Mitternacht knallt es",
+          "tip": "Hunde mögen das gar nicht",
+          "set": "silvester"
+        },
+        {
+          "q": "Ahp Moagn Mah Cheich Shpoat",
+          "a": "Ab morgen mache ich Sport",
+          "tip": "Ein guter Vorsatz",
+          "set": "silvester"
+        },
+        {
+          "q": "Dah Koah Knflig Tanndi Däkkeh",
+          "a": "Der Korken fliegt an die Decke",
+          "tip": "Beim Öffnen gut festhalten!",
+          "set": "silvester"
+        },
+        {
+          "q": "Fih Lglük Unt Gesunt Hait",
+          "a": "Viel Glück und Gesundheit",
+          "tip": "Das wünscht man sich fürs neue Jahr",
+          "set": "silvester"
+        },
+        {
+          "q": "Wia Gieh Ssnhoi Teh Blai",
+          "a": "Wir gießen heute Blei",
+          "tip": "Und dann raten alle, was die Form bedeutet",
+          "set": "silvester"
+        },
+        {
+          "q": "Dahs Intah Nettis Tfürunz Alleh Noi Lant",
+          "a": "Das Internet ist für uns alle Neuland",
+          "tip": "Angela Merkel im Jahr 2013",
+          "set": "memes"
+        },
+        {
+          "q": "Hah Loih Bimms",
+          "a": "Halo i bims",
+          "tip": "So grüßt man in der Vong-Sprache",
+          "set": "memes"
+        },
+        {
+          "q": "Dehra Kuhiss Tlehr",
+          "a": "Der Akku ist leer",
+          "tip": "Das Handy geht gleich aus",
+          "set": "memes"
+        },
+        {
+          "q": "Äsgi Pptkain Weh Lahn",
+          "a": "Es gibt kein WLAN",
+          "tip": "Der Albtraum in jeder Ferienwohnung",
+          "set": "memes"
+        },
+        {
+          "q": "Roh Sensint Roht Fail Chensint Blau",
+          "a": "Rosen sind rot, Veilchen sind blau",
+          "tip": "So fangen die schlechtesten Gedichte im Internet an",
+          "set": "memes"
+        },
+        {
+          "q": "Daas Iss Tkain Buhgdas Issein Fiet Cha",
+          "a": "Das ist kein Bug, das ist ein Feature",
+          "tip": "Die Lieblingsausrede beim Programmieren",
+          "set": "memes"
+        },
+        {
+          "q": "Hah Stumai Neh Nachrich Tgeh Leesn",
+          "a": "Hast du meine Nachricht gelesen?",
+          "tip": "Zwei blaue Häkchen und keine Antwort",
+          "set": "memes"
+        },
+        {
+          "q": "Kah Tzen Fieh Deohs Geh Nimma",
+          "a": "Katzenvideos gehen immer",
+          "tip": "Dafür wurde das Internet erfunden",
+          "set": "memes"
+        },
+        {
+          "q": "Allez Klah Häako Missah",
+          "a": "Alles klar, Herr Kommissar?",
+          "tip": "Ein Hit von Falco",
+          "set": "memes"
+        },
+        {
+          "q": "Dash Tehtim Intah Nätt",
+          "a": "Das steht im Internet",
+          "tip": "Dann muss es ja stimmen",
+          "set": "memes"
         }
       ]
     },
@@ -5293,10 +9241,306 @@
             1
           ],
           "set": "memes"
+        },
+        {
+          "q": "Sortiert die Weihnachtsfilme nach ihrem Alter, den ältesten nach oben.",
+          "list": [
+            "Das Wunder von Manhattan",
+            "Sissi",
+            "Gremlins",
+            "Santa Clause",
+            "Klaus"
+          ],
+          "years": [
+            1947,
+            1955,
+            1984,
+            1994,
+            2019
+          ],
+          "start": [
+            1,
+            2,
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "q": "Sortiert die Weihnachtshits nach ihrem Alter, das älteste nach oben.",
+          "list": [
+            "Jingle Bell Rock",
+            "Merry Xmas Everybody",
+            "Do They Know It’s Christmas?",
+            "Stay Another Day",
+            "Santa Tell Me"
+          ],
+          "years": [
+            1957,
+            1973,
+            1984,
+            1994,
+            2014
+          ],
+          "start": [
+            3,
+            0,
+            1,
+            4,
+            2
+          ]
+        },
+        {
+          "q": "Was lag zuerst unterm Baum? Sortiert die Spielzeuge nach ihrem Alter, das älteste nach oben.",
+          "list": [
+            "Monopoly",
+            "Barbie",
+            "Playmobil",
+            "Game Boy",
+            "Nintendo Wii"
+          ],
+          "years": [
+            1935,
+            1959,
+            1974,
+            1989,
+            2006
+          ],
+          "start": [
+            4,
+            2,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "q": "Sortiert die Kinderbücher nach ihrem Alter, das älteste nach oben.",
+          "list": [
+            "Der Struwwelpeter",
+            "Pippi Langstrumpf",
+            "Der Räuber Hotzenplotz",
+            "Die unendliche Geschichte",
+            "Harry Potter und der Stein der Weisen"
+          ],
+          "years": [
+            1845,
+            1945,
+            1962,
+            1979,
+            1997
+          ],
+          "start": [
+            4,
+            2,
+            0,
+            3,
+            1
+          ]
+        },
+        {
+          "q": "Was gab es zuerst auf dem Süßigkeitenteller? Das älteste nach oben.",
+          "list": [
+            "Milka",
+            "Toblerone",
+            "Nutella",
+            "Überraschungsei",
+            "Ferrero Rocher"
+          ],
+          "years": [
+            1901,
+            1908,
+            1964,
+            1974,
+            1982
+          ],
+          "start": [
+            1,
+            4,
+            0,
+            3,
+            2
+          ]
+        },
+        {
+          "q": "Sortiert die großen Momente, den ältesten nach oben.",
+          "list": [
+            "Die Titanic sinkt",
+            "Mondlandung",
+            "Fall der Berliner Mauer",
+            "Fußball-Sommermärchen in Deutschland",
+            "Großbritannien verlässt die EU"
+          ],
+          "years": [
+            1912,
+            1969,
+            1989,
+            2006,
+            2020
+          ],
+          "start": [
+            2,
+            3,
+            1,
+            0,
+            4
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "Sortiert die Partyhits nach ihrem Alter, den ältesten nach oben.",
+          "list": [
+            "Y.M.C.A.",
+            "Livin’ on a Prayer",
+            "What Is Love",
+            "Party Rock Anthem",
+            "Blinding Lights"
+          ],
+          "years": [
+            1978,
+            1986,
+            1993,
+            2011,
+            2019
+          ],
+          "start": [
+            4,
+            2,
+            3,
+            1,
+            0
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "Welche Show lief zuerst im deutschen Fernsehen? Die älteste nach oben.",
+          "list": [
+            "Wetten, dass..?",
+            "Wer wird Millionär?",
+            "Deutschland sucht den Superstar",
+            "Dschungelcamp",
+            "The Masked Singer"
+          ],
+          "years": [
+            1981,
+            1999,
+            2002,
+            2004,
+            2019
+          ],
+          "start": [
+            2,
+            3,
+            4,
+            0,
+            1
+          ],
+          "set": "silvester"
+        },
+        {
+          "q": "Welche Plattform gab es zuerst? Die älteste nach oben.",
+          "list": [
+            "ICQ",
+            "MySpace",
+            "Reddit",
+            "Instagram",
+            "Threads"
+          ],
+          "years": [
+            1996,
+            2003,
+            2005,
+            2010,
+            2023
+          ],
+          "start": [
+            1,
+            0,
+            4,
+            2,
+            3
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Welches Spiel gab es zuerst? Das älteste nach oben.",
+          "list": [
+            "Pong",
+            "Tetris",
+            "Die Sims",
+            "Candy Crush",
+            "Among Us"
+          ],
+          "years": [
+            1972,
+            1984,
+            2000,
+            2012,
+            2018
+          ],
+          "start": [
+            1,
+            4,
+            3,
+            0,
+            2
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Sortiert die Jugendwörter des Jahres, das älteste nach oben.",
+          "list": [
+            "YOLO",
+            "Läuft bei dir",
+            "Smombie",
+            "lost",
+            "goofy"
+          ],
+          "years": [
+            2012,
+            2014,
+            2015,
+            2020,
+            2023
+          ],
+          "start": [
+            4,
+            1,
+            0,
+            2,
+            3
+          ],
+          "set": "memes"
+        },
+        {
+          "q": "Noch mehr Memes: das älteste nach oben.",
+          "list": [
+            "Trollface",
+            "Grumpy Cat",
+            "Harlem Shake",
+            "Distracted Boyfriend",
+            "Skibidi Toilet"
+          ],
+          "years": [
+            2008,
+            2012,
+            2013,
+            2017,
+            2023
+          ],
+          "start": [
+            2,
+            4,
+            3,
+            1,
+            0
+          ],
+          "set": "memes"
         }
       ],
       "img": "/assets/games/sort.webp",
-      "id": "zeitstrahl"
+      "id": "zeitstrahl",
+      "rounds": 1
     },
     {
       "type": "stop10",
@@ -5395,7 +9639,8 @@
             "Rudolph mit der roten Nase",
             "Der Grinch"
           ],
-          "a": 1
+          "a": 1,
+          "thema": "rudolph-alter"
         },
         {
           "q": "Woher hat Silvester seinen Namen?",
@@ -5500,9 +9745,191 @@
           ],
           "a": 0,
           "set": "memes"
+        },
+        {
+          "q": "Welcher Name gehört NICHT zu den Rentieren des Weihnachtsmanns?",
+          "o": [
+            "Sparky",
+            "Vixen",
+            "Comet",
+            "Dancer"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Welches Weihnachtsgewürz ist eine getrocknete Blütenknospe?",
+          "o": [
+            "Zimt",
+            "Muskat",
+            "Kardamom",
+            "Nelke"
+          ],
+          "a": 3
+        },
+        {
+          "q": "In welcher Stadt heißt der Weihnachtsmarkt „Christkindlesmarkt“ und wird vom Christkind eröffnet?",
+          "o": [
+            "Hamburg",
+            "Dresden",
+            "Köln",
+            "Nürnberg"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Wie heißt das Dorf, dem der Grinch das Weihnachtsfest klaut?",
+          "o": [
+            "Whoville",
+            "Arendelle",
+            "Halloween Town",
+            "Bedford Falls"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Wie heißen die Einbrecher in „Kevin – Allein zu Haus“?",
+          "o": [
+            "Fred und George",
+            "Tom und Jerry",
+            "Bonnie und Clyde",
+            "Harry und Marv"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Was ist Weihrauch?",
+          "o": [
+            "Das Harz eines Baums",
+            "Ein Mineral",
+            "Getrocknete Blüten",
+            "Gemahlene Rinde"
+          ],
+          "a": 0,
+          "thema": "harz"
+        },
+        {
+          "q": "Welche Kerzenfarbe ist in katholischen Kirchen am dritten Advent erlaubt?",
+          "o": [
+            "Grün",
+            "Blau",
+            "Rosa",
+            "Gelb"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Welches Land feiert Mitternacht später als Deutschland?",
+          "o": [
+            "Polen",
+            "Finnland",
+            "Griechenland",
+            "Portugal"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "q": "Was isst man in den Niederlanden traditionell an Silvester?",
+          "o": [
+            "Matjes",
+            "Pannenkoeken",
+            "Oliebollen",
+            "Stroopwafels"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "Wo findet das berühmte Neujahrsspringen der Skispringer statt?",
+          "o": [
+            "Innsbruck",
+            "Bischofshofen",
+            "Oberstdorf",
+            "Garmisch-Partenkirchen"
+          ],
+          "a": 3,
+          "set": "silvester"
+        },
+        {
+          "q": "Welches Tier steht im chinesischen Kalender für das Jahr 2027?",
+          "o": [
+            "Ziege",
+            "Hase",
+            "Tiger",
+            "Drache"
+          ],
+          "a": 0,
+          "set": "silvester"
+        },
+        {
+          "q": "Was heißt das lateinische „Prosit“ übersetzt?",
+          "o": [
+            "Auf die Freunde",
+            "Hoch die Gläser",
+            "Es möge nützen",
+            "Gutes neues Jahr"
+          ],
+          "a": 2,
+          "set": "silvester"
+        },
+        {
+          "q": "Wofür steht „SMH“ im Chat?",
+          "o": [
+            "Smile more, hater",
+            "Send me help",
+            "So much hype",
+            "Shaking my head"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "q": "Was bedeutet „cringe“?",
+          "o": [
+            "Streng geheim",
+            "Sehr teuer",
+            "Total entspannt",
+            "Zum Fremdschämen"
+          ],
+          "a": 3,
+          "set": "memes"
+        },
+        {
+          "q": "Was für ein Tier ist Sonic?",
+          "o": [
+            "Ein Igel",
+            "Ein Stachelschwein",
+            "Ein Fuchs",
+            "Ein Hase"
+          ],
+          "a": 0,
+          "set": "memes"
+        },
+        {
+          "q": "Wo wurde „Tetris“ erfunden?",
+          "o": [
+            "In Japan",
+            "In Finnland",
+            "In der Sowjetunion",
+            "In den USA"
+          ],
+          "a": 2,
+          "set": "memes"
+        },
+        {
+          "q": "Was trinkt Kermit der Frosch im Meme „Das geht mich ja nichts an“?",
+          "o": [
+            "Milch",
+            "Kaffee",
+            "Tee",
+            "Cola"
+          ],
+          "a": 2,
+          "set": "memes"
         }
       ],
-      "img": "/assets/games/plaetzchendose.webp"
+      "img": "/assets/games/plaetzchendose.webp",
+      "rounds": 4
     }
   ],
   "extra": [
@@ -5541,10 +9968,41 @@
             "O Tannenbaum"
           ],
           "a": 0
+        },
+        {
+          "melody": "tanne",
+          "o": [
+            "Alle Jahre wieder",
+            "O Tannenbaum",
+            "Jingle Bells",
+            "Stille Nacht"
+          ],
+          "a": 1
+        },
+        {
+          "melody": "wish",
+          "o": [
+            "Jingle Bells",
+            "Kling, Glöckchen",
+            "O Tannenbaum",
+            "We Wish You a Merry Christmas"
+          ],
+          "a": 3
+        },
+        {
+          "melody": "deck",
+          "o": [
+            "Lasst uns froh und munter sein",
+            "Morgen kommt der Weihnachtsmann",
+            "We Wish You a Merry Christmas",
+            "Deck the Halls"
+          ],
+          "a": 3
         }
       ],
       "id": "spieluhr",
-      "img": "/assets/games/spieluhr.webp"
+      "img": "/assets/games/spieluhr.webp",
+      "rounds": 3
     },
     {
       "id": "schneekugel",
@@ -5593,9 +10051,80 @@
             "Max"
           ],
           "a": 3
+        },
+        {
+          "q": "Wie heißt der Schneemann in „Die Eiskönigin“?",
+          "o": [
+            "Olaf",
+            "Frosty",
+            "Sven",
+            "Kristoff"
+          ],
+          "a": 0
+        },
+        {
+          "q": "Wie heißt der Bösewicht in „Stirb langsam“?",
+          "o": [
+            "Simon Templar",
+            "Klaus Richter",
+            "John McClane",
+            "Hans Gruber"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Wie heißt das Pferd von Aschenbrödel in „Drei Haselnüsse für Aschenbrödel“?",
+          "o": [
+            "Rosalie",
+            "Kasperle",
+            "Nikolaus",
+            "Balthasar"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Wer spielt den Vater in „Versprochen ist versprochen“?",
+          "o": [
+            "Bruce Willis",
+            "Tim Allen",
+            "Arnold Schwarzenegger",
+            "Chevy Chase"
+          ],
+          "a": 2
+        },
+        {
+          "q": "Was kippt sich der Weihnachtself Buddy über die Spaghetti?",
+          "o": [
+            "Glühwein",
+            "Honig",
+            "Ketchup",
+            "Ahornsirup"
+          ],
+          "a": 3
+        },
+        {
+          "q": "Wie heißt das Skelett in „Nightmare Before Christmas“?",
+          "o": [
+            "Jack",
+            "Edward",
+            "Oogie",
+            "Victor"
+          ],
+          "a": 0
+        },
+        {
+          "q": "In welcher Stadt spielt „Stirb langsam“?",
+          "o": [
+            "Miami",
+            "Los Angeles",
+            "Chicago",
+            "New York"
+          ],
+          "a": 1
         }
       ],
-      "img": "/assets/games/filme.webp"
+      "img": "/assets/games/filme.webp",
+      "rounds": 5
     },
     {
       "id": "mythen",
@@ -5615,31 +10144,357 @@
         {
           "q": "In Australien fällt Weihnachten in den Sommer.",
           "a": true
+        },
+        {
+          "q": "Einzelne Schneekristalle sind eigentlich durchsichtig, nicht weiß.",
+          "a": true
+        },
+        {
+          "q": "Rentiere und Karibus sind dieselbe Tierart.",
+          "a": true
+        },
+        {
+          "q": "Glühwein mit Alkohol muss mindestens 7 Prozent Alkohol haben.",
+          "a": true
+        },
+        {
+          "q": "Der Truthahn heißt auf Englisch „Turkey“, weil er aus der Türkei stammt.",
+          "a": false
+        },
+        {
+          "q": "Die Adventszeit beginnt immer am 1. Dezember.",
+          "a": false
+        },
+        {
+          "q": "Adventskalender mit Schokolade gibt es seit dem Mittelalter.",
+          "a": false
+        },
+        {
+          "q": "Ein Bissen vom Weihnachtsstern ist für Menschen tödlich.",
+          "a": false
         }
       ],
-      "img": "/assets/games/tf.webp"
+      "img": "/assets/games/tf.webp",
+      "rounds": 5
     },
     {
       "id": "wer-bin-ich",
       "type": "buzz",
       "title": "Wer bin ich?",
       "cat": "Quiz",
-      "rules": "Der Spielleiter liest Hinweise vor. Wer zuerst buzzert, rät laut.",
+      "rules": "Wer ist gesucht? Die Hinweise kommen nacheinander, erst schwer, dann immer leichter. Wer zuerst buzzert, rät laut. Wer falsch liegt, ist für diese Runde raus.",
       "items": [
         {
-          "q": "Ich habe eine rote Nase und führe den Schlitten an. Wer bin ich?",
+          "q": "Ich war lange ein Außenseiter, heute kennt mich die ganze Welt.",
+          "hints": [
+            "Früher haben mich die anderen ausgelacht und nicht mitspielen lassen.",
+            "An einem nebligen Abend brauchte mein Chef plötzlich genau mich.",
+            "Ich habe ein Geweih und bin nur eine Nacht im Jahr im Einsatz.",
+            "Ich führe den Schlitten an, und meine Nase leuchtet rot."
+          ],
           "a": "Rudolph"
         },
         {
-          "q": "Ich bin aus Schnee, habe eine Karottennase und schmelze im Frühling. Wer bin ich?",
+          "q": "Am 18. Januar ist mein Welttag.",
+          "hints": [
+            "Ich stehe Tag und Nacht draußen und friere nie.",
+            "Oft bestehe ich aus drei Teilen, aber Knochen habe ich keine.",
+            "Kinder leihen mir gern einen alten Hut, einen Schal und einen Besen.",
+            "Ich habe eine Karottennase und schmelze in der Sonne."
+          ],
           "a": "Der Schneemann"
         },
         {
-          "q": "Ich komme am 6. Dezember und fülle die Stiefel. Wer bin ich?",
+          "q": "Seeleute, Bäcker und Kaufleute nennen mich ihren Schutzpatron.",
+          "hints": [
+            "Der Legende nach habe ich drei armen Schwestern heimlich Gold geschenkt.",
+            "Ich trage einen langen Bart, einen Stab und eine hohe Mütze.",
+            "Ich komme nachts, und vorher solltest du etwas putzen.",
+            "Am 6. Dezember fülle ich deine Stiefel."
+          ],
           "a": "Der Nikolaus"
+        },
+        {
+          "q": "Mein Herz ist zwei Nummern zu klein.",
+          "hints": [
+            "Ich wohne mit meinem Hund hoch oben auf einem Berg.",
+            "Lärm, Gesang und gute Laune kann ich nicht ausstehen.",
+            "Einmal habe ich mich als Weihnachtsmann verkleidet, aber nicht, um etwas zu bringen.",
+            "Ich bin grün und behaart und habe Weihnachten gestohlen."
+          ],
+          "a": "Der Grinch"
+        },
+        {
+          "q": "Ich habe viele Geschwister, aber für ein paar Tage gehört das Haus mir.",
+          "hints": [
+            "Rasierwasser brennt, das habe ich auf die harte Tour gelernt.",
+            "Farbeimer, Bügeleisen und Spielzeugautos sind meine Waffen.",
+            "Zwei Einbrecher haben mich gründlich unterschätzt.",
+            "Meine Familie fliegt in den Urlaub und vergisst mich zu Hause."
+          ],
+          "a": "Kevin McCallister"
+        },
+        {
+          "q": "Zahlen liebe ich mehr als Menschen.",
+          "hints": [
+            "Mein Geschäftspartner ist tot, und trotzdem hat er mich besucht.",
+            "Mein Angestellter friert, weil ich beim Heizen spare.",
+            "Über Weihnachten sage ich nur: „Humbug!“",
+            "In einer einzigen Nacht bekehren mich drei Geister."
+          ],
+          "a": "Ebenezer Scrooge"
+        },
+        {
+          "q": "In den Alpen kennt mich jedes Kind, im Norden fast keines.",
+          "hints": [
+            "Ich bin laut, ich rassle mit Ketten.",
+            "Ich habe Hörner und ein zotteliges Fell.",
+            "Ich bin mit einem Bischof unterwegs, aber ich bin nicht der Nette.",
+            "Den braven Kindern bringt er etwas, den frechen drohe ich mit der Rute."
+          ],
+          "a": "Der Krampus"
+        },
+        {
+          "q": "Ich komme oft aus dem Erzgebirge und bin aus Holz.",
+          "hints": [
+            "Ich stehe stramm wie ein Soldat.",
+            "Ein russischer Komponist hat mir ein ganzes Ballett gewidmet.",
+            "Gegen den Mäusekönig habe ich gekämpft.",
+            "Mein Mund ist mein Werkzeug, bei harten Schalen beiße ich zu."
+          ],
+          "a": "Der Nussknacker"
+        },
+        {
+          "q": "Gesehen hat mich noch niemand.",
+          "hints": [
+            "In Österreich und Bayern habe ich mehr zu tun als im Norden.",
+            "In Nürnberg spreche ich jedes Jahr von einem Balkon.",
+            "Meist werde ich mit goldenen Locken und Flügeln gemalt.",
+            "Wenn das Glöckchen klingelt, war ich schon da, und die Geschenke liegen unterm Baum."
+          ],
+          "a": "Das Christkind"
+        },
+        {
+          "q": "Ich verbringe viele Jahre an der frischen Luft und dann ein paar Wochen drinnen.",
+          "hints": [
+            "Im Wohnzimmer bekomme ich plötzlich viel Aufmerksamkeit.",
+            "Ich trinke Wasser, aber satt macht mich das nicht mehr.",
+            "Im Januar werfen mich alle raus.",
+            "Ich trage Kugeln, Lichter und eine Spitze."
+          ],
+          "a": "Der Weihnachtsbaum"
+        },
+        {
+          "q": "Ich bin süß, aber nicht besonders weich.",
+          "hints": [
+            "Mein Leben beginnt auf einem Blech.",
+            "Meine Knöpfe sind aus Zuckerguss.",
+            "Im Film „Shrek“ hat man mir die Beine abgebrochen.",
+            "Ich rieche nach Zimt und Nelken und sehe aus wie ein kleiner Mensch."
+          ],
+          "a": "Der Lebkuchenmann"
+        },
+        {
+          "q": "Als Kind musste ich mich oft in meinem Zimmer einschließen.",
+          "hints": [
+            "Handschuhe helfen mir, die Kontrolle zu behalten.",
+            "Meine kleine Schwester gibt mich niemals auf.",
+            "Mein Schloss habe ich mir selbst gebaut, ganz ohne Steine.",
+            "Ich lasse los und singe dabei, und um mich herum wird alles zu Eis."
+          ],
+          "a": "Elsa",
+          "thema": "eiskoenigin-2013"
+        },
+        {
+          "q": "Ich hänge oft an der Wand, bin aber kein Bild.",
+          "hints": [
+            "Jeden Tag verliere ich ein bisschen mehr.",
+            "Ungeduldige machen mich an einem einzigen Tag leer.",
+            "An Heiligabend ist Schluss mit mir.",
+            "Ich habe 24 Türchen."
+          ],
+          "a": "Der Adventskalender"
+        },
+        {
+          "q": "Mein Arbeitsplatz ist hoch oben.",
+          "hints": [
+            "Wer mich trifft, möchte mich manchmal kurz berühren.",
+            "Wenn ich fertig bin, brauche ich dringend eine Dusche.",
+            "Ich trage einen Zylinder und eine Leiter.",
+            "Ich bin schwarz vom Ruß und bringe Glück."
+          ],
+          "a": "Der Schornsteinfeger",
+          "set": "silvester"
+        },
+        {
+          "q": "Ich sitze monatelang still und stehe unter großem Druck.",
+          "hints": [
+            "Man hält mich mit einem Drahtkorb fest.",
+            "Wenn ich gehe, schäumt hinter mir jemand über.",
+            "An Silvester werde ich um Mitternacht mit einem Knall frei.",
+            "Ohne mich wäre in der Flasche keine Kohlensäure mehr."
+          ],
+          "a": "Der Sektkorken",
+          "set": "silvester"
+        },
+        {
+          "q": "Mein großer Auftritt dauert nur wenige Sekunden.",
+          "hints": [
+            "Hunde und Katzen können mich nicht leiden.",
+            "Ich stehe gern in einer leeren Flasche.",
+            "Von mir bleibt nur ein Holzstab übrig.",
+            "Ich fliege pfeifend in den Himmel und werde dort bunt."
+          ],
+          "a": "Die Silvesterrakete",
+          "set": "silvester"
+        },
+        {
+          "q": "Ich mache jedes Jahr denselben Job, immer am selben Abend.",
+          "hints": [
+            "Ich trinke für vier, damit es keinem auffällt.",
+            "Ein Tier auf dem Boden bringt mich immer wieder ins Stolpern.",
+            "Ich frage jedes Mal nach dem Ablauf vom letzten Jahr.",
+            "Ich bediene Miss Sophie an ihrem Geburtstag."
+          ],
+          "a": "Butler James",
+          "set": "silvester"
+        },
+        {
+          "q": "Als Glücksbringer bin ich sehr beliebt, im Alltag schimpft man mit meinem Namen.",
+          "hints": [
+            "An Silvester bin ich oft nur so groß wie ein Daumen.",
+            "Ich bin rosa und habe manchmal ein Kleeblatt im Mund.",
+            "Oft bestehe ich aus Marzipan.",
+            "Wer mich hat, hat Glück gehabt, und mein Schwanz ist geringelt."
+          ],
+          "a": "Das Glücksschwein",
+          "set": "silvester"
+        },
+        {
+          "q": "Ich komme aus der Schweiz, bin aber in ganz Deutschland zu Hause.",
+          "hints": [
+            "Elf Monate im Jahr stehe ich im Schrank.",
+            "Bei mir kocht jeder für sich, und das dauert stundenlang.",
+            "Nach mir riecht die Wohnung noch am nächsten Tag.",
+            "In kleinen Pfännchen schmilzt bei mir der Käse."
+          ],
+          "a": "Der Raclette-Grill",
+          "set": "silvester"
+        },
+        {
+          "q": "Eingeladen hat mich niemand.",
+          "hints": [
+            "Ich komme meistens erst am nächsten Morgen.",
+            "Mich gibt es auch mit Fell, aber das ist ein anderer.",
+            "Viel Wasser und saure Gurken sollen gegen mich helfen.",
+            "Ich komme nach zu viel Sekt und mache Kopfschmerzen."
+          ],
+          "a": "Der Kater",
+          "set": "silvester"
+        },
+        {
+          "q": "Ich bin leicht, bunt und komme nie allein.",
+          "hints": [
+            "Manchmal werde ich aus einer Kanone geschossen.",
+            "Wer einen Locher hat, kann mich selbst machen.",
+            "Der Staubsauger findet mich noch im März.",
+            "Ich bin aus Papierschnipseln und werde auf Partys in die Luft geworfen."
+          ],
+          "a": "Konfetti",
+          "set": "silvester"
+        },
+        {
+          "q": "Ich sage eigentlich immer nur ein Wort.",
+          "hints": [
+            "Bälle mag ich nicht, ich laufe lieber nebenher.",
+            "Meine Wangen sind rot.",
+            "Mein bester Freund heißt Ash.",
+            "Ich bin gelb und verteile Stromschläge."
+          ],
+          "a": "Pikachu",
+          "set": "memes"
+        },
+        {
+          "q": "Ich wohne allein und will das auch so.",
+          "hints": [
+            "Mit Zwiebeln habe ich viel gemeinsam, sage ich.",
+            "Mein bester Freund redet zu viel und ist ein Esel.",
+            "Ich habe eine Prinzessin aus einem Turm geholt.",
+            "Ich bin ein grüner Oger und wohne im Sumpf."
+          ],
+          "a": "Shrek",
+          "set": "memes"
+        },
+        {
+          "q": "Ich komme aus England und habe eine tiefe Stimme.",
+          "hints": [
+            "Meinen größten Hit hatte ich in den Achtzigern.",
+            "Zwanzig Jahre später wurde ich im Internet noch einmal berühmt.",
+            "Wer auf den falschen Link klickt, landet bei mir.",
+            "Ich werde dich nie aufgeben und nie im Stich lassen."
+          ],
+          "a": "Rick Astley",
+          "thema": "rickroll",
+          "set": "memes"
+        },
+        {
+          "q": "Ich hatte einen Bürojob in den Neunzigern.",
+          "hints": [
+            "Ich habe ständig Hilfe angeboten, auch wenn niemand gefragt hat.",
+            "Ich habe große Augen, aber keinen Mund.",
+            "Mein Arbeitgeber war Microsoft.",
+            "Ich bin aus Draht gebogen und halte normalerweise Papier zusammen."
+          ],
+          "a": "Karl Klammer",
+          "set": "memes"
+        },
+        {
+          "q": "Man merkt erst, wie wichtig ich bin, wenn ich weg bin.",
+          "hints": [
+            "Besucher fragen oft nach mir, noch bevor sie die Schuhe ausziehen.",
+            "Durch dicke Wände komme ich nur schlecht.",
+            "Mein Passwort klebt meistens auf der Rückseite.",
+            "Ich bringe das Internet ohne Kabel aufs Handy."
+          ],
+          "a": "Das WLAN",
+          "set": "memes"
+        },
+        {
+          "q": "Ich habe einen festen Job, den ich über alles liebe.",
+          "hints": [
+            "Meine Fahrprüfung schaffe ich einfach nicht.",
+            "Mein Haustier ist eine Schnecke.",
+            "Mein Nachbar spielt Klarinette und ist von mir genervt.",
+            "Ich bin gelb, viereckig und wohne in einer Ananas unter dem Meer."
+          ],
+          "a": "SpongeBob",
+          "set": "memes"
+        },
+        {
+          "q": "Ich bin nie müde und immer höflich.",
+          "hints": [
+            "Meine Witze sind nicht besonders gut.",
+            "Manchmal melde ich mich, obwohl mich niemand gerufen hat.",
+            "Ich stelle Wecker, rufe Leute an und kenne das Wetter.",
+            "Ich wohne im iPhone und höre auf meinen Namen."
+          ],
+          "a": "Siri",
+          "set": "memes"
+        },
+        {
+          "q": "Ich zweifle ständig an dir.",
+          "hints": [
+            "Du triffst mich, wenn du es gerade eilig hast.",
+            "Ich zeige dir gern Ampeln, Busse und Zebrastreifen.",
+            "Manchmal muss man bei mir verbogene Buchstaben abtippen.",
+            "Bei mir musst du beweisen, dass du kein Roboter bist."
+          ],
+          "a": "Der Captcha-Test",
+          "set": "memes"
         }
       ],
-      "img": "/assets/games/buzz.webp"
+      "img": "/assets/games/buzz.webp",
+      "rounds": 5
     },
     {
       "id": "kugeln",
@@ -5692,9 +10547,82 @@
         },
         {
           "q": "Was war dein größter Weihnachtswunsch als Kind?"
+        },
+        {
+          "q": "Welches Geschenk hast du schon einmal weiterverschenkt?"
+        },
+        {
+          "q": "Was darf an Heiligabend auf keinen Fall fehlen?"
+        },
+        {
+          "q": "Welchen Weihnachtsfilm könntest du jedes Jahr sehen?"
+        },
+        {
+          "q": "Was war deine größte Panne an Weihnachten?"
+        },
+        {
+          "q": "Welches Plätzchen isst du immer zuerst?"
+        },
+        {
+          "q": "Was würdest du dem Weihnachtsmann hinstellen?"
+        },
+        {
+          "q": "Wann hast du gemerkt, dass es den Weihnachtsmann nicht gibt?"
+        },
+        {
+          "q": "Was steht dieses Jahr heimlich auf deinem Wunschzettel?"
+        },
+        {
+          "q": "Welchen Vorsatz hast du noch nie durchgehalten?",
+          "set": "silvester"
+        },
+        {
+          "q": "Was war dein schönster Moment in diesem Jahr?",
+          "set": "silvester"
+        },
+        {
+          "q": "Was willst du im neuen Jahr unbedingt ausprobieren?",
+          "set": "silvester"
+        },
+        {
+          "q": "Was war dein verrücktestes Silvester?",
+          "set": "silvester"
+        },
+        {
+          "q": "Welches Lied muss auf jeder Party laufen?",
+          "set": "silvester"
+        },
+        {
+          "q": "Was machst du am liebsten am 1. Januar?",
+          "set": "silvester"
+        },
+        {
+          "q": "Welche App öffnest du morgens zuerst?",
+          "set": "memes"
+        },
+        {
+          "q": "Welches Emoji benutzt du viel zu oft?",
+          "set": "memes"
+        },
+        {
+          "q": "Was war dein peinlichster Benutzername?",
+          "set": "memes"
+        },
+        {
+          "q": "Was hast du zuletzt im Internet gesucht?",
+          "set": "memes"
+        },
+        {
+          "q": "Welches Video könntest du immer wieder ansehen?",
+          "set": "memes"
+        },
+        {
+          "q": "Wie heißt dein bester Flachwitz?",
+          "set": "memes"
         }
       ],
-      "img": "/assets/games/werwars.webp"
+      "img": "/assets/games/werwars.webp",
+      "rounds": 4
     },
     {
       "type": "buzz",
@@ -5710,10 +10638,132 @@
         {
           "q": "Wer schrieb die Musik zum Ballett „Der Nussknacker“?",
           "a": "Pjotr Tschaikowsky"
+        },
+        {
+          "q": "In welcher Stadt wurde Jesus laut Bibel geboren?",
+          "a": "Bethlehem"
+        },
+        {
+          "q": "Welcher Engel verkündet Maria laut Bibel, dass sie ein Kind bekommt?",
+          "a": "Gabriel"
+        },
+        {
+          "q": "Aus welcher Region in Sachsen kommen die Räuchermännchen?",
+          "a": "Erzgebirge"
+        },
+        {
+          "q": "Was teilte Sankt Martin mit einem Bettler?",
+          "a": "Seinen Mantel"
+        },
+        {
+          "q": "Wie heißt der Tag im Dezember mit der längsten Nacht?",
+          "a": "Wintersonnenwende"
+        },
+        {
+          "q": "Welches Instrument spielt der Junge in „Little Drummer Boy“?",
+          "a": "Trommel"
+        },
+        {
+          "q": "Wie heißt der hellste Stern am Nachthimmel?",
+          "a": "Sirius"
+        },
+        {
+          "q": "Wie nennt man Lebkuchen aus Nürnberg, die fast ohne Mehl gebacken werden?",
+          "a": "Elisenlebkuchen"
+        },
+        {
+          "q": "Welches heiße, gelbe Getränk mit Ei und Alkohol gibt es auf dem Weihnachtsmarkt, oft mit Sahnehaube?",
+          "a": "Eierpunsch"
+        },
+        {
+          "q": "Wie heißt die Pflanze, unter der man sich an Weihnachten küsst?",
+          "a": "Mistel, Mistelzweig"
+        },
+        {
+          "q": "An welchem Fluss in London steigt das große Silvesterfeuerwerk?",
+          "a": "Themse",
+          "set": "silvester"
+        },
+        {
+          "q": "Von welcher Brücke startet das berühmte Feuerwerk in Sydney?",
+          "a": "Harbour Bridge",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie heißen die kleinen Knaller, die man einfach auf den Boden wirft?",
+          "a": "Knallerbsen",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie nennt man ein Jahr mit 366 Tagen?",
+          "a": "Schaltjahr",
+          "set": "silvester"
+        },
+        {
+          "q": "Welcher Käfer mit Punkten bringt Glück?",
+          "a": "Marienkäfer",
+          "set": "silvester"
+        },
+        {
+          "q": "Welche Währung löste das neue Euro-Bargeld in Deutschland ab?",
+          "a": "D-Mark",
+          "thema": "euro-2002",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie heißt der Feiertag am 6. Januar?",
+          "a": "Heilige Drei Könige, Dreikönigstag",
+          "set": "silvester"
+        },
+        {
+          "q": "Wie nennt man das lange Tanzen hintereinander mit den Händen auf den Schultern?",
+          "a": "Polonaise",
+          "set": "silvester"
+        },
+        {
+          "q": "Was ist braun und schwimmt unter Wasser?",
+          "a": "Ein U-Brot",
+          "set": "memes"
+        },
+        {
+          "q": "Was ist grün und klopft an die Tür?",
+          "a": "Ein Klopfsalat",
+          "set": "memes"
+        },
+        {
+          "q": "Was ist gelb und schießt?",
+          "a": "Eine Banone",
+          "set": "memes"
+        },
+        {
+          "q": "Wie nennt man ein Kaninchen im Fitnessstudio?",
+          "a": "Pumpernickel",
+          "set": "memes"
+        },
+        {
+          "q": "Welches Getränk trinken Firmenchefs?",
+          "a": "Leitungswasser",
+          "set": "memes"
+        },
+        {
+          "q": "Was macht ein Clown im Büro?",
+          "a": "Faxen",
+          "set": "memes"
+        },
+        {
+          "q": "Wie nennt man einen Bumerang, der nicht zurückkommt?",
+          "a": "Stock",
+          "set": "memes"
+        },
+        {
+          "q": "Was sitzt auf dem Baum und ruft „Aha“?",
+          "a": "Ein Uhu mit Sprachfehler",
+          "set": "memes"
         }
       ],
       "id": "buzzer",
-      "img": "/assets/games/buzz.webp"
+      "img": "/assets/games/buzz.webp",
+      "rounds": 5
     },
     {
       "type": "live",
@@ -5862,9 +10912,76 @@
             "Text: Kling, Glöckchen · Melodie: Deck the Halls"
           ],
           "a": 2
+        },
+        {
+          "audio": "/assets/mix/mix7.mp3",
+          "secs": 12.2,
+          "o": [
+            "Text: Morgen kommt der Weihnachtsmann · Melodie: Kling, Glöckchen",
+            "Text: Jingle Bells · Melodie: Morgen kommt der Weihnachtsmann",
+            "Text: Morgen kommt der Weihnachtsmann · Melodie: Jingle Bells",
+            "Text: Leise rieselt der Schnee · Melodie: Jingle Bells"
+          ],
+          "a": 2
+        },
+        {
+          "audio": "/assets/mix/mix8.mp3",
+          "secs": 28.8,
+          "o": [
+            "Text: Stille Nacht · Melodie: O Tannenbaum",
+            "Text: O Tannenbaum · Melodie: Kling, Glöckchen",
+            "Text: Leise rieselt der Schnee · Melodie: Stille Nacht",
+            "Text: O Tannenbaum · Melodie: Stille Nacht"
+          ],
+          "a": 3
+        },
+        {
+          "audio": "/assets/mix/mix9.mp3",
+          "secs": 11.8,
+          "o": [
+            "Text: Morgen kommt der Weihnachtsmann · Melodie: Alle Jahre wieder",
+            "Text: Alle Jahre wieder · Melodie: Kling, Glöckchen",
+            "Text: Leise rieselt der Schnee · Melodie: Morgen kommt der Weihnachtsmann",
+            "Text: Alle Jahre wieder · Melodie: Morgen kommt der Weihnachtsmann"
+          ],
+          "a": 3
+        },
+        {
+          "audio": "/assets/mix/mix10.mp3",
+          "secs": 14.3,
+          "o": [
+            "Text: Süßer die Glocken nie klingen · Melodie: Kling, Glöckchen",
+            "Text: O Tannenbaum · Melodie: Süßer die Glocken nie klingen",
+            "Text: Leise rieselt der Schnee · Melodie: O Tannenbaum",
+            "Text: Süßer die Glocken nie klingen · Melodie: O Tannenbaum"
+          ],
+          "a": 3
+        },
+        {
+          "audio": "/assets/mix/mix11.mp3",
+          "secs": 15.6,
+          "o": [
+            "Text: Leise rieselt der Schnee · Melodie: Deck the Halls",
+            "Text: Ihr Kinderlein, kommet · Melodie: Deck the Halls",
+            "Text: Deck the Halls · Melodie: Ihr Kinderlein, kommet",
+            "Text: Ihr Kinderlein, kommet · Melodie: Kling, Glöckchen"
+          ],
+          "a": 1
+        },
+        {
+          "audio": "/assets/mix/mix12.mp3",
+          "secs": 15.2,
+          "o": [
+            "Text: Leise rieselt der Schnee · Melodie: We Wish You a Merry Christmas",
+            "Text: We Wish You a Merry Christmas · Melodie: O du fröhliche",
+            "Text: O du fröhliche · Melodie: We Wish You a Merry Christmas",
+            "Text: O du fröhliche · Melodie: Kling, Glöckchen"
+          ],
+          "a": 2
         }
       ],
-      "rulesSolo": "Der Fernseher singt den Text von einem Weihnachtslied auf die Melodie von einem anderen: erst 3 Sekunden, dann 5, dann 10. Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1."
+      "rulesSolo": "Der Fernseher singt den Text von einem Weihnachtslied auf die Melodie von einem anderen: erst 3 Sekunden, dann 5, dann 10. Jeder hat einen Versuch. Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.",
+      "rounds": 6
     }
   ]
 }

@@ -26,7 +26,7 @@ Im Terminal erscheinen danach drei Adressen und die Spielleiter-PIN:
 
 Die PIN bleibt gleich, bis du `data/gm-pin.txt` löschst. Der Spielstand wird laufend in `data/state.json` gespeichert, ein Neustart des Servers verliert also nichts. Handys, die kurz die Verbindung verlieren oder neu laden, landen automatisch wieder bei ihrem Namen und Team. Jedes Gerät schickt alle paar Sekunden einen Herzschlag: Hängt eine Verbindung nur noch scheinbar (Handy im Standby, WLAN gewechselt), baut es sie selbst neu auf und holt den aktuellen Stand, statt einen alten Begriff oder eine alte Frage zu zeigen.
 
-Für Abwechslung merkt sich die Show, welche Runden schon liefen: „Neue Show“ mischt einen Ablauf mit Showlänge neu und nimmt zuerst, was noch nicht dran war. Ein Film, ein Lied oder ein Begriff kommt in einer Show nur einmal vor, auch über Spiele hinweg (Filmmusik, Emoji-Filme, Filmszenen). Bei „Lieder raten“ und „Liedermix“ spielt der Fernseher erst 3, dann 5, dann 10 Sekunden; wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.
+Für Abwechslung merkt sich die Show, welche Runden schon liefen: „Neue Show“ mischt einen Ablauf mit Showlänge neu und nimmt zuerst, was noch nicht dran war. Ein Film, ein Lied oder ein Begriff kommt in einer Show nur einmal vor, auch über Spiele hinweg (Filmmusik, Emoji-Filme, Filmszenen). Bei „Lieder raten“ und „Liedermix“ spielt der Fernseher erst 3, dann 5, dann 10 Sekunden; wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1. Ausschnitte bei „Filme raten“ laufen genauso, nur 5, 10 und 20 Sekunden lang.
 
 Unter „Welche Fragen?“ wählt der Spielleiter in der Lobby „Gemischt“ (Fragen zufällig) oder eins von 5 festen Fragen-Sets. Im Set spielt jedes Fragespiel seine 5 Runden (Malen, Emoji-Filme und Vormachen je 6, damit beide Teams gleich oft dran sind), die 5 Leichten eine Runde mit 1 Punkt pro richtiger Antwort. So lässt sich die Show fünfmal mit anderen Fragen spielen. Daneben gibt es zwei Fragen-Modi mit ganz eigenen Fragen für dieselben Spiele: „Silvester“ (Feuerwerk, Bräuche, Partyhits, Dinner for One) und „Memes & Witze“ (Internet-Memes, Meme-Songs, Film-Memes). Ein Modus ist ein Topf, aus dem jede Show neu zieht, schreibt Spielnamen und Regeln passend um (aus „Plätzchen-Alarm“ wird „Raketen-Alarm“) und schaltet sein Theme ein: Silvester das Mitternachts-Theme, Memes & Witze das neue Meme-Theme mit Emoji-Effekt. In `weihnachten.json` stehen die Modi unter `modes`, ihre Fragen tragen `"set": "silvester"` bzw. `"set": "memes"` und kommen im Modus „Gemischt“ nie vor. Bei den Emoji-Filmen geht jedes Emoji der Handy-Tastatur, höchstens drei.
 
@@ -73,7 +73,7 @@ Lokal testen lässt sich die Cloudflare-Variante mit `npm run dev`. Die PIN steh
 | `mc` | Multiple Choice, alle antworten gleichzeitig |
 | `music` | Die Spieluhr auf dem Fernseher spielt eine Melodie, welches Lied ist es? |
 | `tf` | Wahr oder gelogen |
-| `buzz` | Buzzer-Frage, wer zuerst drückt, antwortet laut, der Spielleiter bewertet |
+| `buzz` | Buzzer-Frage, wer zuerst drückt, antwortet laut, der Spielleiter bewertet. Mit `hints` (Liste) gibt der Spielleiter nach `q` weitere Hinweise einzeln frei, von schwer zu leicht |
 | `reveal` | Bilderrätsel: ein Bild deckt sich Stück für Stück auf (Kacheln oder Zoom), Buzzer pausiert |
 | `estimate` | Schätzfrage, wer näher dran ist, gewinnt |
 | `stop10` | Stopp bei 10: die Uhr verschwindet nach 3 Sekunden, wer stoppt am genauesten bei 10,00? |
@@ -91,6 +91,7 @@ Inhalte und Aussehen sind reine Daten, dafür muss kein Code angepasst werden.
 - **Shows** liegen in `content/shows/`. Eine Show ist eine Liste von Spielen mit Titel, Regeln und Runden (`items`). Kopiere `weihnachten.json`, passe die Fragen an und starte mit `SHOW=meineshow npm start`.
 - **Showlängen** stehen in der Show unter `lengths`: pro Länge die Spiele (`id`), wie viele Runden (`n`, werden zufällig gezogen) und wo ein Block beginnt (`block`). `defaultLength` ist die Länge einer neuen Show, `alles` nimmt den kompletten Ablauf aus `games`. Der Spielleiter wählt die Länge in der Lobby und sieht die geschätzte Dauer.
 - **Fragen-Sets**: `sets` in der Show gibt die Zahl der Sets an, jede Frage mit `"set": k` gehört zu Set k. Fragen ohne `set` gibt es nur im gemischten Modus. Spiele ganz ohne `set` (Filmszenen, Spiele ohne Fragen) ziehen auch im Set zufällig.
+- **Fragenkatalog**: Im Spielleiter öffnet der Stift an einem Spiel den Editor. „Fragen aus dem Katalog“ zeigt alle vorhandenen Fragen für dieses Spiel zum Ankreuzen, mit Suche, Fragen-Modi und passenden Fragen aus anderen Spielen; „Eigene Frage“ schreibt eine neue. „Fragen wählen“ nimmt ein Spiel dazu und öffnet gleich den Katalog. Der Katalog ist die Show-Datei selbst, neue Fragen dort erscheinen automatisch.
 - **Bilder** gehören nach `public/assets/` und werden mit `/assets/...` eingebunden.
 
 Probelauf allein: Im Spielleiter öffnet „Test-Handy öffnen“ bei jedem Klick ein weiteres Handy als eigenen Spieler (`/play?test=1`, `/play?test=2` …), alles in einem Browser.

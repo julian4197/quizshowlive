@@ -8,6 +8,8 @@ const BUZZ_TYPES = ['buzz', 'reveal', 'draw', 'act'];
 const REVEAL_MS = 24000;
 // Verschlüsselt: nach so vielen Millisekunden zeigt der Fernseher den Tipp
 const TIP_MS = 20000;
+// Buzzer-Fragen mit Hinweisen (Wer bin ich?): höchstens so viele nach dem ersten
+const MAX_HINTS = 6;
 const TAP_MS = 10000;
 const QUICK_SECS = 20; // Standard-Zeit pro Frage bei den 5 Leichten (zum Eintippen)
 const MAX_SHAKES_PER_SEC = 12;
@@ -57,7 +59,10 @@ const DRAW_SECS = 60; // Montagsmaler: Standardzeit pro Begriff
 // Lieder raten und Liedermix: erst 3 Sekunden, dann 5, dann 10 (jedes Mal von vorn). Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.
 const MUSIC_STAGES = [3, 5, 10];
 const MUSIC_PTS = [3, 2, 1];
-const staged = (g, it) => !!(g && g.type === 'music' && it && (it.yt || it.audio));
+// Filme raten: Szenen und Filmmusik laufen genauso in Häppchen, nur länger, mit derselben Wertung
+const FILM_STAGES = [5, 10, 20];
+const stagesOf = (g, it) => !g || !it ? null : g.type === 'music' && (it.yt || it.audio) ? MUSIC_STAGES : g.type === 'mc' && it.yt ? FILM_STAGES : null;
+const staged = (g, it) => !!stagesOf(g, it);
 // Abwechslung: Spiel-ID ohne angehängte Kennung (Kopien aus der Bibliothek heißen „lieder-1a2b3c4d“)
 const baseId = id => String(id || '').replace(/-[0-9a-f]{8}$/, '');
 // Fingerabdruck einer Runde, damit die nächste Show weiß, was schon lief
@@ -88,6 +93,10 @@ const FIXES = {
   '49d33e4140': "Was verliert Aschenbrödel in „Drei Haselnüsse für Aschenbrödel“ auf dem Ball?",
   'f26ecf1203': "Wie heißt der Hund des Grinch?",
   'b317292c51': "Rund um Weihnachten ist die Erde der Sonne näher als im Sommer.",
+  // Wer bin ich?: früher stand alles in einem Satz, jetzt kommen die Hinweise nacheinander
+  'c36b42a85b': "Ich war lange ein Außenseiter, heute kennt mich die ganze Welt.",
+  '479563d433': "Am 18. Januar ist mein Welttag.",
+  '0a15d7f37f': "Seeleute, Bäcker und Kaufleute nennen mich ihren Schutzpatron.",
 };
 const askKey = it => crypto.createHash('sha1').update(JSON.stringify([it.q, it.o || null, it.a])).digest('hex').slice(0, 10);
 const SEEN_MAX = 60;
@@ -101,7 +110,10 @@ const OLD_DEFAULTS = ['welt leichte5 lieder filme-raten wahr plaetzchen buzzer f
 const MELODIES = {
   jingle: { beat: .26, n: 'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2' },
   stille: { beat: .34, n: 'G5:1.5 A5:.5 G5:1 E5:3 G5:1.5 A5:.5 G5:1 E5:3 D6:2 D6:1 B5:3 C6:2 C6:1 G5:3 A5:2 A5:1 C6:1.5 B5:.5 A5:1 G5:1.5 A5:.5 G5:1 E5:3' },
-  morgen: { beat: .36, n: 'C5:1 C5:1 G5:1 G5:1 A5:1 A5:1 G5:2 F5:1 F5:1 E5:1 E5:1 D5:1 D5:1 C5:2' }
+  morgen: { beat: .36, n: 'C5:1 C5:1 G5:1 G5:1 A5:1 A5:1 G5:2 F5:1 F5:1 E5:1 E5:1 D5:1 D5:1 C5:2' },
+  tanne: { beat: .55, n: 'G4:1 C5:.75 C5:.25 C5:1 D5:1 E5:.75 E5:.25 E5:1.5 E5:.5 D5:.5 E5:.5 F5:1 B4:1 D5:1 C5:2' },
+  wish: { beat: .42, n: 'G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:2' },
+  deck: { beat: .4, n: 'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2' }
 };
 const melodyMs = key => { const M = MELODIES[key]; if (!M) return 0; return M.n.split(' ').reduce((a, t) => a + Number(t.split(':')[1]) * M.beat, 0) * 1000 + 600; };
 
@@ -267,12 +279,13 @@ class Game {
     return g; }
   // n Runden zufällig auswählen, Reihenfolge bleibt. So sind es nicht jedes Mal dieselben Fragen.
   // Bevorzugt Runden, die zuletzt nicht liefen (seen: Fingerabdrücke, ältestes zuerst), und Themen, die in dieser Show noch nicht dran waren (avoid).
+  // Filme raten: Ausschnitte kommen öfter dran als reine Textfragen.
   // quota (Vormach-Runde): so viele Runden je Art, z. B. { gurgle: 4, mime: 3, mix: 1 }.
   sample(items, n, o = {}) {
     if (!(n > 0) || n >= items.length) return items.slice();
     const seen = o.seen || [], avoid = o.avoid || new Set(), g = o.g || {};
     const score = items.map((it, k) => { const pos = seen.indexOf(itemKey(it)), t = topicsOf(g, it);
-      return { k, s: (t.some(x => avoid.has(x)) ? 1e6 : 0) + (pos >= 0 ? 1000 + pos : 0) + Math.random() }; }).sort((a, b) => a.s - b.s);
+      return { k, s: (t.some(x => avoid.has(x)) ? 1e6 : 0) + (pos >= 0 ? 1000 + pos : 0) + Math.random() - (g.type === 'mc' && it.yt ? .5 : 0) }; }).sort((a, b) => a.s - b.s);
     // Auch innerhalb des Spiels jedes Thema nur einmal (Filmmusik und Filmbeschreibung zum selben Film)
     const keep = [], mine = new Set(), take = (list, max) => { for (const x of list) { if (keep.length >= n || max <= 0) break; const t = topicsOf(g, items[x.k]);
       if (keep.includes(x) || t.some(y => mine.has(y))) continue; keep.push(x); t.forEach(y => mine.add(y)); max--; } };
@@ -306,7 +319,8 @@ class Game {
     const used = new Set(), seen = this.S.seen || {};
     const info = this.games.map((g, k) => { const lib = this.library.find(x => x.id === baseId(g.id)), have = new Set(g.items.map(itemKey));
       // Im Fragen-Set bleiben die Set-Runden, wie sie sind; nur Spiele ohne Set-Runden tauschen aus
-      const spare = !lib || (this.S.qset && this.setItems(lib, this.S.qset)) ? [] : (this.pool(lib, this.S.qset) || []).filter(x => !have.has(itemKey(x)));
+      // Von Hand ausgewählte Fragen (picked) bleiben genau so, ausweichen muss dann das andere Spiel
+      const spare = !lib || g.picked || (this.S.qset && this.setItems(lib, this.S.qset)) ? [] : (this.pool(lib, this.S.qset) || []).filter(x => !have.has(itemKey(x)));
       return { g, k, lib, spare }; });
     info.slice().sort((a, b) => a.spare.length - b.spare.length || a.k - b.k).forEach(({ g, lib, spare }) => {
       const libKeys = new Set(lib ? lib.items.map(itemKey) : []), mine = new Set();
@@ -324,6 +338,26 @@ class Game {
     const S = this.S, id = baseId(this.game && this.game.id), it = this.game && this.game.items[S.i]; if (!id || !it) return;
     const seen = S.seen || (S.seen = {}), list = seen[id] || (seen[id] = []), k = itemKey(it);
     const at = list.indexOf(k); if (at >= 0) list.splice(at, 1); list.push(k); if (list.length > SEEN_MAX) list.splice(0, list.length - SEEN_MAX);
+  }
+  // ---------- Fragenkatalog ----------
+  // Alle Spiele der Bibliothek, deren Fragen in dieses Spiel passen, das eigene zuerst.
+  // Bei den 5 Leichten sind es die einzelnen Fragen, nicht die ganzen Runden.
+  catalog(g) {
+    const own = baseId(g.id), cipher = x => !!this.look(x).cipher;
+    return this.library.filter(x => x.type === g.type && cipher(x) === cipher(g)).sort((a, b) => (b.id === own) - (a.id === own))
+      .map(x => ({ id: x.id, title: x.title, own: x.id === own, items: x.type === 'quick' ? x.items.flatMap(it => it.qs.map(q => ({ ...q, ...(it.set ? { set: it.set } : {}) }))) : x.items }));
+  }
+  // Der Editor kennt nur die sichtbaren Felder. Ist eine Runde unverändert aus dem Katalog, kommt das Original zurück
+  // (mit thema und set), damit Themen weiter nur einmal vorkommen und die nächste Show weiß, was schon lief.
+  restored(g, items) {
+    const quick = g.type === 'quick', src = this.catalog(g).flatMap(x => x.items);
+    const key = it => { const { start, secs, dec, ...x } = it; return JSON.stringify(g.type === 'sort' || quick || g.type === 'trend' ? x : it); };
+    // Steht dieselbe Frage in zwei Spielen, gilt die aus dem eigenen (kommt im Katalog zuerst, die letzte gewinnt)
+    const orig = new Map(src.reverse().map(it => { const c = cleanItem(g.type, quick ? { qs: [it] } : it, 1); return c.error ? null : [key(quick ? c.qs[0] : c), it]; }).filter(Boolean));
+    if (!quick) return items.map(it => clone(orig.get(key(it)) || it));
+    const rounds = new Map(this.library.filter(x => x.type === 'quick').flatMap(x => x.items).map(it => [JSON.stringify(it.qs), it]));
+    return items.map(it => ({ ...it, qs: it.qs.map(q => { const o = orig.get(key(q)); if (!o) return q; const { set, ...x } = clone(o); return x; }) }))
+      .map(it => clone(rounds.get(JSON.stringify(it.qs)) || it));
   }
   mySet(id) { return this.sets.list().find(x => x.id === String(id || '')) || null; }
   lengths() {
@@ -395,7 +429,7 @@ class Game {
     const t = this.now();
     // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
     const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
-    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t] });
+    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, hintN: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t] });
     // Tannenbaum suchen: alle suchen dieselbe Zahl, aber jedes Handy hat die Bäume anders verteilt (Abgucken bringt nichts)
     if (this.game && this.game.type === 'search' && this.S.phase === 'play') {
       const n = this.searchTrees(), used = this.S.searchUsed || (this.S.searchUsed = []);
@@ -537,7 +571,7 @@ class Game {
   answer(pid, v) {
     if (this.S.phase !== 'play' || !ANSWER_TYPES.includes(this.game.type)) return { error: 'Gerade keine Antwort möglich' };
     if (this.S.ans[pid] !== undefined) return { error: 'Schon geantwortet' };
-    if (staged(this.game, this.item) && !this.S.mstage) return { error: 'Erst hören, dann tippen: gleich läuft das Lied' };
+    if (staged(this.game, this.item) && !this.S.mstage) return { error: this.game.type === 'mc' ? 'Erst ansehen, dann tippen: gleich läuft der Ausschnitt' : 'Erst hören, dann tippen: gleich läuft das Lied' };
     this.S.ans[pid] = v; (this.S.ansAt || (this.S.ansAt = {}))[pid] = this.now();
   }
 
@@ -799,6 +833,8 @@ class Game {
       if (g.type === 'trend' && Array.isArray(it.y)) { Object.assign(c, trendRange(it)); c.y = it.y.slice(0, it.show); }
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
       // start/end sind bei YouTube die Ausschnittzeiten (geheim), beim Zeitstrahl aber die Startreihenfolge (brauchen die Handys)
+      // Hinweise laufen auf dem Fernseher: die Handys bekommen sie nicht, sonst stünden die leichten schon in den Daten
+      if (role === 'player' && it.hints) { delete c.hints; c.q = 'Die Hinweise kommen nach und nach auf dem Fernseher.'; }
       if (role === 'player') { delete c.img; delete c.melody; if (g.type !== 'sort') { delete c.start; delete c.end; } delete c.yt; }
       return c;
     });
@@ -817,9 +853,10 @@ class Game {
       itemWins: S.itemWins, playStart: S.playStart, pauseAt: S.pauseAt, paused: S.paused,
       taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil, fireAt: S.fireAt,
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
+      hintN: S.hintN || 0,
       consts: { REVEAL_MS, TIP_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
       // Lieder: welcher Ausschnitt schon lief (0 = noch keiner) und wie lang die Ausschnitte sind
-      mstage: S.mstage || 0, stages: this.game && staged(this.game, this.item) ? MUSIC_STAGES : null,
+      mstage: S.mstage || 0, stages: stagesOf(this.game, this.item),
       search: S.search ? { target: S.search.target, n: S.search.n, gap: this.searchGap(), found: this.searchFound() } : null,
       hunt: S.hunt ? { target: S.hunt.target, delays: S.hunt.delays, winner: S.hunt.winner || null } : null,
       draw: S.draw ? { painter: S.draw.painter, st: S.draw.st, secs: this.drawSecs(), emo: S.draw.emo || '' } : null,
@@ -1086,6 +1123,17 @@ const GM = {
     if (S.buzz) return { error: 'Erst die Antwort werten' };
     S.draw = { painter: this.pickPainter(S.draw.painter), st: [], ...(type === 'act' ? { emo: '' } : {}) }; S.playStart = this.now(); S.paused = 0; S.pauseAt = null; S.locked = []; S.ans = {};
   },
+  // Wer bin ich?: der Spielleiter gibt den nächsten Hinweis frei, von selbst kommt keiner
+  // n: wie viele beim Drücken zu sehen waren. Ein schneller Doppeltipp überspringt so keinen Hinweis.
+  hintNext(_, n) {
+    const S = this.S, hints = this.game.type === 'buzz' && this.item.hints;
+    if (S.phase !== 'play' || !hints) return { error: 'Gerade keine Hinweise' };
+    if (S.buzz) return { error: 'Erst die Antwort werten' };
+    const shown = 1 + (S.hintN || 0);
+    if (Number(n) > 0 && Number(n) < shown) return { ok: true };
+    if (shown > hints.length) return { error: 'Alle Hinweise sind schon da' };
+    S.hintN = shown;
+  },
   whoShow() { return this.whoShow(); },
   bluffShow() { return this.bluffShow(); },
   // Krampus-Joker zurücknehmen (aus Versehen gedrückt). Der Block hat ihn dann wieder frei.
@@ -1144,10 +1192,10 @@ const GM = {
   melody(_, stage) {
     const it = this.item, type = this.game.type;
     if (this.S.phase !== 'play' && this.S.phase !== 'reveal') return { error: 'Gerade nichts abzuspielen' };
-    // Lieder: Ausschnitt 1, 2 oder 3 (3, 5 oder 10 Sekunden, jedes Mal von vorn). Nach der Auflösung darf das ganze Stück laufen.
+    // Lieder: Ausschnitt 1, 2 oder 3 (3, 5 oder 10 Sekunden, bei Filmen 5, 10 oder 20, jedes Mal von vorn). Nach der Auflösung darf das ganze Stück laufen.
     if (staged(this.game, it) && this.S.phase === 'play') {
-      const k = Number.isInteger(Number(stage)) && stage !== null && stage !== undefined && stage !== '' ? Math.max(0, Math.min(MUSIC_STAGES.length - 1, Number(stage))) : Math.min(this.S.mstage || 0, MUSIC_STAGES.length - 1);
-      const len = MUSIC_STAGES[k], key = `${this.S.g}-${this.S.i}-${k}-${this.S.rev}`;
+      const ST = stagesOf(this.game, it), k = Number.isInteger(Number(stage)) && stage !== null && stage !== undefined && stage !== '' ? Math.max(0, Math.min(ST.length - 1, Number(stage))) : Math.min(this.S.mstage || 0, ST.length - 1);
+      const len = ST[k], key = `${this.S.g}-${this.S.i}-${k}-${this.S.rev}`;
       this.S.mstage = Math.max(this.S.mstage || 0, k + 1);
       this.S.musicUntil = this.now() + len * 1000 + 800;
       if (it.yt) { const start = Number(it.start) || 0; return { ok: true, media: { yt: it.yt, start, end: start + len, video: !!it.video, key } }; }
@@ -1259,7 +1307,7 @@ const GM = {
     // Ein von Hand gebauter Ablauf bleibt, wie er ist.
     const { games, huntSeed, title, noKrampus, seen, length, qset, myset } = this.S;
     this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games, huntSeed, seen: seen || {}, length: length || null, qset: qset || null, myset: myset || null, ...(title ? { title } : {}), ...(noKrampus ? { noKrampus } : {}) };
-    if (length) this.S.games = this.lineup(length);
+    this.S.games = length ? this.lineup(length) : this.corrected(games);
   },
   // ---------- Show zusammenstellen (nur vor dem Start) ----------
   lineupAdd(_, id) {
@@ -1274,6 +1322,7 @@ const GM = {
     else if (src.rounds) { const avoid = new Set(); this.games.forEach(x => x.items.forEach(it => topicsOf(x, it).forEach(t => avoid.add(t))));
       g.items = this.sample(g.items, src.rounds, { g, avoid, seen: (this.S.seen || {})[src.id], quota: src.quota ? src.quota[src.rounds] || null : null, mix: src.type === 'act' }); }
     this.S.length = null; this.games.push(g);
+    return { ok: true, k: this.games.length - 1 };
   },
   lineupRemove(_, k) {
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
@@ -1346,6 +1395,7 @@ const GM = {
       const items = cleanItems(lib.type, g.items); if (items.error) return { error: `${str(g.title, 40) || lib.title}: ${items.error}` };
       const n = { ...clone(lib), id: /^[\w-]{1,60}$/.test(String(g.id)) && !games.some(x => x.id === g.id) ? g.id : lib.id + '-' + uid(), title: str(g.title, 40) || lib.title, rules: str(g.rules, 240) || lib.rules, items };
       if (n.rules !== lib.rules) delete n.rulesSolo; else if (lib.rulesSolo) n.rulesSolo = lib.rulesSolo;
+      if (g.picked) n.picked = true;
       const block = str(g.block, 30); if (block) n.block = block; else delete n.block;
       games.push(n);
     }
@@ -1357,15 +1407,28 @@ const GM = {
     this.sets.put(set);
     return { ok: true, id: set.id, name };
   },
+  // Fragenkatalog für den Editor: nur der fragende Spielleiter bekommt ihn.
+  // used: in welchem anderen Spiel der Show dieselbe Frage oder dasselbe Thema schon vorkommt
+  catalog(_, k) {
+    const g = this.games[Number(k)]; if (!g) return { error: 'Unbekanntes Spiel' };
+    const used = new Map();
+    this.games.forEach(x => { if (x !== g) x.items.forEach(it => [itemKey(it), ...topicsOf(x, it)].forEach(t => used.has(t) || used.set(t, x.title))); });
+    return { ok: true, silent: true, groups: this.catalog(g).map(c => ({ ...c, items: c.items.map(it => {
+      const hit = [itemKey(it), ...topicsOf(g, it)].find(t => used.has(t)); return hit ? { ...it, used: used.get(hit) } : it; }) })) };
+  },
   // Fragen eines Spiels ansehen und bearbeiten. Laufende oder gespielte Spiele bleiben unangetastet.
   gameSave(_, arg) {
     const S = this.S, k = Number(arg && arg.k), g = this.games[k];
     if (!g) return { error: 'Unbekanntes Spiel' };
     if (S.phase !== 'lobby' && (k < S.g || (k === S.g && S.phase !== 'intro'))) return { error: 'Dieses Spiel läuft schon oder ist vorbei' };
-    const items = cleanItems(g.type, arg.items);
-    if (items.error) return items;
+    const clean = cleanItems(g.type, arg.items);
+    if (clean.error) return clean;
+    const items = this.restored(g, clean);
     const title = str(arg.title, 40) || g.title, rules = str(arg.rules, 240) || g.rules;
     this.games[k] = { ...g, title, rules, items };
+    // Von Hand geänderter Ablauf: „Neue Show“ mischt ihn nicht neu, und beim Start wird hier nichts ausgetauscht
+    if (JSON.stringify(items) !== JSON.stringify(g.items)) this.games[k].picked = true;
+    if (JSON.stringify(this.games[k]) !== JSON.stringify(g)) S.length = null;
     // Eigene Regeln gelten für beide Modi
     if (rules !== g.rules) delete this.games[k].rulesSolo;
   },
@@ -1414,6 +1477,9 @@ function cleanItem(type, it, n) {
     else { out.img = imgPath(it.img); const e = need(out.img, 'Bild fehlt'); if (e) return e; out.mode = it.mode === 'pixel' ? 'pixel' : 'tiles'; }
     out.a = str(it.a, 80); const e = need(out.a, 'Lösung fehlt'); if (e) return e;
     if (type === 'buzz' && str(it.tip, 120)) out.tip = str(it.tip, 120);
+    // Weitere Hinweise nach dem ersten (q), im Editor eine Zeile pro Hinweis
+    if (type === 'buzz') { const h = (Array.isArray(it.hints) ? it.hints : String(it.hints ?? '').split('\n')).map(x => str(x, 120)).filter(Boolean);
+      const e = need(h.length <= MAX_HINTS, `höchstens ${MAX_HINTS} weitere Hinweise`); if (e) return e; if (h.length) out.hints = h; }
   } else if (type === 'estimate') {
     out.q = str(it.q, 200); out.a = numDe(it.a); out.unit = str(it.unit, 16);
     const e = need(out.q, 'Frage fehlt') || need(!isNaN(out.a), 'Lösung muss eine Zahl sein'); if (e) return e;
@@ -1506,4 +1572,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { TIP_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, topicsOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
+module.exports = { TIP_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, FILM_STAGES, MUSIC_PTS, itemKey, topicOf, topicsOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
