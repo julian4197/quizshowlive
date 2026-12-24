@@ -5624,18 +5624,36 @@
       "type": "buzz",
       "title": "Wer bin ich?",
       "cat": "Quiz",
-      "rules": "Der Spielleiter liest Hinweise vor. Wer zuerst buzzert, rät laut.",
+      "rules": "Wer ist gesucht? Die Hinweise kommen nacheinander, erst schwer, dann immer leichter. Wer zuerst buzzert, rät laut. Wer falsch liegt, ist für diese Runde raus.",
       "items": [
         {
-          "q": "Ich habe eine rote Nase und führe den Schlitten an. Wer bin ich?",
+          "q": "Ich war lange ein Außenseiter, heute kennt mich die ganze Welt.",
+          "hints": [
+            "Früher haben mich die anderen ausgelacht und nicht mitspielen lassen.",
+            "An einem nebligen Abend brauchte mein Chef plötzlich genau mich.",
+            "Ich habe ein Geweih und bin nur eine Nacht im Jahr im Einsatz.",
+            "Ich führe den Schlitten an, und meine Nase leuchtet rot."
+          ],
           "a": "Rudolph"
         },
         {
-          "q": "Ich bin aus Schnee, habe eine Karottennase und schmelze im Frühling. Wer bin ich?",
+          "q": "Am 18. Januar ist mein Welttag.",
+          "hints": [
+            "Ich stehe Tag und Nacht draußen und friere nie.",
+            "Oft bestehe ich aus drei Teilen, aber Knochen habe ich keine.",
+            "Kinder leihen mir gern einen alten Hut, einen Schal und einen Besen.",
+            "Ich habe eine Karottennase und schmelze in der Sonne."
+          ],
           "a": "Der Schneemann"
         },
         {
-          "q": "Ich komme am 6. Dezember und fülle die Stiefel. Wer bin ich?",
+          "q": "Seeleute, Bäcker und Kaufleute nennen mich ihren Schutzpatron.",
+          "hints": [
+            "Der Legende nach habe ich drei armen Schwestern heimlich Gold geschenkt.",
+            "Ich trage einen langen Bart, einen Stab und eine hohe Mütze.",
+            "Ich komme nachts, und vorher solltest du etwas putzen.",
+            "Am 6. Dezember fülle ich deine Stiefel."
+          ],
           "a": "Der Nikolaus"
         }
       ],

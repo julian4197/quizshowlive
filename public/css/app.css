@@ -846,3 +846,12 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
   .agenda li:has(.tools>:only-child){grid-template-columns:40px minmax(0,1fr) auto auto}
   .agenda .tools:has(>:only-child){grid-column:auto}
 }
+/* Wer bin ich?: Hinweise nacheinander, der neueste ist hervorgehoben */
+.tv-main.hinted{gap:1.6cqw}
+.hints{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.9cqw;width:78cqw;text-align:left}
+.hints li{display:flex;align-items:center;gap:1.4cqw;background:var(--surface);color:var(--text);border-radius:var(--radius);padding:1cqw 1.6cqw;font-size:2.1cqw;line-height:1.25;animation:pop .5s var(--ease) both}
+.hints li b{flex:none;width:3.2cqw;height:3.2cqw;display:grid;place-items:center;border-radius:50%;border:1px solid var(--accent);font-size:1.7cqw}
+.hints li.now{background:var(--accent);color:var(--bg);font-weight:700;font-size:2.6cqw}
+.hints li.now b{border-color:currentColor}
+.gmhints{margin:0;padding-left:1.6em;display:grid;gap:4px}
+@media (prefers-reduced-motion: reduce){.hints li{animation:none}}

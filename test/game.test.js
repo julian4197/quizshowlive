@@ -1542,3 +1542,41 @@ test('Gespeicherte Abläufe bekommen korrigierte Fragen, eigene Fragen bleiben',
   const it = new Game({ show, themes, state: S }).games.find(x => x.id === 'schaetzen').items;
   assert.equal(it[0].a, 25); assert.match(it[0].q, /bewohnten/); assert.equal(it[1].a, 24); assert.equal(it[2].a, 81);
 });
+
+test('Wer bin ich?: Hinweise kommen nacheinander, per Zeit oder Knopf, und die Handys kennen sie nicht', () => {
+  const { g, a, b, clock } = setup();
+  g.act('gm', null, 'lineupAdd', 'wer-bin-ich');
+  const k = g.games.findIndex(x => x.id.startsWith('wer-bin-ich'));
+  start(g); g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
+  const hints = g.item.hints;
+  assert.ok(g.games[k].items.every(it => it.hints.length >= 3 && !/wer bin ich/i.test(it.q)));
+  const shown = () => { const v = g.view('tv'); return 1 + Math.floor((clock.now() - v.playStart - v.paused + v.hintSkip) / v.consts.HINT_MS); };
+  const phone = JSON.stringify(g.view('player', a.id));
+  for (const h of [g.item.q, ...hints]) assert.ok(!phone.includes(h), h);
+  assert.ok(!JSON.stringify(g.view('tv').games[k]).includes(`"a":"${g.item.a}"`));
+  assert.equal(shown(), 1);
+  g.act('gm', null, 'hintNext', '1'); assert.equal(shown(), 2);
+  g.act('gm', null, 'hintNext', '1'); assert.equal(shown(), 2, 'Doppeltipp überspringt nichts');
+  clock.add(15000); assert.equal(shown(), 3);
+  // Beim Buzzern steht die Zeit still
+  g.act('player', a.id, 'buzz'); clock.add(60000);
+  assert.ok(g.act('gm', null, 'hintNext').error);
+  g.act('gm', null, 'judge', false); assert.equal(shown(), 3);
+  for (let n = 3; n <= hints.length; n++) g.act('gm', null, 'hintNext', String(n));
+  assert.equal(shown(), hints.length + 1);
+  assert.ok(g.act('gm', null, 'hintNext').error, 'mehr gibt es nicht');
+  g.act('player', b.id, 'buzz'); g.act('gm', null, 'judge', true); assert.equal(g.S.phase, 'reveal');
+  g.act('gm', null, 'next'); assert.equal(shown(), 1, 'neue Runde fängt beim ersten Hinweis an');
+});
+
+test('Wer bin ich?: gespeicherte Abläufe bekommen die neuen Hinweise, eigene Fragen bleiben', () => {
+  const { g } = setup();
+  g.act('gm', null, 'lineupAdd', 'wer-bin-ich');
+  const x = g.games.find(y => y.id.startsWith('wer-bin-ich'));
+  x.items = [{ q: 'Ich habe eine rote Nase und führe den Schlitten an. Wer bin ich?', a: 'Rudolph' }, { q: 'Ich bin selbst erfunden.', a: 'Oma' }];
+  const h = new Game({ show, themes, state: JSON.parse(JSON.stringify(g.S)) }).games.find(y => y.id === x.id);
+  assert.equal(h.items[0].a, 'Rudolph'); assert.ok(h.items[0].hints.length >= 3);
+  assert.deepEqual(h.items[1], { q: 'Ich bin selbst erfunden.', a: 'Oma' });
+  const { cleanItems } = require('../server/game');
+  assert.deepEqual(cleanItems('buzz', [{ q: 'Schwer', a: 'X', hints: ' mittel \n\nleicht' }])[0].hints, ['mittel', 'leicht']);
+});

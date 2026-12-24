@@ -8,6 +8,8 @@ const BUZZ_TYPES = ['buzz', 'reveal', 'draw', 'act'];
 const REVEAL_MS = 24000;
 // Verschlüsselt: nach so vielen Millisekunden zeigt der Fernseher den Tipp
 const TIP_MS = 20000;
+// Buzzer-Fragen mit Hinweisen (Wer bin ich?): alle so viele Millisekunden kommt der nächste, von schwer zu leicht
+const HINT_MS = 15000, MAX_HINTS = 6;
 const TAP_MS = 10000;
 const QUICK_SECS = 20; // Standard-Zeit pro Frage bei den 5 Leichten (zum Eintippen)
 const MAX_SHAKES_PER_SEC = 12;
@@ -88,6 +90,10 @@ const FIXES = {
   '49d33e4140': "Was verliert Aschenbrödel in „Drei Haselnüsse für Aschenbrödel“ auf dem Ball?",
   'f26ecf1203': "Wie heißt der Hund des Grinch?",
   'b317292c51': "Rund um Weihnachten ist die Erde der Sonne näher als im Sommer.",
+  // Wer bin ich?: früher stand alles in einem Satz, jetzt kommen die Hinweise nacheinander
+  'c36b42a85b': "Ich war lange ein Außenseiter, heute kennt mich die ganze Welt.",
+  '479563d433': "Am 18. Januar ist mein Welttag.",
+  '0a15d7f37f': "Seeleute, Bäcker und Kaufleute nennen mich ihren Schutzpatron.",
 };
 const askKey = it => crypto.createHash('sha1').update(JSON.stringify([it.q, it.o || null, it.a])).digest('hex').slice(0, 10);
 const SEEN_MAX = 60;
@@ -395,7 +401,7 @@ class Game {
     const t = this.now();
     // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
     const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
-    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t] });
+    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, hintSkip: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t] });
     // Tannenbaum suchen: alle suchen dieselbe Zahl, aber jedes Handy hat die Bäume anders verteilt (Abgucken bringt nichts)
     if (this.game && this.game.type === 'search' && this.S.phase === 'play') {
       const n = this.searchTrees(), used = this.S.searchUsed || (this.S.searchUsed = []);
@@ -799,6 +805,8 @@ class Game {
       if (g.type === 'trend' && Array.isArray(it.y)) { Object.assign(c, trendRange(it)); c.y = it.y.slice(0, it.show); }
       if (c.qs) c.qs = c.qs.map(({ a, acc, ...x }) => x);
       // start/end sind bei YouTube die Ausschnittzeiten (geheim), beim Zeitstrahl aber die Startreihenfolge (brauchen die Handys)
+      // Hinweise laufen auf dem Fernseher: die Handys bekommen sie nicht, sonst stünden die leichten schon in den Daten
+      if (role === 'player' && it.hints) { delete c.hints; c.q = 'Die Hinweise kommen nach und nach auf dem Fernseher.'; }
       if (role === 'player') { delete c.img; delete c.melody; if (g.type !== 'sort') { delete c.start; delete c.end; } delete c.yt; }
       return c;
     });
@@ -817,7 +825,8 @@ class Game {
       itemWins: S.itemWins, playStart: S.playStart, pauseAt: S.pauseAt, paused: S.paused,
       taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil, fireAt: S.fireAt,
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
-      consts: { REVEAL_MS, TIP_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
+      hintSkip: S.hintSkip || 0,
+      consts: { REVEAL_MS, TIP_MS, HINT_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
       // Lieder: welcher Ausschnitt schon lief (0 = noch keiner) und wie lang die Ausschnitte sind
       mstage: S.mstage || 0, stages: this.game && staged(this.game, this.item) ? MUSIC_STAGES : null,
       search: S.search ? { target: S.search.target, n: S.search.n, gap: this.searchGap(), found: this.searchFound() } : null,
@@ -1086,6 +1095,17 @@ const GM = {
     if (S.buzz) return { error: 'Erst die Antwort werten' };
     S.draw = { painter: this.pickPainter(S.draw.painter), st: [], ...(type === 'act' ? { emo: '' } : {}) }; S.playStart = this.now(); S.paused = 0; S.pauseAt = null; S.locked = []; S.ans = {};
   },
+  // Wer bin ich?: nächsten Hinweis sofort zeigen, statt auf die Zeit zu warten
+  // n: wie viele beim Drücken zu sehen waren. Kam der Hinweis gerade von selbst, überspringt der Knopf keinen.
+  hintNext(_, n) {
+    const S = this.S, hints = this.game.type === 'buzz' && this.item.hints;
+    if (S.phase !== 'play' || !hints) return { error: 'Gerade keine Hinweise' };
+    if (S.buzz) return { error: 'Erst die Antwort werten' };
+    const e = Math.max(0, this.elapsed() - (S.paused || 0)) + (S.hintSkip || 0), shown = 1 + Math.floor(e / HINT_MS);
+    if (Number(n) > 0 && Number(n) < shown) return { ok: true };
+    if (shown > hints.length) return { error: 'Alle Hinweise sind schon da' };
+    S.hintSkip = (S.hintSkip || 0) + shown * HINT_MS - e;
+  },
   whoShow() { return this.whoShow(); },
   bluffShow() { return this.bluffShow(); },
   // Krampus-Joker zurücknehmen (aus Versehen gedrückt). Der Block hat ihn dann wieder frei.
@@ -1259,7 +1279,7 @@ const GM = {
     // Ein von Hand gebauter Ablauf bleibt, wie er ist.
     const { games, huntSeed, title, noKrampus, seen, length, qset, myset } = this.S;
     this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games, huntSeed, seen: seen || {}, length: length || null, qset: qset || null, myset: myset || null, ...(title ? { title } : {}), ...(noKrampus ? { noKrampus } : {}) };
-    if (length) this.S.games = this.lineup(length);
+    this.S.games = length ? this.lineup(length) : this.corrected(games);
   },
   // ---------- Show zusammenstellen (nur vor dem Start) ----------
   lineupAdd(_, id) {
@@ -1414,6 +1434,9 @@ function cleanItem(type, it, n) {
     else { out.img = imgPath(it.img); const e = need(out.img, 'Bild fehlt'); if (e) return e; out.mode = it.mode === 'pixel' ? 'pixel' : 'tiles'; }
     out.a = str(it.a, 80); const e = need(out.a, 'Lösung fehlt'); if (e) return e;
     if (type === 'buzz' && str(it.tip, 120)) out.tip = str(it.tip, 120);
+    // Weitere Hinweise nach dem ersten (q), im Editor eine Zeile pro Hinweis
+    if (type === 'buzz') { const h = (Array.isArray(it.hints) ? it.hints : String(it.hints ?? '').split('\n')).map(x => str(x, 120)).filter(Boolean);
+      const e = need(h.length <= MAX_HINTS, `höchstens ${MAX_HINTS} weitere Hinweise`); if (e) return e; if (h.length) out.hints = h; }
   } else if (type === 'estimate') {
     out.q = str(it.q, 200); out.a = numDe(it.a); out.unit = str(it.unit, 16);
     const e = need(out.q, 'Frage fehlt') || need(!isNaN(out.a), 'Lösung muss eine Zahl sein'); if (e) return e;
@@ -1506,4 +1529,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { TIP_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, topicsOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
+module.exports = { TIP_MS, HINT_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, topicsOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
