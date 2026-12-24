@@ -247,5 +247,17 @@
   }
   app.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'name') A.join(); if (e.target.id === 'est') A.est(); if (e.target.id.startsWith('qa-')) A.quickText(e.target.id.slice(3)); if (e.target.id === 'hc') A.huntCode();
     if (e.target.id === 'bl') A.bluffWrite(); if (e.target.id === 'emo') A.emoSend(); });
-  setInterval(() => { if (V && V.phase === 'play') render(); }, 200);
+  /* „Noch 10 Sekunden“: läuft die Zeit ab, schickt das Handy ab, was schon eingetippt, gezeichnet oder sortiert ist. */
+  let autoSent = 0;
+  function autoSend() {
+    if (!V || V.phase !== 'play' || !V.endAt || autoSent === V.endAt || now() < V.endAt) return;
+    autoSent = V.endAt;
+    const filled = id => { const el = document.querySelector(id); return !!(el && el.value.trim()); };
+    if (filled('#est')) A.est(); else if (filled('#bl')) A.bluffWrite(); else if (filled('#wa')) A.whoWrite();
+    else if (filled('[id^="qa-"]')) A.quickText(document.querySelector('[id^="qa-"]').id.slice(3));
+    else { const b = document.querySelector('[data-act="drawSend"], [data-act="trendSend"], [data-act="sortSend"]'); if (!b || b.disabled) return;
+      if (b.dataset.act === 'drawSend' && !pad.strokes.some(x => x.length >= 4)) return;
+      A[b.dataset.act](b.dataset.arg); }
+  }
+  setInterval(() => { if (V && V.phase === 'play') { render(); autoSend(); } }, 200);
 })();

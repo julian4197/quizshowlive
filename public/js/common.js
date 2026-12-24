@@ -326,8 +326,9 @@
     if (seen) {
       if (V.buzz && V.buzz !== seen.buzz) out.push('buzz');
       if (V.phase !== seen.phase) out.push(V.phase);
+      if (V.awards && !seen.awards) out.push('awards');
     }
-    seen = { phase: V.phase, buzz: V.buzz };
+    seen = { phase: V.phase, buzz: V.buzz, awards: !!V.awards };
     return out;
   }
 

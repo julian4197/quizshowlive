@@ -119,7 +119,9 @@
     const sidesName = list => (list || []).map(sideName).join(', ').replace(/, ([^,]*)$/, ' und $1');
     const starsOf = k => (V.stars && V.stars.n && V.stars.n[k]) || 0;
     const mySide = p => !p ? null : solo ? p.id : String(p.team);
-    return { round, gp, standing, blocks, blockOf, drawLeft, hintInfo, painter, huntWait, huntLeft, huntKey, T, game, item, player, joined, teamName, tic, tcol, elapsed, revealProgress, answered, art, thumb, icn, ink, answeredCount, winner, quickAt, fired, solo, pc, pi, ps, ranking, names, gameLeaders, soloWinners,
+    // „Noch 10 Sekunden“: verbleibende Sekunden, null ohne Countdown
+    const countdown = () => V.endAt && V.phase === 'play' ? Math.max(0, Math.ceil((V.endAt - now()) / 1000)) : null;
+    return { countdown, round, gp, standing, blocks, blockOf, drawLeft, hintInfo, painter, huntWait, huntLeft, huntKey, T, game, item, player, joined, teamName, tic, tcol, elapsed, revealProgress, answered, art, thumb, icn, ink, answeredCount, winner, quickAt, fired, solo, pc, pi, ps, ranking, names, gameLeaders, soloWinners,
       sideKeys, sideName, sideCol, sideIcon, sidesName, starsOf, mySide };
   }
   // Sterne (Blocksiege) als kleine Plakette
@@ -180,9 +182,9 @@
         <div class="qrbox"><img class="qr" src="${SQ.withRoom('/qr.svg')}" alt="QR-Code zum Beitreten"><span class="url">${esc(opts.joinHost || '')}</span><span class="muted">Mit dem Handy scannen oder Adresse eingeben</span></div></div></div><div></div>`;
     }
     const roundTxt = (V.phase === 'play' || V.phase === 'reveal') && g.n > 1 ? ` · Runde ${V.i + 1} von ${g.n}` : '';
-    const K = V.krampus && ['intro', 'play', 'reveal'].includes(V.phase) ? V.krampus : null;
-    const top = `<div class="tv-top"><span class="show">${esc(title)}</span>${K ? `<span class="kr">${ic('krampus')} ${esc(K.label)}: ${esc(krWho(c, K.target))}</span>` : ''}<span class="num">Spiel ${V.g + 1} von ${V.show.total}${roundTxt}${c.round ? '' : ' · ' + c.gp()}</span></div>`;
-    let main = '', cls = '';
+    const K = V.krampus && ['intro', 'play', 'reveal'].includes(V.phase) ? V.krampus : null, cdn = c.countdown();
+    const top = `<div class="tv-top"><span class="show">${esc(title)}</span>${K ? `<span class="kr">${ic('krampus')} ${esc(K.label)}: ${esc(krWho(c, K.target))}</span>` : ''}${cdn === null ? '' : `<span class="cdown num${cdn <= 3 ? ' hot' : ''}" data-k="cd-${V.endAt}">${cdn ? `Noch ${cdn} s` : 'Zeit um!'}</span>`}<span class="num">Spiel ${V.g + 1} von ${V.show.total}${roundTxt}${c.round ? '' : ' · ' + c.gp()}</span></div>`;
+    let main = '', cls = '', sub = '';
     if (V.phase === 'break') { const B = c.blockOf(V.g), first = V.g === 0;
       const prog = `<ol class="prog">${B.all.map((b, n) => `<li class="${n < B.n ? 'done' : n === B.n ? 'now' : ''}"><span class="num">${n + 1}</span>${esc(b.name)}</li>`).join('')}</ol>`;
       const list = `<div class="blkgames">${B.games.map(x => `<span class="bg"><span class="th">${c.thumb(x)}</span>${esc(x.title)}</span>`).join('')}</div>`;
@@ -364,12 +366,17 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
         : `<p class="rscore">${[0,1].map(t => `<span class="tm" style="--c:${c.tcol(t)}">${c.tic(t)}${esc(c.teamName(t))}</span>`).join(`<b class="disp num" aria-label="${J[0] || 0} zu ${J[1] || 0} Plätzchen">${J[0] || 0} : ${J[1] || 0}</b>`)}</p>`)
         + `<p class="sub">${top.length ? `Die meisten Plätzchen: <b>${esc(c.sidesName(top))}</b>.` : 'Alle Dosen sind leer.'} ${c.round ? '' : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`;
     } else if (V.phase === 'result') {
-      if (c.solo) { const L = c.gameLeaders(); main = `<h1 class="disp h-l">${esc(g.title)}</h1><p class="sub">${L.length ? c.round ? `Das Spiel geht an <b>${esc(c.names(L))}</b> mit ${pts((V.pwins || {})[L[0].id])}.` : `Die meisten Runden: <b>${esc(c.names(L))}</b> (${(V.pwins || {})[L[0].id]}).` : c.round ? 'Diesmal hat niemand gepunktet.' : 'Diesmal hat niemand eine Runde gewonnen.'} ${c.round ? '' : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`; }
+      if (c.solo) { const L = c.gameLeaders(); main = `<h1 class="disp h-l">${esc(g.title)}</h1><p class="sub">${L.length ? c.round ? `Das Spiel geht an <b>${esc(c.names(L))}</b> mit ${pts((V.pwins || {})[L[0].id]).replace(/Punkte$/, 'Punkten')}.` : `Die meisten Runden: <b>${esc(c.names(L))}</b> (${(V.pwins || {})[L[0].id]}).` : c.round ? 'Diesmal hat niemand gepunktet.' : 'Diesmal hat niemand eine Runde gewonnen.'} ${c.round ? '' : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`; }
       else { const [a, b] = V.itemWins;
         // Titel und Spielstand getrennt, sonst liest sich „Stopp bei 10: 0 : 0“ wie eine Uhrzeit
         main = `<h1 class="disp h-l">${esc(g.title)}</h1>` + (a + b
           ? `<p class="rscore">${[0,1].map(t => `<span class="tm" style="--c:${c.tcol(t)}">${c.tic(t)}${esc(c.teamName(t))}</span>`).join(`<b class="disp num" aria-label="${a} zu ${b} Runden">${a} : ${b}</b>`)}</p><p class="sub">${c.round ? (a === b ? 'Gleichstand in diesem Spiel.' : `Das Spiel geht an <b>${esc(c.teamName(a > b ? 0 : 1))}</b>.`) : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`
           : `<p class="sub">Diesmal hat kein Team eine Runde gewonnen. ${c.round ? '' : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`); }
+    } else if (V.phase === 'final' && V.awards) {
+      // Auszeichnungen: wer hat heute was am besten gekonnt? Der Spielleiter blendet sie im Finale ein.
+      sub = '-aw';
+      main = `<h1 class="disp h-l">Die Auszeichnungen</h1><ul class="awards n${V.awards.length}">${V.awards.map(a => { const W = a.who.map(c.player).filter(Boolean);
+        return `<li style="--c:${c.pc(W[0])}"><span class="aw-ic">${ic(a.icon)}</span><span class="aw-t">${esc(a.title)}</span><b>${esc(c.names(W))}</b><span class="aw-s">${esc(a.text)}</span></li>`; }).join('')}</ul>`;
     } else if (V.phase === 'final') {
       // Siegerzeile ohne Feuerrahmen (Juli, Dez 2026): der Name steht für sich, Feuer nur unten an der Punkteleiste
       if (c.solo) { const W = c.soloWinners(), R = c.ranking().slice(0, 5);
@@ -385,7 +392,7 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     // Lange Frage oder lange Antworten: Schrift kleiner, damit alles ohne starkes Verkleinern passt
     if ((V.phase === 'play' || V.phase === 'reveal') && g.type !== 'quick' && (String(it.q || '').length > 110 || (it.o || []).some(o => String(o).length > 28))) cls += ' long';
     // Finale im Einzelmodus: das Podest zeigt die Rangliste schon, die Punkteleiste darunter entfällt
-    return top + `<div class="tv-main enter ${cls}" data-k="${V.phase}-${V.g}-${V.i}">${main}</div>` + (V.phase === 'final' && c.solo || V.phase === 'break' && V.g > 0 ? '<div></div>' : scorebar(V, c));
+    return top + `<div class="tv-main enter ${cls}" data-k="${V.phase}-${V.g}-${V.i}${sub}">${main}</div>` + (V.phase === 'final' && c.solo || V.phase === 'break' && V.g > 0 ? '<div></div>' : scorebar(V, c));
   }
 
   /* ---------- Handy ---------- */
@@ -531,12 +538,18 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     else if (V.phase === 'result' && c.solo) b = `<div class="center"><p class="muted small">${esc(g.title)}</p><div class="ph-title num">${(V.pwins || {})[p.id] || 0}</div><p class="small" style="margin:0">${c.round ? (((V.pwins || {})[p.id] || 0) === 1 ? 'Punkt' : 'Punkte') + ' in diesem Spiel' : (((V.pwins || {})[p.id] || 0) === 1 ? 'Runde' : 'Runden') + ' gewonnen'}</p><p class="muted">${c.round ? 'Gleich geht es weiter.' : 'Der Spielleiter vergibt die Punkte.'}</p></div>`;
     else if (V.phase === 'result') b = `<div class="center"><p class="muted small">${esc(g.title)}</p><div class="ph-title num">${V.itemWins[0]} : ${V.itemWins[1]}</div><p class="muted">${c.round ? 'Gleich geht es weiter.' : 'Der Spielleiter vergibt die Punkte.'}</p></div>`;
     else if (V.phase === 'final' && c.solo) { const W = c.soloWinners(), me = W.some(x => x.id === p.id);
-      b = `<div class="center"><h2 class="ph-title">${me ? 'Du hast gewonnen!' : W.length ? esc(c.names(W)) + (W.length > 1 ? ' gewinnen.' : ' gewinnt.') : 'Unentschieden!'}</h2><p class="muted num">${anyPts ? `Du bist auf Platz ${rank}${tied ? ' (geteilt)' : ''} mit ${pts(c.ps(p))}.` : 'Niemand hat Punkte geholt.'}</p></div>`; }
+      b = `<div class="center"><h2 class="ph-title">${me ? 'Du hast gewonnen!' : W.length ? esc(c.names(W)) + (W.length > 1 ? ' gewinnen.' : ' gewinnt.') : 'Unentschieden!'}</h2><p class="muted num">${anyPts ? `Du bist auf Platz ${rank}${tied ? ' (geteilt)' : ''} mit ${pts(c.ps(p)).replace(/Punkte$/, 'Punkten')}.` : 'Niemand hat Punkte geholt.'}</p></div>`; }
     else if (V.phase === 'final') { const w = c.winner();
       b = `<div class="center"><h2 class="ph-title">${w === null ? 'Unentschieden!' : w === p.team ? 'Ihr habt gewonnen!' : esc(c.teamName(w)) + ' gewinnt.'}</h2><p class="muted num">${V.scores[0]} : ${V.scores[1]}</p></div>`; }
+    // Finale: die eigene Auszeichnung und was heute sonst gelungen ist
+    if (V.phase === 'final') { const mineA = (V.awards || []).filter(a => a.who.includes(p.id)), st = V.myStats || [];
+      if (mineA.length || st.length) b = b.replace(/<\/div>$/, '') + mineA.map(a => `<div class="ph-aw">${ic(a.icon)}<span>Deine Auszeichnung<b>${esc(a.title)}</b></span></div>`).join('')
+        + (st.length ? `<div class="ph-st"><span class="small muted">Das hast du heute geschafft</span><ul>${st.slice(0, 5).map(x => `<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ul></div>` : '') + '</div>'; }
+    // Die Zeile ist immer da (sonst unsichtbar): käme sie erst mit dem Countdown dazu, würde das Eingabefeld darunter neu gebaut und Getipptes wäre weg
+    const cdn = done ? null : c.countdown(), cdLine = cdn === null ? '<p class="ph-cd" hidden></p>' : `<p class="ph-cd num${cdn <= 3 ? ' hot' : ''}" role="timer">${cdn ? `Noch ${cdn} Sekunden` : 'Zeit um!'}</p>`;
     const sub = g.type === 'quick' && V.phase === 'play' ? '-q' + c.quickAt().k : g.type === 'react' && V.phase === 'play' ? '-r' + (c.fired() ? 1 : 0) : g.type === 'who' && V.who ? '-w' + V.who.stage + (V.who.mine ? 1 : 0)
       : g.type === 'bluff' && V.bluff ? '-b' + V.bluff.stage + (V.bluff.mine ? 1 : 0) : (g.type === 'draw' || g.type === 'act') && V.draw ? '-d' + V.draw.painter : '';
-    return `<div class="screen">${head}<div class="ph-body enter${KK === 'mirror' ? ' kr-mirror' : ''}" data-k="${V.phase}-${V.g}-${V.i}-${V.buzz || ''}-${V.locked.length}-${done}${sub}${KK ? '-k' : ''}">${krLine}${b}</div><div class="ph-foot">${esc(p.name)} · ${esc(title)}</div></div>`;
+    return `<div class="screen">${head}${cdLine}<div class="ph-body enter${KK === 'mirror' ? ' kr-mirror' : ''}" data-k="${V.phase}-${V.g}-${V.i}-${V.buzz || ''}-${V.locked.length}-${done}${sub}${KK ? '-k' : ''}">${krLine}${b}</div><div class="ph-foot">${esc(p.name)} · ${esc(title)}</div></div>`;
   }
 
   /* ---------- Spielleiter ---------- */
@@ -645,7 +658,8 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
         <div class="row">${[0,1].map(t => `<button class="btn ${sug === t ? 'team' : ''}" style="--c:${c.tcol(t)}" data-act="award" data-arg="${t}">${pts(V.g + 1)} an ${esc(c.teamName(t))}</button>`).join('')}<button class="btn ghost" data-act="award" data-arg="">Keine Punkte</button></div>`;
     } else if (V.phase === 'final') { const W = c.solo ? c.soloWinners() : null, w = c.solo ? null : c.winner(), who = c.solo ? (W.length ? c.names(W) : '') : w === null ? '' : c.teamName(w);
       const taken = V.show.title !== V.show.baseTitle;
-      act = (who ? `<div class="krgm star">${ic('star')}<span>${taken ? `Die nächste Show heißt <b>${esc(V.show.title)}</b>.` : `Der Stern wandert: ${esc(who)} ${c.solo && W.length > 1 ? 'übernehmen' : 'übernimmt'} die Show? Der Fernseher zeigt dann den neuen Namen, auch in der nächsten Runde.`}</span>${taken ? '' : `<button class="btn sm primary" data-act="titleTake">Show übergeben</button>`}</div>` : '')
+      act = (V.awardsN ? `<button class="btn ${V.awards ? '' : 'primary'}" data-act="awardsToggle">${ic('star')} ${V.awards ? 'Zurück zum Ergebnis' : 'Auszeichnungen zeigen'}</button><p class="small muted" style="margin:0">${V.awards ? 'Der Fernseher zeigt die Auszeichnungen, jedes Handy die eigene.' : `Wer war am Buzzer am besten, wer hat am besten geflunkert? ${V.awardsN} ${V.awardsN === 1 ? 'Auszeichnung wartet' : 'Auszeichnungen warten'}.`}</p>` : '')
+        + (who ? `<div class="krgm star">${ic('star')}<span>${taken ? `Die nächste Show heißt <b>${esc(V.show.title)}</b>.` : `Der Stern wandert: ${esc(who)} ${c.solo && W.length > 1 ? 'übernehmen' : 'übernimmt'} die Show? Der Fernseher zeigt dann den neuen Namen, auch in der nächsten Runde.`}</span>${taken ? '' : `<button class="btn sm primary" data-act="titleTake">Show übergeben</button>`}</div>` : '')
         + `<div class="row"><button class="btn primary" data-act="reset" data-arg="keep">Neue Show, gleiche Spieler</button><button class="btn ghost" data-act="reset">Neue Show, alle neu</button></div>`; }
 
     const lobby = V.phase === 'lobby', n = V.games.length;
@@ -685,7 +699,8 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     const ablauf = `<section class="stack"><h3>Ablauf · ${n} Spiele · ${lobby ? 'ca. ' + est(V.estimate || 0) + ' · ' : V.estimate ? 'noch ca. ' + est(V.estimate) + ' · ' : ''}${c.round ? V.games.reduce((a, x) => a + x.items.length, 0) + ' Runden, je 1 Punkt' : V.games.reduce((a, _, k) => a + k + 1, 0) + ' Punkte'}</h3>${lengths}${sets}${mysets}${lobby ? '<p class="small muted" style="margin:0">Stell dir die Show zusammen: Spiele dazunehmen, sortieren, entfernen. Mit dem Stift siehst du alle Fragen, kannst andere aus dem Katalog ankreuzen und eigene schreiben. Mit der Fahne beginnt ab diesem Spiel ein neuer Block, davor zeigt der Fernseher den Zwischenstand.</p>' : ''}${agenda}${library}${jump}</section>`;
     return `<div><span class="phase">${PHASES[V.phase]}</span><div class="status">${status}</div></div>
       <p class="err" role="alert" style="margin:-10px 0 -10px">${esc(L.error || '')}</p>
-      <section class="stack">${act}</section>
+      <section class="stack">${act}${V.canCount || V.endAt ? (cd => `<button class="btn" data-act="countdown">${ic('stop10')} ${cd === null ? 'Noch 10 Sekunden ansagen' : `Countdown stoppen (${cd} s)`}</button>${cd === null ? '' : '<p class="small muted" style="margin:0">Danach geht es von selbst weiter. Was auf den Handys schon eingetippt ist, wird mitgenommen.</p>'}`)(c.countdown()) : ''}
+        ${V.undo ? `<button class="btn sm ghost undo" data-act="undo" data-arg="${V.undo.n}">${ic('reset')} Rückgängig: ${esc(V.undo.label)}</button>` : ''}</section>
       ${lobby ? ablauf : ''}
       <section><h3>Punktestand korrigieren</h3><div class="stack">${c.solo ? (c.ranking().map(p => `<div class="scorefix"><span><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}</span><button class="btn sm" data-act="fix" data-arg="${p.id}:-1" aria-label="${esc(p.name)} einen Punkt abziehen">−1</button><b>${c.ps(p)}</b><button class="btn sm" data-act="fix" data-arg="${p.id}:1" aria-label="${esc(p.name)} einen Punkt dazu">+1</button></div>`).join('') || '<p class="small muted" style="margin:0">Noch keine Spieler.</p>') : [0,1].map(t => `<div class="scorefix"><span><i class="dot" style="background:${c.tcol(t)}"></i>${esc(c.teamName(t))}</span><button class="btn sm" data-act="fix" data-arg="${t}:-1" aria-label="einen Punkt abziehen">−1</button><b>${V.scores[t]}</b><button class="btn sm" data-act="fix" data-arg="${t}:1" aria-label="einen Punkt dazu">+1</button></div>`).join('')}</div></section>
       ${lobby ? '' : ablauf}
