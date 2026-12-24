@@ -738,7 +738,7 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .estl li{display:flex;align-items:center;gap:1cqw;padding:.45cqw 1.4cqw .45cqw .6cqw;border-radius:999px;background:color-mix(in srgb, var(--surface) 88%, transparent);border:1px solid var(--line);font-size:1.6cqw;counter-increment:e}
 .estl li::before{content:counter(e) ".";min-width:2.4cqw;text-align:right;color:var(--muted);font-weight:800}
 .estl li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.estl li .num{color:var(--muted)}
+.estl li .num{color:var(--muted);white-space:nowrap}
 .estl li.win{background:var(--ok);color:#0E140D;border-color:transparent}
 .estl li.win .num,.estl li.win::before{color:#0E140D}
 .estl .dot{width:2.2cqw;height:2.2cqw;border-radius:50%;display:grid;place-items:center;color:var(--onTeam);font-size:1.2cqw;flex:none}
