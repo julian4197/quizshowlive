@@ -306,7 +306,8 @@ class Game {
     const used = new Set(), seen = this.S.seen || {};
     const info = this.games.map((g, k) => { const lib = this.library.find(x => x.id === baseId(g.id)), have = new Set(g.items.map(itemKey));
       // Im Fragen-Set bleiben die Set-Runden, wie sie sind; nur Spiele ohne Set-Runden tauschen aus
-      const spare = !lib || (this.S.qset && this.setItems(lib, this.S.qset)) ? [] : (this.pool(lib, this.S.qset) || []).filter(x => !have.has(itemKey(x)));
+      // Von Hand ausgewählte Fragen (picked) bleiben genau so, ausweichen muss dann das andere Spiel
+      const spare = !lib || g.picked || (this.S.qset && this.setItems(lib, this.S.qset)) ? [] : (this.pool(lib, this.S.qset) || []).filter(x => !have.has(itemKey(x)));
       return { g, k, lib, spare }; });
     info.slice().sort((a, b) => a.spare.length - b.spare.length || a.k - b.k).forEach(({ g, lib, spare }) => {
       const libKeys = new Set(lib ? lib.items.map(itemKey) : []), mine = new Set();
@@ -324,6 +325,26 @@ class Game {
     const S = this.S, id = baseId(this.game && this.game.id), it = this.game && this.game.items[S.i]; if (!id || !it) return;
     const seen = S.seen || (S.seen = {}), list = seen[id] || (seen[id] = []), k = itemKey(it);
     const at = list.indexOf(k); if (at >= 0) list.splice(at, 1); list.push(k); if (list.length > SEEN_MAX) list.splice(0, list.length - SEEN_MAX);
+  }
+  // ---------- Fragenkatalog ----------
+  // Alle Spiele der Bibliothek, deren Fragen in dieses Spiel passen, das eigene zuerst.
+  // Bei den 5 Leichten sind es die einzelnen Fragen, nicht die ganzen Runden.
+  catalog(g) {
+    const own = baseId(g.id), cipher = x => !!this.look(x).cipher;
+    return this.library.filter(x => x.type === g.type && cipher(x) === cipher(g)).sort((a, b) => (b.id === own) - (a.id === own))
+      .map(x => ({ id: x.id, title: x.title, own: x.id === own, items: x.type === 'quick' ? x.items.flatMap(it => it.qs.map(q => ({ ...q, ...(it.set ? { set: it.set } : {}) }))) : x.items }));
+  }
+  // Der Editor kennt nur die sichtbaren Felder. Ist eine Runde unverändert aus dem Katalog, kommt das Original zurück
+  // (mit thema und set), damit Themen weiter nur einmal vorkommen und die nächste Show weiß, was schon lief.
+  restored(g, items) {
+    const quick = g.type === 'quick', src = this.catalog(g).flatMap(x => x.items);
+    const key = it => { const { start, secs, dec, ...x } = it; return JSON.stringify(g.type === 'sort' || quick || g.type === 'trend' ? x : it); };
+    // Steht dieselbe Frage in zwei Spielen, gilt die aus dem eigenen (kommt im Katalog zuerst, die letzte gewinnt)
+    const orig = new Map(src.reverse().map(it => { const c = cleanItem(g.type, quick ? { qs: [it] } : it, 1); return c.error ? null : [key(quick ? c.qs[0] : c), it]; }).filter(Boolean));
+    if (!quick) return items.map(it => clone(orig.get(key(it)) || it));
+    const rounds = new Map(this.library.filter(x => x.type === 'quick').flatMap(x => x.items).map(it => [JSON.stringify(it.qs), it]));
+    return items.map(it => ({ ...it, qs: it.qs.map(q => { const o = orig.get(key(q)); if (!o) return q; const { set, ...x } = clone(o); return x; }) }))
+      .map(it => clone(rounds.get(JSON.stringify(it.qs)) || it));
   }
   mySet(id) { return this.sets.list().find(x => x.id === String(id || '')) || null; }
   lengths() {
@@ -1274,6 +1295,7 @@ const GM = {
     else if (src.rounds) { const avoid = new Set(); this.games.forEach(x => x.items.forEach(it => topicsOf(x, it).forEach(t => avoid.add(t))));
       g.items = this.sample(g.items, src.rounds, { g, avoid, seen: (this.S.seen || {})[src.id], quota: src.quota ? src.quota[src.rounds] || null : null, mix: src.type === 'act' }); }
     this.S.length = null; this.games.push(g);
+    return { ok: true, k: this.games.length - 1 };
   },
   lineupRemove(_, k) {
     if (this.S.phase !== 'lobby') return { error: 'Der Ablauf lässt sich nur vor dem Start ändern' };
@@ -1346,6 +1368,7 @@ const GM = {
       const items = cleanItems(lib.type, g.items); if (items.error) return { error: `${str(g.title, 40) || lib.title}: ${items.error}` };
       const n = { ...clone(lib), id: /^[\w-]{1,60}$/.test(String(g.id)) && !games.some(x => x.id === g.id) ? g.id : lib.id + '-' + uid(), title: str(g.title, 40) || lib.title, rules: str(g.rules, 240) || lib.rules, items };
       if (n.rules !== lib.rules) delete n.rulesSolo; else if (lib.rulesSolo) n.rulesSolo = lib.rulesSolo;
+      if (g.picked) n.picked = true;
       const block = str(g.block, 30); if (block) n.block = block; else delete n.block;
       games.push(n);
     }
@@ -1357,15 +1380,28 @@ const GM = {
     this.sets.put(set);
     return { ok: true, id: set.id, name };
   },
+  // Fragenkatalog für den Editor: nur der fragende Spielleiter bekommt ihn.
+  // used: in welchem anderen Spiel der Show dieselbe Frage oder dasselbe Thema schon vorkommt
+  catalog(_, k) {
+    const g = this.games[Number(k)]; if (!g) return { error: 'Unbekanntes Spiel' };
+    const used = new Map();
+    this.games.forEach(x => { if (x !== g) x.items.forEach(it => [itemKey(it), ...topicsOf(x, it)].forEach(t => used.has(t) || used.set(t, x.title))); });
+    return { ok: true, silent: true, groups: this.catalog(g).map(c => ({ ...c, items: c.items.map(it => {
+      const hit = [itemKey(it), ...topicsOf(g, it)].find(t => used.has(t)); return hit ? { ...it, used: used.get(hit) } : it; }) })) };
+  },
   // Fragen eines Spiels ansehen und bearbeiten. Laufende oder gespielte Spiele bleiben unangetastet.
   gameSave(_, arg) {
     const S = this.S, k = Number(arg && arg.k), g = this.games[k];
     if (!g) return { error: 'Unbekanntes Spiel' };
     if (S.phase !== 'lobby' && (k < S.g || (k === S.g && S.phase !== 'intro'))) return { error: 'Dieses Spiel läuft schon oder ist vorbei' };
-    const items = cleanItems(g.type, arg.items);
-    if (items.error) return items;
+    const clean = cleanItems(g.type, arg.items);
+    if (clean.error) return clean;
+    const items = this.restored(g, clean);
     const title = str(arg.title, 40) || g.title, rules = str(arg.rules, 240) || g.rules;
     this.games[k] = { ...g, title, rules, items };
+    // Von Hand geänderter Ablauf: „Neue Show“ mischt ihn nicht neu, und beim Start wird hier nichts ausgetauscht
+    if (JSON.stringify(items) !== JSON.stringify(g.items)) this.games[k].picked = true;
+    if (JSON.stringify(this.games[k]) !== JSON.stringify(g)) S.length = null;
     // Eigene Regeln gelten für beide Modi
     if (rules !== g.rules) delete this.games[k].rulesSolo;
   },

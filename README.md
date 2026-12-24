@@ -91,6 +91,7 @@ Inhalte und Aussehen sind reine Daten, dafür muss kein Code angepasst werden.
 - **Shows** liegen in `content/shows/`. Eine Show ist eine Liste von Spielen mit Titel, Regeln und Runden (`items`). Kopiere `weihnachten.json`, passe die Fragen an und starte mit `SHOW=meineshow npm start`.
 - **Showlängen** stehen in der Show unter `lengths`: pro Länge die Spiele (`id`), wie viele Runden (`n`, werden zufällig gezogen) und wo ein Block beginnt (`block`). `defaultLength` ist die Länge einer neuen Show, `alles` nimmt den kompletten Ablauf aus `games`. Der Spielleiter wählt die Länge in der Lobby und sieht die geschätzte Dauer.
 - **Fragen-Sets**: `sets` in der Show gibt die Zahl der Sets an, jede Frage mit `"set": k` gehört zu Set k. Fragen ohne `set` gibt es nur im gemischten Modus. Spiele ganz ohne `set` (Filmszenen, Spiele ohne Fragen) ziehen auch im Set zufällig.
+- **Fragenkatalog**: Im Spielleiter öffnet der Stift an einem Spiel den Editor. „Fragen aus dem Katalog“ zeigt alle vorhandenen Fragen für dieses Spiel zum Ankreuzen, mit Suche, Fragen-Modi und passenden Fragen aus anderen Spielen; „Eigene Frage“ schreibt eine neue. „Fragen wählen“ nimmt ein Spiel dazu und öffnet gleich den Katalog. Der Katalog ist die Show-Datei selbst, neue Fragen dort erscheinen automatisch.
 - **Bilder** gehören nach `public/assets/` und werden mit `/assets/...` eingebunden.
 
 Probelauf allein: Im Spielleiter öffnet „Test-Handy öffnen“ bei jedem Klick ein weiteres Handy als eigenen Spieler (`/play?test=1`, `/play?test=2` …), alles in einem Browser.

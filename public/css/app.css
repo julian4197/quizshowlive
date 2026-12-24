@@ -429,6 +429,25 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .editor .efoot{justify-content:flex-end;position:sticky;bottom:0;z-index:1;background:var(--surface);border-top:1px solid var(--line);margin:0 -18px;padding:12px 18px 18px}
 @media (max-width:520px){.eopts{grid-template-columns:1fr}.erow{grid-template-columns:minmax(0,1fr) 84px}.editor{width:100vw;max-width:100vw;max-height:100dvh;margin:auto 0;border:0;border-radius:0}}
 
+/* Fragenkatalog im Editor: Liste zum Ankreuzen, Suche oben und Knöpfe unten bleiben stehen */
+.libbtns{display:flex;flex-direction:column;gap:4px}
+.kat{display:none;padding:0 18px}
+.editor.picking form{display:none}
+.editor.picking{height:calc(100dvh - 24px)}
+.editor.picking .kat{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box}
+@media (max-width:520px){.editor.picking{height:100dvh}}
+.kat-head{position:sticky;top:0;z-index:1;background:var(--surface);margin:0 -18px;padding:18px 18px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.kat-head p{margin:0}
+.kat-head input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;padding:8px 10px;box-sizing:border-box}
+.kat-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.kat-list{list-style:none;margin:0;padding:10px 0;display:flex;flex-direction:column;gap:6px;flex:1}
+.kat-row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.kat-row:has(input:checked){border-color:var(--accent)}
+.kat-row.off,.kat-row:disabled{opacity:.55;cursor:default}
+.kat-row input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.kat-row:focus-visible,.kat-head input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.kat-t{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+
 /* ---------- Jeder gegen jeden ---------- */
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .scorebar.solo{gap:.8cqw;flex-wrap:nowrap;justify-content:center;min-width:0}
