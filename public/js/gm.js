@@ -40,7 +40,8 @@
         if (!rGm || !document.body.contains(rGm)) layout();
       },
       notice(n) { if (n && n.text) showError(n.text); },
-      state(v) { const k = `${v.g}-${v.i}-${v.playStart}`; if (L.liveKey !== k) { L.liveKey = k; L.liveWin = []; } V = v; render(); }
+      state(v) { const k = `${v.g}-${v.i}-${v.playStart}`; if (L.liveKey !== k) { L.liveKey = k; L.liveWin = []; } V = v; render();
+        if (L.pick !== undefined && V.games[L.pick]) { const p = L.pick; delete L.pick; openEditor(p, true); } }
     });
   }
 
@@ -60,6 +61,9 @@
     if (type === 'reset' && !confirm(arg === 'keep' ? 'Show zurücksetzen? Punkte und Fortschritt gehen verloren, die Spieler bleiben.' : 'Neue Show? Alle Spieler müssen neu beitreten.')) return;
     if (type === 'kick' && !confirm('Diesen Spieler entfernen?')) return;
     if (type === 'kickOffline' && !confirm('Alle Spieler entfernen, die gerade nicht verbunden sind?')) return;
+    // Spiel dazunehmen und gleich die Fragen aus dem Katalog aussuchen
+    if (type === 'lineupPick') { const r = await conn.act('lineupAdd', arg); if (!r || r.error) { showError(r ? r.error : 'Keine Verbindung'); return; }
+      if (V.games[r.k]) openEditor(r.k, true); else L.pick = r.k; return; }
     if (type === 'edit') { openEditor(Number(arg)); return; }
     if (type === 'huntPrint') { huntPrint(); return; }
     if (type === 'blockSet') { const k = Number(arg), cur = (V.games[k] || {}).block || '';
@@ -184,6 +188,7 @@
     const dlg = document.getElementById('ed');
     ED.items = [...dlg.querySelectorAll('.eitem')].map(fs => {
       const x = {}; fs.querySelectorAll('[data-f]').forEach(el => setPath(x, el.dataset.f, el.value));
+      if (ED.type === 'tf') x.a = x.a === 'true'; // sonst wird aus „Gelogen“ beim nächsten Zeichnen „Wahr“
       if (x.o) x.o = trimOpts(x.o);
       if (x.qs) x.qs.forEach(y => { y.o = trimOpts(y.o); });
       if (x.list) { const keep = x.list.map((s, k) => String(s).trim() ? k : -1).filter(k => k >= 0); x.years = keep.map(k => x.years[k]); x.list = keep.map(k => x.list[k]); }
@@ -194,28 +199,122 @@
   const AUTO_FIT = !(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
   const fitArea = ta => { if (!AUTO_FIT) return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + ta.offsetHeight - ta.clientHeight + 'px'; };
   const fitAll = () => document.querySelectorAll('#ed textarea').forEach(fitArea);
+  const swapBtn = (i, j) => hasCatalog() ? `<button type="button" class="btn sm ghost" data-ed="swap" data-i="${i}"${j === undefined ? '' : ` data-j="${j}"`}>${ic('reset')} Andere Frage aus dem Katalog</button>` : '';
   function renderItems() {
     const box = document.querySelector('#ed .eitems'), many = ED.items.length > 1;
     box.innerHTML = ED.items.map((x, i) => `<fieldset class="eitem"><legend>Runde ${i + 1}</legend>${itemFields(ED.type, x) || `<p class="small muted" style="margin:0">${esc(NO_FIELDS[ED.type])}</p>`}
-      <div class="row">${i > 0 ? `<button type="button" class="btn sm ghost" data-ed="up" data-i="${i}">${ic('up')} Früher</button>` : ''}${many ? `<button type="button" class="btn sm ghost" data-ed="del" data-i="${i}">${ic('cross')} Runde löschen</button>` : ''}</div></fieldset>`).join('');
+      <div class="row">${ED.type === 'quick' ? '' : swapBtn(i)}${i > 0 ? `<button type="button" class="btn sm ghost" data-ed="up" data-i="${i}">${ic('up')} Früher</button>` : ''}${many ? `<button type="button" class="btn sm ghost" data-ed="del" data-i="${i}">${ic('cross')} Runde löschen</button>` : ''}</div></fieldset>`).join('');
+    if (ED.type === 'quick') box.querySelectorAll('.eitem').forEach((fs, i) => fs.querySelectorAll('.esub').forEach((el, j) => el.insertAdjacentHTML('beforeend', `<div class="row">${swapBtn(i, j)}</div>`)));
     fitAll();
   }
-  function openEditor(k) {
+
+  /* ---------- Fragenkatalog ----------
+     Alle Fragen der Bibliothek, die in dieses Spiel passen, zum Ankreuzen. Ein Haken heißt: ist im Spiel dabei.
+     Bei den 5 Leichten sind es einzelne Fragen, die angekreuzten bilden zusammen eine neue Runde. */
+  const MAX_ROUNDS = 20, MAX_QUICK = 8;
+  const CAT = { groups: null, sel: new Set(), tab: '', find: '', swap: null };
+  const hasCatalog = () => SQV.CATALOG_TYPES.includes(ED.type);
+  // Woran man dieselbe Frage erkennt, egal ob sie aus dem Katalog oder aus den Feldern des Editors kommt
+  const sig = x => JSON.stringify([x.q || '', String(x.yt || '').replace('https://youtu.be/', '') || x.audio || x.melody || '', x.img || '', (x.list || []).filter(Boolean).slice().sort(), ['draw', 'reveal', 'act'].includes(ED.type) ? [x.how || '', x.a || '', x.b || ''] : '']);
+  const inGame = () => new Set((ED.type === 'quick' ? ED.items.flatMap(x => x.qs || []) : ED.items).map(sig));
+  // Zeile im Katalog: Frage (oder Begriff) und darunter die Lösung
+  function catText(x) {
+    const right = (x.o || [])[x.a], rest = (x.o || []).filter((_, k) => k !== x.a).join(', '), two = x.b ? `${x.a} + ${x.b}` : x.a;
+    switch (ED.type) {
+      case 'mc': case 'bet': return [x.q, `${right} (statt ${rest})`];
+      case 'music': return [right, `statt ${rest}`];
+      case 'tf': return [x.q, x.a ? 'Wahr' : 'Gelogen'];
+      case 'estimate': return [x.q, `${String(x.a).replace('.', ',')} ${x.unit || ''}`];
+      case 'reveal': case 'draw': return [x.a, ''];
+      case 'act': return [two, `${({ mime: 'Pantomime', gurgle: 'Gurgeln', mix: 'Lieder-Mix', emoji: 'Drei Emojis', hum: 'Summen' })[x.how] || ''}${x.hint ? ' · ' + x.hint : ''}`];
+      case 'sort': return [x.q, x.list.join(' → ')];
+      case 'trend': return [x.q, x.unit];
+      case 'quick': return [x.q, x.draw ? 'Zeichnen aus dem Kopf' : x.o ? `${right} (statt ${rest})` : (x.acc || []).join(', ')];
+      case 'who': return [x.q, ''];
+      default: return [x.q, x.a];
+    }
+  }
+  // Reiter: normale Fragen des Spiels, dann je Fragen-Modus, dann passende Fragen aus anderen Spielen
+  function catTabs() {
+    const modes = V.qmodes || [], own = CAT.rows.filter(r => r.own), of = m => own.filter(r => r.x.set === m);
+    return [{ key: 'own', label: V.show.contentPack || 'Fragen', rows: own.filter(r => !modes.some(m => m.key === r.x.set)) },
+      ...modes.map(m => ({ key: m.key, label: m.label, rows: of(m.key) })),
+      { key: 'other', label: 'Aus anderen Spielen', rows: CAT.rows.filter(r => !r.own) }].filter(t => t.rows.length);
+  }
+  async function openCatalog(swap) {
+    const err = document.getElementById('ed-err'); err.textContent = '';
+    if (!CAT.groups) { const r = await conn.act('catalog', ED.k);
+      if (!r || r.error) { err.textContent = r && r.error || 'Der Fragenkatalog lädt gerade nicht. Bitte noch einmal versuchen.'; return; }
+      CAT.groups = r.groups; const seen = new Set();
+      CAT.rows = r.groups.flatMap(g => g.items.map(x => ({ x, own: g.own, from: g.title, id: sig(x) }))).filter(o => !seen.has(o.id) && seen.add(o.id)); }
+    if (!CAT.rows.length) { if (!swap) addOwn(); return; }
+    CAT.have = inGame(); CAT.swap = swap || null; CAT.find = '';
+    CAT.sel = new Set(ED.type === 'quick' || swap ? [] : CAT.rows.filter(r => CAT.have.has(r.id)).map(r => r.id));
+    const tabs = catTabs(); CAT.tab = (tabs.find(t => t.key === V.show.qset) || tabs[0]).key;
+    const dlg = document.getElementById('ed'), box = dlg.querySelector('.kat');
+    box.innerHTML = `<div class="kat-head"><h2>Fragenkatalog</h2><p class="small muted">${swap ? 'Tippe die Frage an, die stattdessen kommen soll.' : ED.type === 'quick' ? `Kreuze bis zu ${MAX_QUICK} Fragen an. Sie bilden zusammen eine neue Runde.` : 'Kreuze an, was im Spiel vorkommen soll. Haken weg heißt: Runde raus.'}</p>
+      <input type="search" id="kat-find" aria-label="Fragenkatalog durchsuchen" placeholder="Suchen, z. B. Grinch" autocomplete="off"><div class="kat-tabs" role="group" aria-label="Fragen filtern"></div></div>
+      <ul class="kat-list"></ul>
+      <div class="row efoot"><button type="button" class="btn ghost" data-ed="catBack">Zurück</button><button type="button" class="btn" data-ed="catOwn">${ic('edit')} Eigene Frage</button>${swap ? '' : '<button type="button" class="btn primary" data-ed="catApply"></button>'}</div>`;
+    dlg.classList.add('picking'); renderCatalog(); dlg.scrollTop = 0;
+  }
+  const flat = s => String(s ?? '').toLocaleLowerCase('de');
+  function renderCatalog() {
+    const box = document.querySelector('#ed .kat'), tabs = catTabs(), words = flat(CAT.find).split(/\s+/).filter(Boolean);
+    // Die Suche geht über alle Reiter
+    const rows = words.length ? CAT.rows.filter(r => { const t = flat([...catText(r.x), r.from].join(' ')); return words.every(w => t.includes(w)); }) : tabs.find(t => t.key === CAT.tab).rows;
+    box.querySelector('.kat-tabs').innerHTML = tabs.map(t => { const on = !words.length && t.key === CAT.tab; return `<button type="button" class="btn sm ${on ? 'primary' : 'ghost'}" aria-pressed="${on}" data-ed="catTab" data-tab="${esc(t.key)}">${esc(t.label)} <span class="num">${t.rows.length}</span></button>`; }).join('');
+    box.querySelector('.kat-list').innerHTML = rows.map(r => { const [q, a] = catText(r.x), k = CAT.rows.indexOf(r), lock = CAT.have.has(r.id) && (CAT.swap || ED.type === 'quick');
+      const mode = (V.qmodes || []).find(m => m.key === r.x.set);
+      const meta = [lock ? 'schon im Spiel' : '', r.x.used ? `kommt schon in „${r.x.used}“ vor` : '', !r.own ? r.from : '', mode && (words.length || !r.own) ? mode.label : ''].filter(Boolean).join(' · ');
+      const body = `${r.x.img ? `<img class="ethumb" src="${esc(r.x.img)}" alt="" loading="lazy">` : ''}<span class="kat-t"><b>${esc(q)}</b>${a ? `<span class="small">${esc(a)}</span>` : ''}${meta ? `<span class="small muted">${esc(meta)}</span>` : ''}</span>`;
+      return `<li>${CAT.swap ? `<button type="button" class="kat-row" data-ed="catSwap" data-r="${k}" ${lock ? 'disabled' : ''}>${body}</button>`
+        : `<label class="kat-row${lock ? ' off' : ''}"><input type="checkbox" data-r="${k}" ${lock || CAT.sel.has(r.id) ? 'checked' : ''} ${lock ? 'disabled' : ''}>${body}</label>`}</li>`; }).join('') || '<li class="muted">Dazu gibt es im Katalog nichts. Du kannst eine eigene Frage schreiben.</li>';
+    countCatalog();
+  }
+  // Runden, die nicht aus dem Katalog stammen, bleiben immer drin. Leere, nie ausgefüllte zählen nicht.
+  const empty = x => sig(x) === sig(blank[ED.type]());
+  const ownRounds = () => { const ids = new Set(CAT.rows.map(r => r.id)); return ED.items.filter(x => !ids.has(sig(x)) && !empty(x)); };
+  function countCatalog() {
+    const b = document.querySelector('#ed [data-ed="catApply"]'); if (!b) return;
+    const n = CAT.sel.size, quick = ED.type === 'quick', total = quick ? n : n + ownRounds().length, max = quick ? MAX_QUICK : MAX_ROUNDS;
+    b.disabled = !total || total > max || (quick && ED.items.length >= MAX_ROUNDS);
+    b.textContent = total > max ? `${total} gewählt, höchstens ${max}` : quick ? `Neue Runde mit ${n} ${n === 1 ? 'Frage' : 'Fragen'}` : `Übernehmen (${total} ${total === 1 ? 'Runde' : 'Runden'})`;
+  }
+  function closeCatalog() { const dlg = document.getElementById('ed'); dlg.classList.remove('picking'); dlg.querySelector('.kat').innerHTML = ''; fitAll(); }
+  const fromCat = r => { const { set, used, thema, ...x } = JSON.parse(JSON.stringify(r.x)); return x; };
+  function showRound(i) { const el = document.querySelectorAll('#ed .eitem')[i]; if (el) el.scrollIntoView({ block: 'start' }); return el; }
+  function addOwn() { ED.items.push(blank[ED.type] ? blank[ED.type]() : {}); renderItems(); const last = showRound(ED.items.length - 1), f = last && last.querySelector('input,textarea'); f && f.focus({ preventScroll: true }); }
+  function applyCatalog() {
+    const picked = CAT.rows.filter(r => CAT.sel.has(r.id)); let first;
+    if (ED.type === 'quick') { first = ED.items.length; ED.items.push({ secs: 20, qs: picked.map(fromCat) }); }
+    else { const ids = new Set(CAT.rows.map(r => r.id)), kept = ED.items.filter(x => { const s = sig(x); return ids.has(s) ? CAT.sel.has(s) : !empty(x); });
+      const add = picked.filter(r => !CAT.have.has(r.id)).map(fromCat); first = add.length ? kept.length : 0; ED.items = [...kept, ...add]; }
+    closeCatalog(); renderItems(); showRound(first);
+  }
+  function openEditor(k, pick) {
     const g = V && V.games[k]; if (!g) return;
     Object.assign(ED, { k, type: g.type, cipher: !!g.cipher, items: JSON.parse(JSON.stringify(g.items)) });
+    CAT.groups = null;
     let dlg = document.getElementById('ed');
-    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); dlg.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') fitArea(e.target); }); dlg.addEventListener('change', onUpload); }
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ed'; dlg.className = 'editor'; document.body.appendChild(dlg); dlg.addEventListener('click', onEditorClick); dlg.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') fitArea(e.target); }); dlg.addEventListener('change', onUpload);
+      dlg.addEventListener('input', e => { if (e.target.id === 'kat-find') { CAT.find = e.target.value; renderCatalog(); } });
+      dlg.addEventListener('change', e => { if (!e.target.matches('.kat [data-r]')) return; const id = CAT.rows[Number(e.target.dataset.r)].id; if (e.target.checked) CAT.sel.add(id); else CAT.sel.delete(id); countCatalog(); });
+      // Escape im Katalog geht nur einen Schritt zurück, nicht ganz aus dem Editor
+      dlg.addEventListener('cancel', e => { if (e.target === dlg && dlg.classList.contains('picking')) { e.preventDefault(); closeCatalog(); } }); }
+    dlg.classList.remove('picking');
     const imgs = [...new Set(V.games.flatMap(x => x.type === 'reveal' ? x.items.map(y => y.img) : x.type === 'quick' ? x.items.flatMap(y => (y.qs || []).map(z => z.img)) : []).filter(Boolean))];
     dlg.innerHTML = `<form method="dialog" class="stack" id="ed-form"><div class="row ehead"><h2>${esc(g.title)}</h2><span class="small muted">${esc(SQV.TYPE_NAMES[g.type])} · Spiel ${k + 1}</span></div>
       <label class="ef"><span>Titel auf dem Fernseher</span><input name="title" maxlength="40" value="${esc(g.title)}"></label>
       <label class="ef"><span>Regeln</span><textarea name="rules" rows="2" maxlength="240">${esc(g.rules)}</textarea></label>
       <datalist id="ed-imgs">${imgs.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <div class="eitems stack"></div>
-      <button type="button" class="btn" data-ed="add">${ic('plus')} ${NO_FIELDS[g.type] ? 'Runde' : 'Frage'} hinzufügen</button>
+      <button type="button" class="btn" data-ed="add">${ic('plus')} ${NO_FIELDS[g.type] ? 'Runde hinzufügen' : hasCatalog() ? 'Fragen aus dem Katalog' : 'Frage hinzufügen'}</button>
       <p class="err" role="alert" id="ed-err"></p>
-      <div class="row efoot"><button type="button" class="btn ghost" data-ed="close">Abbrechen</button><button type="button" class="btn primary" data-ed="save">Speichern</button></div></form>`;
-    dlg.showModal();
+      <div class="row efoot"><button type="button" class="btn ghost" data-ed="close">Abbrechen</button><button type="button" class="btn primary" data-ed="save">Speichern</button></div></form><section class="kat"></section>`;
+    if (!dlg.open) dlg.showModal();
     renderItems();
+    if (pick && hasCatalog()) { readItems(); openCatalog(); }
   }
   /* Eigene Bilder (z. B. Filmstandbilder) vom Gerät hochladen: im Browser auf höchstens 1600 px verkleinern,
      als JPEG an den Server schicken, der es unter /u/… ablegt. So braucht es keinen fremden Bild-Link. */
@@ -240,9 +339,20 @@
   async function onEditorClick(e) {
     const b = e.target.closest('[data-ed]'), dlg = document.getElementById('ed'); if (!b) return;
     const what = b.dataset.ed, i = Number(b.dataset.i);
+    if (what === 'catBack') { closeCatalog(); return; }
+    if (what === 'catTab') { CAT.tab = b.dataset.tab; CAT.find = ''; document.getElementById('kat-find').value = ''; renderCatalog(); return; }
+    if (what === 'catApply') { applyCatalog(); return; }
+    if (what === 'catOwn') { const s = CAT.swap; closeCatalog();
+      if (!s) { addOwn(); return; }
+      if (s.j === undefined) ED.items[s.i] = blank[ED.type](); else ED.items[s.i].qs[s.j] = { q: '', acc: '' };
+      renderItems(); showRound(s.i); return; }
+    if (what === 'catSwap') { const s = CAT.swap, x = fromCat(CAT.rows[Number(b.dataset.r)]); closeCatalog();
+      if (s.j === undefined) ED.items[s.i] = x; else ED.items[s.i].qs[s.j] = x;
+      renderItems(); showRound(s.i); return; }
     if (what === 'close') { dlg.close(); return; }
     readItems();
-    if (what === 'add') { ED.items.push(blank[ED.type] ? blank[ED.type]() : {}); renderItems(); const last = dlg.querySelector('.eitem:last-of-type'); last && last.scrollIntoView({ behavior: 'smooth', block: 'start' }); const f = last && last.querySelector('input,textarea'); f && f.focus({ preventScroll: true }); return; }
+    if (what === 'add') { if (hasCatalog()) await openCatalog(); else addOwn(); return; }
+    if (what === 'swap') { await openCatalog({ i, ...(b.dataset.j === undefined ? {} : { j: Number(b.dataset.j) }) }); return; }
     if (what === 'del') { ED.items.splice(i, 1); renderItems(); return; }
     if (what === 'up') { [ED.items[i - 1], ED.items[i]] = [ED.items[i], ED.items[i - 1]]; renderItems(); return; }
     if (what === 'save') {
