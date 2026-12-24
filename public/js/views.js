@@ -218,7 +218,7 @@
       const eq = () => rev ? '' : `<div class="eq ${now() < V.musicUntil ? '' : 'still'}">${'<i></i>'.repeat(11)}</div>`;
       // Lieder in drei Häppchen: 3, 5 und 10 Sekunden. Wer zuerst richtig tippt, bekommt die meisten Punkte.
       const stg = V.stages && (it.yt || it.audio) ? V.stages : null;
-      const stages = () => !stg || rev ? '' : `<div class="stages" data-k="st-${V.mstage || 0}">${stg.map((x, k) => `<span class="${(V.mstage || 0) > k ? 'on' : ''}${(V.mstage || 0) === k + 1 ? ' now' : ''}"><b class="num">${x}</b> s</span>`).join('')}<em>${V.mstage ? 'Schnell tippen: 3, 2 oder 1 Punkt für die Ersten' : 'Gleich geht es los. Erst hören, dann tippen!'}</em></div>`;
+      const stages = () => !stg || rev ? '' : `<div class="stages" data-k="st-${V.mstage || 0}">${stg.map((x, k) => `<span class="${(V.mstage || 0) > k ? 'on' : ''}${(V.mstage || 0) === k + 1 ? ' now' : ''}"><b class="num">${x}</b> s</span>`).join('')}<em>${V.mstage ? 'Schnell tippen: 3, 2 oder 1 Punkt für die Ersten' : 'Gleich geht es los. Erst ' + (it.video ? 'ansehen' : 'hören') + ', dann tippen!'}</em></div>`;
       if (g.type === 'music') { if (stg) cls = 'staged'; main = `<p class="q">${it.audio ? 'Welcher Text, welche Melodie?' : it.yt ? 'Welches Lied ist das?' : 'Welches Lied spielt die Spieluhr?'}</p>` + eq() + stages() + optsHTML(); }
       else if (g.type === 'reveal') { cls = 'rev';
         const pr = c.revealProgress(), b = V.buzz && c.player(V.buzz), order = W.SQ.tileOrder(V.g * 10 + V.i), shown = Math.floor(pr * 40);
@@ -226,7 +226,7 @@
         const px = it.mode === 'pixel' && !rev ? W.SQ.pixelCols(pr) : 0;
         main = `<div class="puzzle"><img src="${esc(it.img)}" alt="">${px ? `<canvas class="px" data-k="px-${V.g}-${V.i}" data-src="${esc(it.img)}" data-cols="${px}"></canvas>` : ''}${it.mode !== 'pixel' ? `<div class="tiles">${order.map(k => `<i class="${k < shown ? 'off' : ''}"></i>`).join('')}</div>` : ''}</div>`
           + (rev ? '' : `<div class="bar"><b style="width:${(pr * 100).toFixed(1)}%"></b></div>` + (b ? `<div class="who" data-k="who-${b.id}" style="background:${c.pc(b)}" data-flame="${c.pc(b)}">${c.pi(b)} ${esc(b.name)} hat gebuzzert</div>` : `<p class="sub">${esc(g.ask || 'Wer ist das?')} Buzzer drücken!</p>`)); }
-      else if (g.type === 'mc') main = `<p class="q">${esc(it.q)}</p>` + (it.yt && !it.video ? eq() : '') + optsHTML();
+      else if (g.type === 'mc') { if (stg) cls = 'staged'; main = `<p class="q">${esc(it.q)}</p>` + (it.yt && !it.video ? eq() : '') + stages() + optsHTML(); }
       else if (g.type === 'tf') main = `<p class="q">${esc(it.q)}</p><div class="tf${rev && picked ? ' rv' : ''}">${[true,false].map(v => `<div class="opt ${rev ? (v === it.a ? 'right' : 'dim') : ''}"><span class="ot">${ic(v ? 'check' : 'cross')} ${v ? 'Wahr' : 'Gelogen'}</span>${whos(v ? 1 : 0)}</div>`).join('')}</div>`;
       else if (g.type === 'buzz' && g.cipher) { cls = 'cipher'; const b = V.buzz && c.player(V.buzz), e = (V.pauseAt || now()) - V.playStart - (V.paused || 0), tipIn = Math.ceil(((V.consts.TIP_MS || 20000) - e) / 1000);
         // Verschlüsselt: der Satz in Lautschrift, nach 20 Sekunden ein Tipp, bei der Auflösung der echte Satz darunter
@@ -432,7 +432,7 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
       else if (ANSWER_TYPES.includes(g.type) && done) b = waitBox(g.type === 'stop10' ? 'Gestoppt!' : 'Antwort ist drin.', g.type === 'stop10' && typeof mine === 'number' ? 'Deine Zeit kommt bei der Auflösung.' : 'Gleich kommt die Auflösung.');
       else if (g.type === 'mc' || g.type === 'music') { const hold = !!V.stages && !V.mstage;
         b = `<p class="ph-q">${g.type === 'music' ? (it.audio ? 'Welcher Text, welche Melodie?' : 'Welches Lied ist das?') : esc(it.q)}</p>`
-          + (V.stages ? `<p class="small muted" style="margin:0" data-k="mh-${hold ? 0 : 1}">${hold ? 'Gleich läuft das Lied. Erst hören, dann tippen!' : 'Nur ein Versuch! Wer zuerst richtig tippt: 3 Punkte, dann 2, dann 1.'}</p>` : '')
+          + (V.stages ? `<p class="small muted" style="margin:0" data-k="mh-${hold ? 0 : 1}">${hold ? g.type === 'mc' ? 'Gleich läuft der Ausschnitt auf dem Fernseher. Danach könnt ihr tippen!' : 'Gleich läuft das Lied. Erst hören, dann tippen!' : 'Nur ein Versuch! Wer zuerst richtig tippt: 3 Punkte, dann 2, dann 1.'}</p>` : '')
           + hop(it.o.length).map(k => `<button class="pbtn" data-act="mc" data-arg="${k}"${hold ? ' disabled' : ''}><span class="L">${'ABCD'[k]}</span>${it.audio ? `<span>${mixHTML(it.o[k])}</span>` : esc(it.o[k])}</button>`).join(''); }
       else if (g.type === 'tf') { const tfb = [`<button class="pbtn" style="justify-content:center" data-act="tf" data-arg="1">${ic('check')} Wahr</button>`, `<button class="pbtn" style="justify-content:center" data-act="tf" data-arg="0">${ic('cross')} Gelogen</button>`];
         b = `<p class="ph-q">${esc(it.q)}</p>` + hop(2).map(k => tfb[k]).join(''); }
@@ -585,9 +585,9 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
       act = `<div class="stack"><p class="small muted" style="margin:0">${esc(TYPE_NAMES[g.type])} · ${g.items.length} ${g.items.length === 1 ? 'Runde' : 'Runden'} · ${c.gp()}</p><p class="small" style="margin:0">${esc(g.shownRules || g.rules)}</p>${krg}
         <div class="row"><button class="btn primary" data-act="play">Spiel starten</button><button class="btn ghost" data-act="skip">Spiel überspringen</button></div></div>`;
     } else if (V.phase === 'play') {
-      // Lieder: drei Knöpfe für 3, 5 und 10 Sekunden (jedes Mal von vorn), der nächste ist hervorgehoben
+      // Lieder und Filmszenen: drei Knöpfe, z. B. für 3, 5 und 10 Sekunden (jedes Mal von vorn), der nächste ist hervorgehoben
       const stg = V.stages && (it.yt || it.audio);
-      const playBtn = () => stg ? `<div class="row">${V.stages.map((x, k) => `<button class="btn ${(V.mstage || 0) === k ? 'primary' : (V.mstage || 0) > k ? '' : 'ghost'}" data-act="melody" data-arg="${k}">${ic('play')} ${x} s</button>`).join('')}</div><p class="small muted" style="margin:0">${V.mstage ? `${V.stages[V.mstage - 1]} s liefen. Wer jetzt richtig tippt, kann noch Punkte holen (3, 2, 1 für die Ersten).` : 'Erst 3 s, dann 5 s, dann 10 s, jedes Mal von vorn. Die Handys können tippen, sobald der erste Ausschnitt läuft.'}</p>`
+      const playBtn = () => stg ? `<div class="row">${V.stages.map((x, k) => `<button class="btn ${(V.mstage || 0) === k ? 'primary' : (V.mstage || 0) > k ? '' : 'ghost'}" data-act="melody" data-arg="${k}">${ic('play')} ${x} s</button>`).join('')}</div><p class="small muted" style="margin:0">${V.mstage ? `${V.stages[V.mstage - 1]} s liefen. Wer jetzt richtig tippt, kann noch Punkte holen (3, 2, 1 für die Ersten).` : 'Erst ' + V.stages.map(x => x + ' s').join(', dann ') + ', jedes Mal von vorn. Die Handys können tippen, sobald der erste Ausschnitt läuft.'}</p>`
         : `<button class="btn primary" data-act="melody">${ic('play')} ${it.audio ? 'Liedermix auf dem Fernseher abspielen' : it.yt ? (it.video ? 'Filmausschnitt' : g.type === 'music' ? 'Song' : 'Ausschnitt') + ' auf dem Fernseher abspielen' : 'Melodie auf dem Fernseher abspielen'}</button>`
         + (it.yt ? `<p class="small muted" style="margin:0">YouTube ${fmtT(it.start || 0)}${it.end ? ' bis ' + fmtT(it.end) : ''}${it.video ? ', mit Bild' : ', nur Ton'}. Nochmal drücken spielt es erneut.</p>` : '');
       if (g.type === 'music') act = solution() + playBtn() + `<p class="small muted num" style="margin:0">${c.answeredCount()}</p>` + ansList() + `<button class="btn" data-act="reveal">Antworten schließen und auflösen</button>`;

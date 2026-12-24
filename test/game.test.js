@@ -21,6 +21,8 @@ function setup() {
   const b = g.join(null, 'Ben', 1).player;
   return { g, a, b, clock };
 }
+// Spiele ziehen ihre Runden zufällig. Tests, die bestimmte Runden erwarten, nehmen die ersten n aus dem Inhaltspaket.
+const pin = (g, id, n) => { const x = g.games.find(y => y.id.replace(/-[0-9a-f]{8}$/, '') === id); x.items = JSON.parse(JSON.stringify([...show.games, ...show.extra].find(y => y.id === id).items.slice(0, n))); return x; };
 const start = g => { g.act('gm', null, 'start'); if (g.S.phase === 'break') g.act('gm', null, 'go'); };
 const toGame = (g, type) => { const k = g.games.findIndex(x => x.type === type); g.act('gm', null, 'jump', k); g.act('gm', null, 'play'); return g.games[k]; };
 
@@ -46,7 +48,7 @@ test('Beitritt: Name nötig, Teams werden ausgeglichen, Token erkennt Spieler wi
 
 test('Fernseher und Handys sehen die Lösung erst bei der Auflösung, Tokens nie', () => {
   const { g, a } = setup();
-  start(g); g.act('gm', null, 'play');
+  pin(g, 'welt', 2); start(g); g.act('gm', null, 'play');
   for (const role of ['tv', 'player']) {
     const v = g.view(role, a.id);
     assert.equal(v.games[0].items[0].a, undefined, role);
@@ -61,7 +63,7 @@ test('Fernseher und Handys sehen die Lösung erst bei der Auflösung, Tokens nie
 
 test('Multiple Choice: richtige Antwort zählt fürs Team, nur eine Antwort pro Spieler', () => {
   const { g, a, b } = setup();
-  start(g); g.act('gm', null, 'play');
+  pin(g, 'welt', 2); start(g); g.act('gm', null, 'play');
   assert.ok(!g.act('player', a.id, 'mc', 0).error);
   assert.ok(g.act('player', a.id, 'mc', 1).error);
   assert.ok(g.act('player', b.id, 'mc', 7).error, 'ungültige Option');
@@ -205,7 +207,7 @@ test('Live-Aufgabe: Spielleiter trägt Werte ein, Gleichstand gibt beiden', () =
 test('Musik: Melodie setzt Spieldauer für die Anzeige', () => {
   const { g, clock } = setup();
   // Spieluhr (Zusatzspiel aus der Bibliothek)
-  g.act('gm', null, 'lineupAdd', 'spieluhr');
+  g.act('gm', null, 'lineupAdd', 'spieluhr'); pin(g, 'spieluhr', 3);
   g.act('gm', null, 'jump', g.games.length - 1); g.act('gm', null, 'play');
   const r = g.act('gm', null, 'melody');
   assert.equal(r.melody, 'jingle');
@@ -213,7 +215,7 @@ test('Musik: Melodie setzt Spieldauer für die Anzeige', () => {
 });
 
 test('YouTube: Lieder raten spielt echte Songs, Spieler sehen die Video-ID nicht', () => {
-  const { g, a, clock } = setup();
+  const { g, a, b, clock } = setup();
   const game = toGame(g, 'music');
   assert.equal(game.id, 'lieder');
   // Vor dem ersten Ausschnitt kann niemand tippen
@@ -236,8 +238,12 @@ test('YouTube: Lieder raten spielt echte Songs, Spieler sehen die Video-ID nicht
   g.game.items = JSON.parse(JSON.stringify(show.games.find(x => x.id === 'filme-raten').items));
   g.S.i = g.game.items.findIndex(x => x.video); assert.ok(g.S.i >= 0);
   assert.equal(g.act('gm', null, 'melody').media.video, true);
-  // Filmszenen laufen ganz (nur Lieder kommen in Häppchen)
-  assert.ok(g.S.musicUntil > clock.now() + 10000);
+  // Filmszenen laufen in Häppchen von 5, 10 und 20 Sekunden, jedes Mal von vorn, gewertet wie bei den Liedern
+  const len = x => { const m = g.act('gm', null, 'melody', x).media; assert.equal(m.start, g.item.start); return m.end - m.start; };
+  assert.deepEqual([len(0), len(1), len(2)], [5, 10, 20]); assert.deepEqual(g.view('player', a.id).stages, [5, 10, 20]);
+  g.S.mstage = 0; assert.match(g.act('player', a.id, 'mc', g.item.a).error, /Erst ansehen/);
+  g.act('gm', null, 'melody'); g.act('player', a.id, 'mc', g.item.a); clock.add(500); g.act('player', b.id, 'mc', g.item.a);
+  g.act('gm', null, 'reveal'); assert.deepEqual(g.S.res.inc, [3, 2]); g.S.phase = 'play'; g.S.res = null;
   g.S.i = g.game.items.findIndex(x => !x.yt); assert.match(g.act('gm', null, 'melody').error, /Melodie/);
 });
 
@@ -279,7 +285,7 @@ test('YouTube-Links im Editor: Link-Formen, Zeiten und Fehler', () => {
 test('Gespeicherter alter Ablauf bekommt echte Songs, Filme raten, neue Spiele und Blöcke', () => {
   const OLD = 'welt leichte5 lieder wahr plaetzchen buzzer figuren schaetzen stopp10 zeitstrahl schlitten turm'.split(' ');
   const oldGames = OLD.map(id => { const x = JSON.parse(JSON.stringify([...show.games, ...show.extra].find(y => y.id === id))); delete x.block; return x; });
-  oldGames.find(x => x.id === 'lieder').items = show.extra.find(x => x.id === 'spieluhr').items;
+  oldGames.find(x => x.id === 'lieder').items = show.extra.find(x => x.id === 'spieluhr').items.slice(0, 3); // die drei Melodien von damals
   oldGames.find(x => x.id === 'welt').items[0].q = 'Eigene Frage';
   const g = new Game({ show, themes, state: { players: [], games: oldGames, phase: 'lobby' } });
   assert.ok(g.games.find(x => x.id === 'lieder').items[0].yt);
@@ -296,7 +302,7 @@ test('Gespeicherter Ablauf: doppelte Rentier-Frage beim Schätzen wird ersetzt, 
   const games = JSON.parse(JSON.stringify(show.games));
   const est = games.find(x => x.id === 'schaetzen');
   est.items = [{ q: 'Eigene Schätzfrage', a: 5, unit: '' }, { q: 'Wie viele Rentiere ziehen den Schlitten, Rudolph mitgezählt?', a: 9, unit: 'Rentiere' }];
-  games.find(x => x.id === 'zeitstrahl').items[0].q = 'Welches Lied ist am ältesten?';
+  const line = games.find(x => x.id === 'zeitstrahl'); line.items = line.items.slice(0, 1); line.items[0].q = 'Welches Lied ist am ältesten?';
   const g = new Game({ show, themes, state: { players: [], games, phase: 'lobby' } });
   const items = g.games.find(x => x.id === 'schaetzen').items;
   assert.equal(items[0].q, 'Eigene Schätzfrage');
@@ -638,7 +644,7 @@ test('Blöcke: Pause mit Zwischenstand vor jedem Block, Spielleiter legt Blöcke
 test('Montagsmaler: Maler sieht den Begriff, malt live, andere buzzern', () => {
   const { g, a, b } = setup();
   const c = g.join(null, 'Cem', 0).player, d = g.join(null, 'Dana', 1).player;
-  toGame(g, 'draw');
+  pin(g, 'montagsmaler', 6); toGame(g, 'draw');
   const D = g.S.draw, painter = g.player(D.painter), word = g.item.a;
   assert.equal(painter.team, 0); // Runde 1: Team 0 malt
   const other = [a, b, c, d].find(p => p.id !== painter.id && p.team === 0);
@@ -802,7 +808,7 @@ test('Emojis: höchstens drei, alles von der Emoji-Tastatur, aber keine Buchstab
 test('Plätzchendose: verteilen, eine Antwort bleibt leer, nur die richtige Antwort rettet Plätzchen', () => {
   const { g, a, b } = setup();
   const c = g.join(null, 'Cem', 0).player;
-  const G = toGame(g, 'bet');
+  pin(g, 'plaetzchendose', 4); const G = toGame(g, 'bet');
   const it = g.item, right = it.a, wrong = (right + 1) % it.o.length, other = (right + 2) % it.o.length;
   assert.equal(g.S.bet.jar[0], BET_JAR);
   g.act('player', a.id, 'betAdd', { o: right, d: 10 });
@@ -1454,7 +1460,7 @@ test('Verschlüsselt: 5 Sätze pro Fragen-Set und Modus, Tipp nach 20 Sekunden, 
   assert.equal(lib.type, 'buzz'); assert.ok(lib.cipher);
   for (const k of [1, 2, 3, 4, 5, ...show.modes.map(m => m.key)]) {
     const own = lib.items.filter(it => it.set === k);
-    assert.equal(own.length, 5, `Verschlüsselt in ${k}`);
+    if (typeof k === 'number') assert.equal(own.length, 5, `Verschlüsselt in ${k}`); else assert.ok(own.length >= 5, `Verschlüsselt in ${k}`);
     own.forEach(it => { assert.ok(it.q && it.a && it.tip, it.a); assert.notEqual(it.q.toLowerCase(), it.a.toLowerCase()); });
   }
   assert.equal(new Set(lib.items.map(it => it.a)).size, lib.items.length, 'kein Satz doppelt');
@@ -1580,4 +1586,25 @@ test('Wer bin ich?: gespeicherte Abläufe bekommen die neuen Hinweise, eigene Fr
   assert.deepEqual(h.items[1], { q: 'Ich bin selbst erfunden.', a: 'Oma' });
   const { cleanItems } = require('../server/game');
   assert.deepEqual(cleanItems('buzz', [{ q: 'Schwer', a: 'X', hints: ' mittel \n\nleicht' }])[0].hints, ['mittel', 'leicht']);
+});
+
+test('Fragenkataloge: jede Runde ist gültig, nichts doppelt, und jeder Topf hat mehr als eine Show braucht', () => {
+  const { cleanItems } = require('../server/game');
+  for (const g of [...show.games, ...show.extra]) {
+    if (!g.items.some(it => Object.keys(it).length)) continue;
+    const keys = g.items.map(it => JSON.stringify([it.q, it.a, it.b, it.how, it.yt, it.audio, it.melody, it.img, it.qs, it.list, it.set]));
+    if (g.type !== 'hunt') assert.equal(new Set(keys).size, keys.length, `${g.id}: Runde doppelt`);
+    g.items.forEach(it => {
+      const c = cleanItems(g.type, [JSON.parse(JSON.stringify(it))]); assert.ok(Array.isArray(c), `${g.id}: ${c.error}`);
+      // Nichts wird beim Speichern im Editor abgeschnitten (Längengrenzen)
+      for (const f of ['q', 'a', 'b', 'tip', 'hint', 'why', 'src', 'unit', 'hints', 'o', 'acc']) if (it[f] !== undefined && it[f] !== '' && f !== 'start') assert.deepEqual(c[0][f], it[f].length === 0 ? undefined : it[f], `${g.id}: ${f} zu lang bei „${it.q || it.a}“`);
+      if (it.o) assert.equal(new Set(it.o).size, it.o.length, `${g.id}: Antwort doppelt bei „${it.q}“`);
+    });
+  }
+  for (const set of [undefined, 'silvester', 'memes']) assert.ok(show.games.find(g => g.id === 'filme-raten').items.filter(it => it.video && (set ? it.set === set : it.set !== 'silvester' && it.set !== 'memes')).length >= 10, `Filmszenen ${set}`);
+  const lib = id => [...show.games, ...show.extra].find(g => g.id === id);
+  for (const set of [undefined, ...show.modes.map(m => m.key)]) for (const id of ['wer-bin-ich', 'buzzer', 'werwars', 'statistik', 'zeitstrahl', 'plaetzchendose', 'flunkern', 'wahr']) {
+    const g = lib(id), own = g.items.filter(it => it.set === set || (!set && typeof it.set === 'number'));
+    assert.ok(own.length > (g.rounds || 1), `${id}/${set || 'gemischt'}: nur ${own.length} Runden`);
+  }
 });

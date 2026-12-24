@@ -59,7 +59,10 @@ const DRAW_SECS = 60; // Montagsmaler: Standardzeit pro Begriff
 // Lieder raten und Liedermix: erst 3 Sekunden, dann 5, dann 10 (jedes Mal von vorn). Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.
 const MUSIC_STAGES = [3, 5, 10];
 const MUSIC_PTS = [3, 2, 1];
-const staged = (g, it) => !!(g && g.type === 'music' && it && (it.yt || it.audio));
+// Filme raten: Szenen und Filmmusik laufen genauso in Häppchen, nur länger, mit derselben Wertung
+const FILM_STAGES = [5, 10, 20];
+const stagesOf = (g, it) => !g || !it ? null : g.type === 'music' && (it.yt || it.audio) ? MUSIC_STAGES : g.type === 'mc' && it.yt ? FILM_STAGES : null;
+const staged = (g, it) => !!stagesOf(g, it);
 // Abwechslung: Spiel-ID ohne angehängte Kennung (Kopien aus der Bibliothek heißen „lieder-1a2b3c4d“)
 const baseId = id => String(id || '').replace(/-[0-9a-f]{8}$/, '');
 // Fingerabdruck einer Runde, damit die nächste Show weiß, was schon lief
@@ -107,7 +110,10 @@ const OLD_DEFAULTS = ['welt leichte5 lieder filme-raten wahr plaetzchen buzzer f
 const MELODIES = {
   jingle: { beat: .26, n: 'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2' },
   stille: { beat: .34, n: 'G5:1.5 A5:.5 G5:1 E5:3 G5:1.5 A5:.5 G5:1 E5:3 D6:2 D6:1 B5:3 C6:2 C6:1 G5:3 A5:2 A5:1 C6:1.5 B5:.5 A5:1 G5:1.5 A5:.5 G5:1 E5:3' },
-  morgen: { beat: .36, n: 'C5:1 C5:1 G5:1 G5:1 A5:1 A5:1 G5:2 F5:1 F5:1 E5:1 E5:1 D5:1 D5:1 C5:2' }
+  morgen: { beat: .36, n: 'C5:1 C5:1 G5:1 G5:1 A5:1 A5:1 G5:2 F5:1 F5:1 E5:1 E5:1 D5:1 D5:1 C5:2' },
+  tanne: { beat: .55, n: 'G4:1 C5:.75 C5:.25 C5:1 D5:1 E5:.75 E5:.25 E5:1.5 E5:.5 D5:.5 E5:.5 F5:1 B4:1 D5:1 C5:2' },
+  wish: { beat: .42, n: 'G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:2' },
+  deck: { beat: .4, n: 'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2' }
 };
 const melodyMs = key => { const M = MELODIES[key]; if (!M) return 0; return M.n.split(' ').reduce((a, t) => a + Number(t.split(':')[1]) * M.beat, 0) * 1000 + 600; };
 
@@ -273,12 +279,13 @@ class Game {
     return g; }
   // n Runden zufällig auswählen, Reihenfolge bleibt. So sind es nicht jedes Mal dieselben Fragen.
   // Bevorzugt Runden, die zuletzt nicht liefen (seen: Fingerabdrücke, ältestes zuerst), und Themen, die in dieser Show noch nicht dran waren (avoid).
+  // Filme raten: Ausschnitte kommen öfter dran als reine Textfragen.
   // quota (Vormach-Runde): so viele Runden je Art, z. B. { gurgle: 4, mime: 3, mix: 1 }.
   sample(items, n, o = {}) {
     if (!(n > 0) || n >= items.length) return items.slice();
     const seen = o.seen || [], avoid = o.avoid || new Set(), g = o.g || {};
     const score = items.map((it, k) => { const pos = seen.indexOf(itemKey(it)), t = topicsOf(g, it);
-      return { k, s: (t.some(x => avoid.has(x)) ? 1e6 : 0) + (pos >= 0 ? 1000 + pos : 0) + Math.random() }; }).sort((a, b) => a.s - b.s);
+      return { k, s: (t.some(x => avoid.has(x)) ? 1e6 : 0) + (pos >= 0 ? 1000 + pos : 0) + Math.random() - (g.type === 'mc' && it.yt ? .5 : 0) }; }).sort((a, b) => a.s - b.s);
     // Auch innerhalb des Spiels jedes Thema nur einmal (Filmmusik und Filmbeschreibung zum selben Film)
     const keep = [], mine = new Set(), take = (list, max) => { for (const x of list) { if (keep.length >= n || max <= 0) break; const t = topicsOf(g, items[x.k]);
       if (keep.includes(x) || t.some(y => mine.has(y))) continue; keep.push(x); t.forEach(y => mine.add(y)); max--; } };
@@ -543,7 +550,7 @@ class Game {
   answer(pid, v) {
     if (this.S.phase !== 'play' || !ANSWER_TYPES.includes(this.game.type)) return { error: 'Gerade keine Antwort möglich' };
     if (this.S.ans[pid] !== undefined) return { error: 'Schon geantwortet' };
-    if (staged(this.game, this.item) && !this.S.mstage) return { error: 'Erst hören, dann tippen: gleich läuft das Lied' };
+    if (staged(this.game, this.item) && !this.S.mstage) return { error: this.game.type === 'mc' ? 'Erst ansehen, dann tippen: gleich läuft der Ausschnitt' : 'Erst hören, dann tippen: gleich läuft das Lied' };
     this.S.ans[pid] = v; (this.S.ansAt || (this.S.ansAt = {}))[pid] = this.now();
   }
 
@@ -828,7 +835,7 @@ class Game {
       hintN: S.hintN || 0,
       consts: { REVEAL_MS, TIP_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
       // Lieder: welcher Ausschnitt schon lief (0 = noch keiner) und wie lang die Ausschnitte sind
-      mstage: S.mstage || 0, stages: this.game && staged(this.game, this.item) ? MUSIC_STAGES : null,
+      mstage: S.mstage || 0, stages: stagesOf(this.game, this.item),
       search: S.search ? { target: S.search.target, n: S.search.n, gap: this.searchGap(), found: this.searchFound() } : null,
       hunt: S.hunt ? { target: S.hunt.target, delays: S.hunt.delays, winner: S.hunt.winner || null } : null,
       draw: S.draw ? { painter: S.draw.painter, st: S.draw.st, secs: this.drawSecs(), emo: S.draw.emo || '' } : null,
@@ -1164,10 +1171,10 @@ const GM = {
   melody(_, stage) {
     const it = this.item, type = this.game.type;
     if (this.S.phase !== 'play' && this.S.phase !== 'reveal') return { error: 'Gerade nichts abzuspielen' };
-    // Lieder: Ausschnitt 1, 2 oder 3 (3, 5 oder 10 Sekunden, jedes Mal von vorn). Nach der Auflösung darf das ganze Stück laufen.
+    // Lieder: Ausschnitt 1, 2 oder 3 (3, 5 oder 10 Sekunden, bei Filmen 5, 10 oder 20, jedes Mal von vorn). Nach der Auflösung darf das ganze Stück laufen.
     if (staged(this.game, it) && this.S.phase === 'play') {
-      const k = Number.isInteger(Number(stage)) && stage !== null && stage !== undefined && stage !== '' ? Math.max(0, Math.min(MUSIC_STAGES.length - 1, Number(stage))) : Math.min(this.S.mstage || 0, MUSIC_STAGES.length - 1);
-      const len = MUSIC_STAGES[k], key = `${this.S.g}-${this.S.i}-${k}-${this.S.rev}`;
+      const ST = stagesOf(this.game, it), k = Number.isInteger(Number(stage)) && stage !== null && stage !== undefined && stage !== '' ? Math.max(0, Math.min(ST.length - 1, Number(stage))) : Math.min(this.S.mstage || 0, ST.length - 1);
+      const len = ST[k], key = `${this.S.g}-${this.S.i}-${k}-${this.S.rev}`;
       this.S.mstage = Math.max(this.S.mstage || 0, k + 1);
       this.S.musicUntil = this.now() + len * 1000 + 800;
       if (it.yt) { const start = Number(it.start) || 0; return { ok: true, media: { yt: it.yt, start, end: start + len, video: !!it.video, key } }; }
@@ -1529,4 +1536,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { TIP_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, topicsOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
+module.exports = { TIP_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, FILM_STAGES, MUSIC_PTS, itemKey, topicOf, topicsOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
