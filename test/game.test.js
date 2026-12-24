@@ -414,6 +414,45 @@ test('Eigene Fragen: werden geprüft und gespeichert, Lösungen bleiben geheim',
   assert.ok(g.act('gm', null, 'gameSave', { k: q, items: [{}] }).error, 'laufendes Spiel ist gesperrt');
 });
 
+test('Fragenkatalog: jedes Spiel mit Fragen bekommt passende Fragen, unveränderte behalten Set und Thema', () => {
+  const { g } = setup();
+  for (const lib of g.library) {
+    g.games[0] = { ...lib, id: lib.id + '-1a2b3c4d', items: lib.items.slice(0, 1) };
+    const r = g.act('gm', null, 'catalog', 0);
+    assert.ok(r.silent && r.groups[0].own, lib.id);
+    assert.equal(r.groups[0].id, lib.id);
+    assert.equal(r.groups[0].items.length, lib.type === 'quick' ? lib.items.reduce((a, it) => a + it.qs.length, 0) : lib.items.length);
+    // Alle Katalogfragen lassen sich speichern und kommen im Original zurück
+    for (let k = 0; k < lib.items.length; k += 20) {
+      const part = JSON.parse(JSON.stringify(lib.items.slice(k, k + 20)));
+      assert.ok(g.act('gm', null, 'gameSave', { k: 0, items: part.map(({ set, thema, ...x }) => x) }).ok, lib.id);
+      if (!['stop10', 'react', 'tap', 'shake', 'search'].includes(lib.type)) assert.deepEqual(g.games[0].items, part, lib.id);
+    }
+  }
+  const cipher = g.library.find(x => x.id === 'verschluesselt');
+  g.games[0] = { ...cipher, items: cipher.items.slice(0, 1) };
+  assert.deepEqual(g.act('gm', null, 'catalog', 0).groups.map(x => x.id), ['verschluesselt'], 'normale Buzzer-Fragen passen nicht zu Verschlüsselt');
+  assert.ok(g.act('gm', null, 'catalog', 999).error);
+  assert.ok(g.act('player', g.S.players[0].id, 'catalog', 0).error, 'Handys bekommen den Katalog nicht');
+});
+
+test('Von Hand ausgewählte Fragen bleiben beim Start und bei „Neue Show“', () => {
+  const { g } = setup();
+  g.act('gm', null, 'lineupLength', 'alles');
+  assert.ok(g.S.length);
+  const k = g.games.findIndex(x => x.id === 'emoji-filme'), f = g.games.findIndex(x => x.id === 'filmszenen');
+  const film = g.games[f].items.find(it => g.library.find(x => x.id === 'emoji-filme').items.some(y => topicOf({ type: 'act' }, y) === topicOf({ type: 'reveal' }, it)));
+  const lib = g.library.find(x => x.id === 'emoji-filme').items, same = film && lib.find(y => topicOf({ type: 'act' }, y) === topicOf({ type: 'reveal' }, film));
+  const items = [same || lib[0], ...lib.filter(x => x !== same).slice(1, 3)];
+  assert.ok(g.act('gm', null, 'gameSave', { k, items }).ok);
+  assert.equal(g.S.length, null);
+  const want = JSON.stringify(g.games[k].items);
+  start(g);
+  assert.equal(JSON.stringify(g.games[k].items), want);
+  g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(JSON.stringify(g.games[k].items), want);
+});
+
 test('Die 5 Leichten: offene Antworten, Zeichnen, Spielleiter schaltet weiter, Nachwerten', () => {
   const { g, a, b, clock } = setup();
   const k5 = g.games.findIndex(x => x.type === 'quick');
@@ -1541,43 +1580,4 @@ test('Gespeicherte Abläufe bekommen korrigierte Fragen, eigene Fragen bleiben',
   est.items = [alt, { ...alt, a: 24 }, { q: 'Wie alt ist Oma?', a: 81, unit: '' }];
   const it = new Game({ show, themes, state: S }).games.find(x => x.id === 'schaetzen').items;
   assert.equal(it[0].a, 25); assert.match(it[0].q, /bewohnten/); assert.equal(it[1].a, 24); assert.equal(it[2].a, 81);
-});
-
-test('Fragenkatalog: jedes Spiel mit Fragen bekommt passende Fragen, unveränderte behalten Set und Thema', () => {
-  const { g } = setup();
-  for (const lib of g.library) {
-    g.games[0] = { ...lib, id: lib.id + '-1a2b3c4d', items: lib.items.slice(0, 1) };
-    const r = g.act('gm', null, 'catalog', 0);
-    assert.ok(r.silent && r.groups[0].own, lib.id);
-    assert.equal(r.groups[0].id, lib.id);
-    assert.equal(r.groups[0].items.length, lib.type === 'quick' ? lib.items.reduce((a, it) => a + it.qs.length, 0) : lib.items.length);
-    // Alle Katalogfragen lassen sich speichern und kommen im Original zurück
-    for (let k = 0; k < lib.items.length; k += 20) {
-      const part = JSON.parse(JSON.stringify(lib.items.slice(k, k + 20)));
-      assert.ok(g.act('gm', null, 'gameSave', { k: 0, items: part.map(({ set, thema, ...x }) => x) }).ok, lib.id);
-      if (!['stop10', 'react', 'tap', 'shake', 'search'].includes(lib.type)) assert.deepEqual(g.games[0].items, part, lib.id);
-    }
-  }
-  const cipher = g.library.find(x => x.id === 'verschluesselt');
-  g.games[0] = { ...cipher, items: cipher.items.slice(0, 1) };
-  assert.deepEqual(g.act('gm', null, 'catalog', 0).groups.map(x => x.id), ['verschluesselt'], 'normale Buzzer-Fragen passen nicht zu Verschlüsselt');
-  assert.ok(g.act('gm', null, 'catalog', 999).error);
-  assert.ok(g.act('player', g.S.players[0].id, 'catalog', 0).error, 'Handys bekommen den Katalog nicht');
-});
-
-test('Von Hand ausgewählte Fragen bleiben beim Start und bei „Neue Show“', () => {
-  const { g } = setup();
-  g.act('gm', null, 'lineupLength', 'alles');
-  assert.ok(g.S.length);
-  const k = g.games.findIndex(x => x.id === 'emoji-filme'), f = g.games.findIndex(x => x.id === 'filmszenen');
-  const film = g.games[f].items.find(it => g.library.find(x => x.id === 'emoji-filme').items.some(y => topicOf({ type: 'act' }, y) === topicOf({ type: 'reveal' }, it)));
-  const lib = g.library.find(x => x.id === 'emoji-filme').items, same = film && lib.find(y => topicOf({ type: 'act' }, y) === topicOf({ type: 'reveal' }, film));
-  const items = [same || lib[0], ...lib.filter(x => x !== same).slice(1, 3)];
-  assert.ok(g.act('gm', null, 'gameSave', { k, items }).ok);
-  assert.equal(g.S.length, null);
-  const want = JSON.stringify(g.games[k].items);
-  start(g);
-  assert.equal(JSON.stringify(g.games[k].items), want);
-  g.act('gm', null, 'reset', { keepPlayers: true });
-  assert.equal(JSON.stringify(g.games[k].items), want);
 });
