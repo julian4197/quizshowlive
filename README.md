@@ -73,7 +73,7 @@ Lokal testen lässt sich die Cloudflare-Variante mit `npm run dev`. Die PIN steh
 | `mc` | Multiple Choice, alle antworten gleichzeitig |
 | `music` | Die Spieluhr auf dem Fernseher spielt eine Melodie, welches Lied ist es? |
 | `tf` | Wahr oder gelogen |
-| `buzz` | Buzzer-Frage, wer zuerst drückt, antwortet laut, der Spielleiter bewertet. Mit `hints` (Liste) kommen nach `q` alle 15 Sekunden weitere Hinweise, von schwer zu leicht, der Spielleiter kann den nächsten auch sofort zeigen |
+| `buzz` | Buzzer-Frage, wer zuerst drückt, antwortet laut, der Spielleiter bewertet. Mit `hints` (Liste) gibt der Spielleiter nach `q` weitere Hinweise einzeln frei, von schwer zu leicht |
 | `reveal` | Bilderrätsel: ein Bild deckt sich Stück für Stück auf (Kacheln oder Zoom), Buzzer pausiert |
 | `estimate` | Schätzfrage, wer näher dran ist, gewinnt |
 | `stop10` | Stopp bei 10: die Uhr verschwindet nach 3 Sekunden, wer stoppt am genauesten bei 10,00? |

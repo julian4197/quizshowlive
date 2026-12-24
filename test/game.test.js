@@ -1543,23 +1543,24 @@ test('Gespeicherte Abläufe bekommen korrigierte Fragen, eigene Fragen bleiben',
   assert.equal(it[0].a, 25); assert.match(it[0].q, /bewohnten/); assert.equal(it[1].a, 24); assert.equal(it[2].a, 81);
 });
 
-test('Wer bin ich?: Hinweise kommen nacheinander, per Zeit oder Knopf, und die Handys kennen sie nicht', () => {
+test('Wer bin ich?: Hinweise kommen nur vom Spielleiter, einer nach dem anderen, und die Handys kennen sie nicht', () => {
   const { g, a, b, clock } = setup();
   g.act('gm', null, 'lineupAdd', 'wer-bin-ich');
   const k = g.games.findIndex(x => x.id.startsWith('wer-bin-ich'));
   start(g); g.act('gm', null, 'jump', k); g.act('gm', null, 'play');
   const hints = g.item.hints;
   assert.ok(g.games[k].items.every(it => it.hints.length >= 3 && !/wer bin ich/i.test(it.q)));
-  const shown = () => { const v = g.view('tv'); return 1 + Math.floor((clock.now() - v.playStart - v.paused + v.hintSkip) / v.consts.HINT_MS); };
+  const shown = () => 1 + g.view('tv').hintN;
   const phone = JSON.stringify(g.view('player', a.id));
   for (const h of [g.item.q, ...hints]) assert.ok(!phone.includes(h), h);
   assert.ok(!JSON.stringify(g.view('tv').games[k]).includes(`"a":"${g.item.a}"`));
   assert.equal(shown(), 1);
   g.act('gm', null, 'hintNext', '1'); assert.equal(shown(), 2);
   g.act('gm', null, 'hintNext', '1'); assert.equal(shown(), 2, 'Doppeltipp überspringt nichts');
-  clock.add(15000); assert.equal(shown(), 3);
-  // Beim Buzzern steht die Zeit still
-  g.act('player', a.id, 'buzz'); clock.add(60000);
+  clock.add(60000); assert.equal(shown(), 2, 'von selbst kommt keiner');
+  assert.ok(g.act('player', a.id, 'hintNext').error, 'nur der Spielleiter');
+  g.act('gm', null, 'hintNext', '2'); assert.equal(shown(), 3);
+  g.act('player', a.id, 'buzz');
   assert.ok(g.act('gm', null, 'hintNext').error);
   g.act('gm', null, 'judge', false); assert.equal(shown(), 3);
   for (let n = 3; n <= hints.length; n++) g.act('gm', null, 'hintNext', String(n));

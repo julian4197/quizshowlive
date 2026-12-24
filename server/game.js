@@ -8,8 +8,8 @@ const BUZZ_TYPES = ['buzz', 'reveal', 'draw', 'act'];
 const REVEAL_MS = 24000;
 // Verschlüsselt: nach so vielen Millisekunden zeigt der Fernseher den Tipp
 const TIP_MS = 20000;
-// Buzzer-Fragen mit Hinweisen (Wer bin ich?): alle so viele Millisekunden kommt der nächste, von schwer zu leicht
-const HINT_MS = 15000, MAX_HINTS = 6;
+// Buzzer-Fragen mit Hinweisen (Wer bin ich?): höchstens so viele nach dem ersten
+const MAX_HINTS = 6;
 const TAP_MS = 10000;
 const QUICK_SECS = 20; // Standard-Zeit pro Frage bei den 5 Leichten (zum Eintippen)
 const MAX_SHAKES_PER_SEC = 12;
@@ -401,7 +401,7 @@ class Game {
     const t = this.now();
     // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
     const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
-    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, hintSkip: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t] });
+    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, hintN: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t] });
     // Tannenbaum suchen: alle suchen dieselbe Zahl, aber jedes Handy hat die Bäume anders verteilt (Abgucken bringt nichts)
     if (this.game && this.game.type === 'search' && this.S.phase === 'play') {
       const n = this.searchTrees(), used = this.S.searchUsed || (this.S.searchUsed = []);
@@ -825,8 +825,8 @@ class Game {
       itemWins: S.itemWins, playStart: S.playStart, pauseAt: S.pauseAt, paused: S.paused,
       taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil, fireAt: S.fireAt,
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
-      hintSkip: S.hintSkip || 0,
-      consts: { REVEAL_MS, TIP_MS, HINT_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
+      hintN: S.hintN || 0,
+      consts: { REVEAL_MS, TIP_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
       // Lieder: welcher Ausschnitt schon lief (0 = noch keiner) und wie lang die Ausschnitte sind
       mstage: S.mstage || 0, stages: this.game && staged(this.game, this.item) ? MUSIC_STAGES : null,
       search: S.search ? { target: S.search.target, n: S.search.n, gap: this.searchGap(), found: this.searchFound() } : null,
@@ -1095,16 +1095,16 @@ const GM = {
     if (S.buzz) return { error: 'Erst die Antwort werten' };
     S.draw = { painter: this.pickPainter(S.draw.painter), st: [], ...(type === 'act' ? { emo: '' } : {}) }; S.playStart = this.now(); S.paused = 0; S.pauseAt = null; S.locked = []; S.ans = {};
   },
-  // Wer bin ich?: nächsten Hinweis sofort zeigen, statt auf die Zeit zu warten
-  // n: wie viele beim Drücken zu sehen waren. Kam der Hinweis gerade von selbst, überspringt der Knopf keinen.
+  // Wer bin ich?: der Spielleiter gibt den nächsten Hinweis frei, von selbst kommt keiner
+  // n: wie viele beim Drücken zu sehen waren. Ein schneller Doppeltipp überspringt so keinen Hinweis.
   hintNext(_, n) {
     const S = this.S, hints = this.game.type === 'buzz' && this.item.hints;
     if (S.phase !== 'play' || !hints) return { error: 'Gerade keine Hinweise' };
     if (S.buzz) return { error: 'Erst die Antwort werten' };
-    const e = Math.max(0, this.elapsed() - (S.paused || 0)) + (S.hintSkip || 0), shown = 1 + Math.floor(e / HINT_MS);
+    const shown = 1 + (S.hintN || 0);
     if (Number(n) > 0 && Number(n) < shown) return { ok: true };
     if (shown > hints.length) return { error: 'Alle Hinweise sind schon da' };
-    S.hintSkip = (S.hintSkip || 0) + shown * HINT_MS - e;
+    S.hintN = shown;
   },
   whoShow() { return this.whoShow(); },
   bluffShow() { return this.bluffShow(); },
@@ -1529,4 +1529,4 @@ function cleanItems(type, items) {
   return out;
 }
 
-module.exports = { TIP_MS, HINT_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, topicsOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
+module.exports = { TIP_MS, trendRange, trendScore, Game, memSets, MAX_MYSETS, MUSIC_STAGES, MUSIC_PTS, itemKey, topicOf, topicsOf, estimateMin, BLUFF_MAX, MELODIES, ytId, secs, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, REVEAL_MS, TAP_MS, QUICK_SECS, BET_JAR, STAR_SECS, ACT_HOW, KRAMPUS, krampusKinds, cleanEmoji, melodyMs, cleanItems, matches };
