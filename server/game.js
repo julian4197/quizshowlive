@@ -46,6 +46,34 @@ const KRAMPUS = { mirror: 'Spiegelschrift', hop: 'Hüpfende Knöpfe' };
 const MIRROR_TYPES = ['mc', 'music', 'tf', 'estimate', 'sort', 'quick', 'who', 'bluff', 'bet', 'trend'];
 const HOP_TYPES = ['mc', 'music', 'tf', 'quick', 'who', 'bluff', 'bet'];
 const krampusKinds = type => !type || type === 'hunt' ? [] : [...(MIRROR_TYPES.includes(type) ? ['mirror'] : []), ...(HOP_TYPES.includes(type) ? ['hop'] : [])];
+// „Noch 10 Sekunden“: Spiele, bei denen der Spielleiter auf Nachzügler wartet und die Zeit begrenzen kann
+const COUNT_TYPES = ['mc', 'music', 'tf', 'estimate', 'sort', 'trend', 'quick', 'who', 'bluff', 'bet'];
+const COUNT_MS = 10000;
+// Rückgängig: diese Aktionen des Spielleiters lassen sich zurücknehmen, mit Name für den Knopf
+const UNDO = { go: 'Pause beenden', play: 'Spiel starten', skip: 'Spiel überspringen', jump: 'Springen', reveal: 'Auflösen', judge: 'Buzzer werten', next: 'Weiter', award: 'Weiter zum nächsten Spiel',
+  quickNext: 'Frage schließen', liveEval: 'Auswerten', huntFound: 'Baum gefunden', whoShow: 'Antwort zeigen', bluffShow: 'Antworten zeigen', timeUp: 'Zeit um' };
+const MAX_UNDO = 10;
+// Gehört nicht zum Spielverlauf und bleibt beim Zurücknehmen, wie es ist
+const UNDO_KEEP = ['players', 'games', 'theme', 'rev', 'undoRev'];
+/* Auszeichnungen im Finale. val: Wert aus S.stats (undefined oder 0 = nicht dabei), low: kleiner ist besser, min: ab diesem Wert.
+   Reihenfolge = Vorrang, wenn es mehr Auszeichnungen gibt, als auf den Fernseher passen. */
+const de = (n, d) => n.toFixed(d).replace('.', ',');
+const AWARDS = [
+  { key: 'mvp', title: 'Rundenmagnet', icon: 'star', val: s => s.won, min: 2, text: n => `in ${n} Runden gepunktet`, teamsOnly: true },
+  { key: 'buzz', title: 'Buzzer-Blitz', icon: 'buzz', val: s => s.buzz, text: n => `${n}-mal richtig gebuzzert` },
+  { key: 'fool', title: 'Flunker-Genie', icon: 'bluff', val: s => s.fooled, text: n => `${n} ${n === 1 ? 'Person' : 'Leute'} reingelegt` },
+  { key: 'art', title: 'Showtalent', icon: 'act', val: s => s.art, text: n => `${n} ${n === 1 ? 'Begriff' : 'Begriffe'} vorgemacht oder gemalt und erraten` },
+  { key: 'music', title: 'Goldenes Ohr', icon: 'music', val: s => s.music, text: n => `${n} ${n === 1 ? 'Punkt' : 'Punkte'} beim Musikraten` },
+  { key: 'react', title: 'Blitzreaktion', icon: 'react', val: s => s.react, low: true, text: n => `Reaktion in ${n} ms` },
+  { key: 'est', title: 'Schätz-Ass', icon: 'estimate', val: s => s.est, text: n => `${n}-mal am nächsten dran` },
+  { key: 'trend', title: 'Kurvenprofi', icon: 'trend', val: s => s.trend, min: 50, text: n => `${n} % Treffer bei einer Statistik` },
+  { key: 'know', title: 'Schlaues Köpfchen', icon: 'mc', val: s => s.know, min: 2, text: n => `${n} Fragen richtig` },
+  { key: 'film', title: 'Filmnase', icon: 'film', val: s => s.film, text: n => `${n} ${n === 1 ? 'Punkt' : 'Punkte'} bei den Filmszenen` },
+  { key: 'stop', title: 'Innere Uhr', icon: 'stop10', val: s => s.stop, low: true, text: n => `beim Stoppen nur ${de(n / 1000, 2)} s daneben` },
+  { key: 'tap', title: 'Turbo-Daumen', icon: 'tap', val: s => s.tap, text: n => `${n}-mal getippt in 10 Sekunden` },
+  { key: 'brave', title: 'Buzzer-Mut', icon: 'spark', val: s => s.brave, min: 2, text: n => `${n}-mal danebengebuzzert und trotzdem drangeblieben` }
+];
+const MAX_AWARDS = 6;
 const TAP_GRACE_MS = 800;
 // Nur ein Riegel gegen Schummeln per Skript: mit mehreren Fingern trommeln schafft man locker über 25 pro Sekunde,
 // deshalb großzügig (vorher 25, dann blieb die Wertung bei 252 stehen, obwohl auf dem Handy weitergezählt wurde)
@@ -178,7 +206,7 @@ function fresh(themeKey, mode) {
   return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
     taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [], draw: null, drawn: [], who: null, whoUsed: [],
-    bet: null, bluff: null, search: null, searchUsed: [], krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {}, qset: null, myset: null };
+    bet: null, bluff: null, search: null, searchUsed: [], krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {}, qset: null, myset: null, endAt: 0, stats: {}, awardsOn: false };
 }
 
 class Game {
@@ -186,6 +214,8 @@ class Game {
     this.show = show;
     this.sets = sets || memSets();
     this.themes = themes;
+    // Rückgängig: Stände vor den letzten Aktionen, nur im Arbeitsspeicher (nach einem Neustart leer)
+    this.undos = [];
     this.now = now || Date.now;
     const def = themes[show.theme] ? show.theme : Object.keys(themes)[0];
     this.S = state && state.players ? { ...fresh(def, show.mode), ...state } : fresh(def, show.mode);
@@ -423,13 +453,15 @@ class Game {
     else { const top = Math.max(...this.S.scores); [0, 1].forEach(t => { d[t] = wait(top - this.S.scores[t], t); }); }
     return d;
   }
+  // Kann der Spielleiter jetzt die letzten 10 Sekunden ansagen? Bei Liedern und Filmszenen erst, wenn der Ausschnitt lief.
+  canCount() { const S = this.S; return S.phase === 'play' && COUNT_TYPES.includes(this.game.type) && !(staged(this.game, this.item) && !S.mstage); }
   huntDelay(pid) { const H = this.S.hunt, p = this.player(pid); if (!H || !p) return 0; return (this.solo ? H.delays[pid] : H.delays[p.team]) || 0; }
 
   resetItem() {
     const t = this.now();
     // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
     const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
-    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, hintN: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t] });
+    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, hintN: 0, endAt: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t] });
     // Tannenbaum suchen: alle suchen dieselbe Zahl, aber jedes Handy hat die Bäume anders verteilt (Abgucken bringt nichts)
     if (this.game && this.game.type === 'search' && this.S.phase === 'play') {
       const n = this.searchTrees(), used = this.S.searchUsed || (this.S.searchUsed = []);
@@ -562,11 +594,65 @@ class Game {
     const fn = role === 'gm' ? GM[type] : PL[type];
     if (!fn) return { error: 'Unbekannte Aktion' };
     if (role === 'player' && !this.player(pid)) return { error: 'Unbekannter Spieler' };
+    const before = role === 'gm' && UNDO[type] ? this.snap() : null, stage = this.stageKey();
     const out = fn.call(this, pid, arg);
     if (out && out.error) return out;
+    if (before && before !== this.snap()) { this.undos.push({ type, at: this.now(), S: before }); if (this.undos.length > MAX_UNDO) this.undos.shift(); }
+    // Ging es durch ein Handy von selbst weiter (alle fertig), passt der gemerkte Stand nicht mehr dazu
+    else if (role === 'player' && stage !== this.stageKey()) this.undos.length = 0;
     this.S.rev++;
     return out || { ok: true };
   }
+
+  // ---------- Rückgängig ----------
+  snap() { return JSON.stringify(this.S, (k, v) => k && this.S[k] === v && UNDO_KEEP.includes(k) ? undefined : v); }
+  stageKey() { const S = this.S; return [S.phase, S.g, S.i, S.who && S.who.stage, S.bluff && S.bluff.stage].join('|'); }
+
+  // ---------- Auszeichnungen ----------
+  // Zählt nach jeder Runde mit, was jede Person geschafft hat (sign -1 nimmt es beim Nachwerten zurück)
+  tally(res, sign) {
+    const S = this.S, g = this.game, all = S.stats || (S.stats = {});
+    // Live-Spiele im Teammodus und die gemeinsame Plätzchendose sagen nichts über einzelne Personen
+    if (!this.solo && (g.type === 'live' || g.type === 'bet')) return;
+    for (const p of this.joined()) {
+      const r = res.players[p.id]; if (!r || r.watch) continue;
+      const st = all[p.id] || (all[p.id] = {}), v = S.ans[p.id];
+      const add = (k, n) => { if (n) st[k] = Math.max(0, (st[k] || 0) + sign * n); };
+      const best = (k, n, low) => { if (sign > 0 && Number.isFinite(n) && (st[k] === undefined || (low ? n < st[k] : n > st[k]))) st[k] = n; };
+      const painter = !!res.painter && res.painter === p.id;
+      if (r.ok) add('won', 1);
+      if (painter) { if (Object.values(S.ans).includes(true)) add('art', 1); continue; }
+      if (BUZZ_TYPES.includes(g.type)) { if (v === true) add('buzz', 1); else if (v === false) add('brave', 1); }
+      else if (g.type === 'music') add('music', res.award ? res.award[p.id] || 0 : r.ok ? 1 : 0);
+      else if (g.type === 'mc' && res.award) add('film', res.award[p.id] || 0);
+      else if (g.type === 'mc' || g.type === 'tf') add('know', r.ok ? 1 : 0);
+      else if (g.type === 'quick') add('know', (res.award || {})[p.id] || 0);
+      else if (g.type === 'bluff') add('fooled', (res.fooled || {})[p.id] || 0);
+      else if (g.type === 'estimate') add('est', r.ok ? 1 : 0);
+      else if (g.type === 'react') { if (v >= 0) best('react', v, true); }
+      else if (g.type === 'trend') best('trend', r.hit);
+      else if (g.type === 'stop10' && typeof v === 'number') best('stop', Math.abs(v - 10000), true);
+      else if (g.type === 'tap') best('tap', S.taps[p.id]);
+    }
+  }
+  statOk(a, st) { const v = st && a.val(st); return v !== undefined && (a.low ? true : v >= (a.min || 1)); }
+  // Wer bekommt was? Immer die Person mit dem besten Wert (bei Gleichstand bis zu drei zusammen).
+  // Zuerst Auszeichnungen für Leute, die noch keine haben, damit möglichst viele auf den Fernseher kommen.
+  awards() {
+    const stats = this.S.stats || {}, J = this.joined(), all = [];
+    for (const a of AWARDS) {
+      if (a.teamsOnly && this.solo) continue;
+      const list = J.filter(p => this.statOk(a, stats[p.id])); if (!list.length) continue;
+      const vals = list.map(p => a.val(stats[p.id])), top = a.low ? Math.min(...vals) : Math.max(...vals), who = list.filter((p, k) => vals[k] === top);
+      if (who.length <= 3) all.push({ key: a.key, title: a.title, icon: a.icon, who: who.map(p => p.id), text: a.text(top) });
+    }
+    const have = new Set(), picked = [], take = a => { picked.push(a); a.who.forEach(id => have.add(id)); };
+    for (const a of all) if (picked.length < MAX_AWARDS && a.who.some(id => !have.has(id))) take(a);
+    for (const a of all) if (picked.length < MAX_AWARDS && !picked.includes(a)) take(a);
+    return all.filter(a => picked.includes(a));
+  }
+  // Für das eigene Handy im Finale: was habe ich heute geschafft?
+  myStats(pid) { const st = (this.S.stats || {})[pid]; return AWARDS.filter(a => a.key !== 'brave' && this.statOk(a, st)).map(a => a.text(a.val(st))); }
 
   answer(pid, v) {
     if (this.S.phase !== 'play' || !ANSWER_TYPES.includes(this.game.type)) return { error: 'Gerade keine Antwort möglich' };
@@ -579,8 +665,9 @@ class Game {
     if (this.S.phase !== 'play') return { error: 'Nichts aufzulösen' };
     const S = this.S;
     if (S.pauseAt) { S.paused += this.now() - S.pauseAt; S.pauseAt = null; }
-    S.buzz = null;
+    S.buzz = null; S.endAt = 0;
     S.res = this.evaluate();
+    this.tally(S.res, 1);
     this.markSeen();
     // Plätzchen setzen: nur was auf der richtigen Antwort lag, bleibt in der Dose
     if (S.res.bet && S.bet) for (const [k, r] of Object.entries(S.res.bet)) S.bet.jar[k] = r.kept;
@@ -618,7 +705,7 @@ class Game {
     const ids = Object.keys(Wh.texts).filter(id => this.player(id)); if (!ids.length) return { error: 'Noch hat niemand geschrieben' };
     const used = S.whoUsed || (S.whoUsed = []), fresh = ids.filter(id => !used.includes(id)), pool = fresh.length ? fresh : ids;
     Wh.author = pool[crypto.randomInt(pool.length)]; used.push(Wh.author);
-    Wh.stage = 'guess'; S.ans = {}; S.playStart = this.now();
+    Wh.stage = 'guess'; S.endAt = 0; S.ans = {}; S.playStart = this.now();
   }
 
   // Weihnachtsflunkern: Wahrheit und erfundene Antworten gemischt zeigen. Gleiche Flunkereien werden zusammengelegt.
@@ -644,7 +731,7 @@ class Game {
       }
       list = [opts[0], ...pick]; Bl.hidden = fakes.filter(o => !pick.includes(o)).reduce((a, o) => a.concat(o.by), []); }
     list.forEach(o => o.by.forEach(id => { const used = S.bluffShown || (S.bluffShown = []); if (!used.includes(id)) used.push(id); }));
-    Bl.opts = shuffle(list); Bl.stage = 'vote'; S.ans = {}; S.playStart = this.now();
+    Bl.opts = shuffle(list); Bl.stage = 'vote'; S.endAt = 0; S.ans = {}; S.playStart = this.now();
   }
 
   evaluate() {
@@ -696,7 +783,7 @@ class Game {
         bits.push(v === undefined ? 'nicht getippt' : o && o.truth ? 'Wahrheit erkannt' : 'reingefallen' + (o && o.by.length ? ' auf ' + o.by.map(id => (this.player(id) || {}).name || '?').join(' und ') : ''));
         if (fooled[p.id]) bits.push(`${fooled[p.id]} reingelegt`);
         return bits.join(' · ') + (pts[p.id] ? ` (+${pts[p.id]})` : ''); };
-      res.pts = pts;
+      res.pts = pts; res.fooled = fooled;
       if (this.solo) { const best = Math.max(0, ...PLs.map(p => pts[p.id] || 0)); PLs.forEach(p => mark(p, best > 0 && pts[p.id] === best, txt(p))); }
       else PLs.forEach(p => { res.players[p.id] = { ok: pts[p.id] > 0, text: txt(p) }; res.inc[p.team] += pts[p.id] || 0; });
     } else if (g.type === 'who') {
@@ -854,6 +941,8 @@ class Game {
       taps: S.taps, res: S.res, gameWinners: S.gameWinners, musicUntil: S.musicUntil, fireAt: S.fireAt,
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
       hintN: S.hintN || 0,
+      endAt: S.endAt || 0, undoRev: S.undoRev || 0,
+      awards: S.phase === 'final' && S.awardsOn ? this.awards() : null,
       consts: { REVEAL_MS, TIP_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
       // Lieder: welcher Ausschnitt schon lief (0 = noch keiner) und wie lang die Ausschnitte sind
       mstage: S.mstage || 0, stages: stagesOf(this.game, this.item),
@@ -888,6 +977,8 @@ class Game {
       const mine = S.myset && this.mySet(S.myset);
       v.myset = mine ? { id: mine.id, name: mine.name, dirty: JSON.stringify(mine.games) !== JSON.stringify(this.games) } : null; v.qmodes = this.modes.map(m => ({ key: m.key, label: m.label || m.key, hint: m.hint || '', theme: m.theme || null })); v.estimate = S.phase === 'final' ? 0 : estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
       v.ans = S.ans;
+      const u = this.undos[this.undos.length - 1]; v.undo = u ? { n: this.undos.length, label: UNDO[u.type] } : null;
+      v.canCount = this.canCount(); v.awardsN = S.phase === 'final' ? this.awards().length : 0;
       v.live = S.live;
       if (S.hunt) v.hunt.code = this.huntCode(S.hunt.target);
       if (S.draw) { v.draw.word = this.item.a; if (this.item.b) v.draw.word2 = this.item.b; }
@@ -899,7 +990,7 @@ class Game {
     } else {
       v.games = this.games.map((g, k) => this.publicGame(g, k, role));
       if (S.phase === 'reveal' || S.phase === 'result' || S.phase === 'final') v.games[S.g] = { ...v.games[S.g], items: this.games[S.g].items.map(it => { const c = { ...it }; if (role === 'player') delete c.img; if (this.games[S.g].type === 'trend') Object.assign(c, trendRange(it)); return c; }) };
-      if (role === 'player') { v.me = pid; v.myAns = S.ans[pid];
+      if (role === 'player') { v.me = pid; v.myAns = S.ans[pid]; if (S.phase === 'final') v.myStats = this.myStats(pid);
         // Nur der Maler sieht den Begriff, nur der Autor weiß, dass es seine Antwort ist
         if (S.draw && S.draw.painter === pid && S.phase === 'play') { v.draw.word = this.item.a; if (this.item.b) v.draw.word2 = this.item.b; }
         // Tannenbaum suchen: nur die eigenen, schon gedrehten Bäume (für ein Handy, das neu lädt)
@@ -1135,6 +1226,38 @@ const GM = {
     S.hintN = shown;
   },
   whoShow() { return this.whoShow(); },
+  // „Noch 10 Sekunden“: Countdown auf Fernseher und Handys. Danach geht es von selbst weiter (timeUp, ausgelöst vom Server).
+  countdown() {
+    if (this.S.endAt) { this.S.endAt = 0; return; }
+    if (!this.canCount()) return { error: 'Hier gibt es keinen Countdown' };
+    this.S.endAt = this.now() + COUNT_MS;
+  },
+  timeUp(_, at) {
+    const S = this.S; if (!S.endAt || Number(at) !== S.endAt) return { error: 'Kein Countdown' };
+    if (this.now() < S.endAt) return { error: 'Die Zeit läuft noch' };
+    S.endAt = 0; if (S.phase !== 'play') return;
+    if (this.game.type === 'quick') return GM.quickNext.call(this, null, S.qk || 0);
+    // Hat noch niemand geschrieben, gibt es nichts zu zeigen: die Runde wartet weiter
+    if (S.who && S.who.stage === 'write') { this.whoShow(); return; }
+    if (S.bluff && S.bluff.stage === 'write') { this.bluffShow(); return; }
+    return this.reveal();
+  },
+  // Letzte Aktion zurücknehmen. n: wie viele Schritte beim Drücken gemerkt waren, ein Doppeltipp geht so nicht zwei zurück.
+  undo(_, n) {
+    if (Number(n) > 0 && Number(n) !== this.undos.length) return { ok: true };
+    const u = this.undos.pop(); if (!u) return { error: 'Es gibt nichts zurückzunehmen' };
+    const keep = {}; for (const k of UNDO_KEEP) if (k in this.S) keep[k] = this.S[k];
+    const S = this.S = { ...JSON.parse(u.S), ...keep, endAt: 0 };
+    // Die Uhr der Runde läuft dort weiter, wo sie stand
+    if (S.phase === 'play') { const d = this.now() - u.at; S.playStart += d; if (S.pauseAt) S.pauseAt += d; if (S.fireAt) S.fireAt += d; S.qStarts = (S.qStarts || []).map(x => x + d); }
+    S.musicUntil = 0; S.undoRev = S.rev + 1;
+  },
+  // Finale: Auszeichnungen auf dem Fernseher zeigen oder wieder ausblenden
+  awardsToggle() {
+    if (this.S.phase !== 'final') return { error: 'Erst im Finale' };
+    if (!this.S.awardsOn && !this.awards().length) return { error: 'Diesmal gibt es keine Auszeichnungen' };
+    this.S.awardsOn = !this.S.awardsOn;
+  },
   bluffShow() { return this.bluffShow(); },
   // Krampus-Joker zurücknehmen (aus Versehen gedrückt). Der Block hat ihn dann wieder frei.
   krampusClear() {
@@ -1165,7 +1288,7 @@ const GM = {
     if (k !== undefined && k !== null && k !== '' && Number(k) !== (S.qk || 0)) return { ok: true };
     const n = (this.item.qs || []).length;
     if ((S.qk || 0) >= n - 1) return this.reveal();
-    S.qk = (S.qk || 0) + 1; (S.qStarts || (S.qStarts = [S.playStart])).push(this.now());
+    S.endAt = 0; S.qk = (S.qk || 0) + 1; (S.qStarts || (S.qStarts = [S.playStart])).push(this.now());
   },
   // Showlänge wählen: baut den Ablauf neu (eigene Änderungen am Ablauf gehen dabei verloren)
   lineupLength(_, key) {
@@ -1238,10 +1361,10 @@ const GM = {
     if (!this.player(pid) || !(S.ans[pid] || {})[k]) return { error: 'Keine Antwort' };
     (S.qfix || (S.qfix = {}))[pid + ':' + k] = !!(arg.ok === true || arg.ok === '1' || arg.ok === 1);
     const old = S.res;
-    this.applyRound(old, -1);
+    this.applyRound(old, -1); this.tally(old, -1);
     S.itemWins[0] -= old.inc[0]; S.itemWins[1] -= old.inc[1];
     this.countWins(old, -1);
-    S.res = this.evaluate();
+    S.res = this.evaluate(); this.tally(S.res, 1);
     S.itemWins[0] += S.res.inc[0]; S.itemWins[1] += S.res.inc[1];
     this.countWins(S.res, 1);
     this.applyRound(S.res, 1);
@@ -1266,8 +1389,11 @@ const GM = {
   skip() { return this.award(null); },
   fix(_, arg) {
     const { t, d, pid } = arg || {};
-    if (pid) { if (!this.player(pid)) return { error: 'Unbekannter Spieler' }; this.S.pscores[pid] = Math.max(0, (this.S.pscores[pid] || 0) + (Number(d) || 0)); return; }
-    if (t !== 0 && t !== 1) return { error: 'Team fehlt' }; this.S.scores[t] = Math.max(0, this.S.scores[t] + (Number(d) || 0));
+    if (pid ? !this.player(pid) : t !== 0 && t !== 1) return { error: pid ? 'Unbekannter Spieler' : 'Team fehlt' };
+    const put = S => { const o = pid ? S.pscores : S.scores, k = pid || t; o[k] = Math.max(0, (o[k] || 0) + (Number(d) || 0)); };
+    put(this.S);
+    // Die Korrektur gilt auch, wenn danach etwas zurückgenommen wird
+    this.undos.forEach(u => { const S = JSON.parse(u.S); put(S); u.S = JSON.stringify(S); });
   },
   mode(_, m) {
     if (this.S.phase !== 'lobby') return { error: 'Der Modus lässt sich nur vor dem Start ändern' };
@@ -1278,8 +1404,8 @@ const GM = {
   swapTeam(_, pid) { const p = this.player(pid); if (!p) return { error: 'Unbekannter Spieler' }; p.team = 1 - p.team; },
   kick(_, pid) {
     const S = this.S, k = S.players.findIndex(p => p.id === pid); if (k < 0) return { error: 'Unbekannter Spieler' };
-    S.players.splice(k, 1);
-    for (const o of [S.ans, S.ansAt, S.taps, S.pscores, S.pwins]) if (o) delete o[pid];
+    S.players.splice(k, 1); this.undos.length = 0;
+    for (const o of [S.ans, S.ansAt, S.taps, S.pscores, S.pwins, S.stats]) if (o) delete o[pid];
     if (S.phase === 'play') {
       // Mitten in der Runde: alles lösen, was an dieser Person hängt, damit die Show nicht stehen bleibt
       S.locked = S.locked.filter(id => id !== pid);
@@ -1299,7 +1425,7 @@ const GM = {
     return { ok: true, kickedMany: gone };
   },
   reset(_, arg) {
-    const keep = arg && arg.keepPlayers;
+    const keep = arg && arg.keepPlayers; this.undos.length = 0;
     const players = keep ? this.S.players : [];
     const rev = this.S.rev;
     // Ablauf, Baum-Codes, Showtitel der letzten Gewinner und der Krampus-Schalter bleiben
@@ -1424,6 +1550,7 @@ const GM = {
     const clean = cleanItems(g.type, arg.items);
     if (clean.error) return clean;
     const items = this.restored(g, clean);
+    this.undos.length = 0;
     const title = str(arg.title, 40) || g.title, rules = str(arg.rules, 240) || g.rules;
     this.games[k] = { ...g, title, rules, items };
     // Von Hand geänderter Ablauf: „Neue Show“ mischt ihn nicht neu, und beim Start wird hier nichts ausgetauscht

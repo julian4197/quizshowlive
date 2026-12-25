@@ -5,10 +5,17 @@ const { MELODIES } = require('./game');
 
 function createHub({ game, pin, joinUrl, save }) {
   const conns = new Set();
-  let timer = null;
+  let timer = null, endTimer = null, armed = 0;
 
   const send = (c, e, d) => { try { c.send(JSON.stringify({ e, d })); } catch {} };
+  // „Noch 10 Sekunden“: ist die Zeit um, schaltet der Server weiter. Kurze Gnadenfrist für Antworten, die gerade unterwegs sind.
+  function arm() {
+    const at = game.S.endAt || 0; if (at === armed) return;
+    clearTimeout(endTimer); armed = at; if (!at) return;
+    endTimer = setTimeout(() => { armed = 0; game.act('gm', null, 'timeUp', at); broadcast(); }, Math.max(0, at - game.now()) + 900);
+  }
   function flush() {
+    arm();
     if (save) save(game.S);
     let tv = null, gm = null;
     for (const c of conns) {

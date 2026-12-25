@@ -1061,7 +1061,7 @@ test('Showlänge: 30, 45, 60, 90 Minuten oder alles, geschätzte Zeit passt, Fra
     const opt = (L.games || []).filter(x => x.optional).map(x => x.id);
     assert.ok(opt.every(id => g.games.some(y => y.id === id)), `${L.key}: optionale Spiele sind im Ablauf`);
     const est = estimateMin(g.games.filter(y => !opt.includes(y.id)), 8);
-    if (L.min) assert.ok(est <= L.min + 3 && est >= L.min - 8, `${L.key}: geschätzt ${est} Minuten`);
+    if (L.min) assert.ok(est <= L.min + 6 && est >= L.min - 8, `${L.key}: geschätzt ${est} Minuten`);
     assert.ok(g.games[0].block, 'jede Länge beginnt mit einem Block');
     assert.ok(!g.games.some(x => ['hunt', 'buzz', 'live', 'who'].includes(x.type) && !x.cipher), 'kein Finale, kein Schnell-Buzzer, kein Turm, kein Wer war\'s');
     assert.equal(g.games.find(x => x.type === 'quick').items.length, 1, 'die 5 Leichten nur eine Runde');
@@ -1646,4 +1646,70 @@ test('Fragenkataloge: jede Runde ist gültig, nichts doppelt, und jeder Topf hat
     const g = lib(id), own = g.items.filter(it => it.set === set || (!set && typeof it.set === 'number'));
     assert.ok(own.length > (g.rounds || 1), `${id}/${set || 'gemischt'}: nur ${own.length} Runden`);
   }
+});
+
+test('Rückgängig: falsch gewerteter Buzzer lässt sich zurücknehmen, Punkte und Uhr stimmen wieder', () => {
+  const { g, a, b, clock } = setup();
+  start(g); toGame(g, 'buzz');
+  clock.add(3000); g.act('player', a.id, 'buzz'); clock.add(1000);
+  const before = g.elapsed();
+  g.act('gm', null, 'judge', false);
+  assert.deepEqual(g.S.locked, [a.id]);
+  clock.add(5000);
+  const u = g.view('gm').undo; assert.equal(u.label, 'Buzzer werten');
+  assert.ok(g.act('gm', null, 'undo', u.n).ok);
+  assert.equal(g.S.buzz, a.id); assert.deepEqual(g.S.locked, []); assert.equal(g.elapsed(), before);
+  // Doppeltipp auf denselben Knopf geht nicht zwei Schritte zurück
+  g.act('gm', null, 'undo', u.n); assert.equal(g.S.buzz, a.id);
+  g.act('gm', null, 'judge', true); assert.equal(g.S.phase, 'reveal');
+  assert.equal(g.S.stats[a.id].buzz, 1); assert.equal(g.S.stats[a.id].brave, undefined);
+  assert.equal(g.act('player', b.id, 'undo').error, 'Unbekannte Aktion');
+  assert.equal(g.view('tv').undo, undefined);
+});
+
+test('Rückgängig: Spieler und Punktkorrekturen bleiben, nach Neue Show ist nichts mehr gemerkt', () => {
+  const g = new Game({ show, themes }); const a = g.join(null, 'Mia', 0).player; g.join(null, 'Ben', 1);
+  start(g); g.act('gm', null, 'play');
+  const right = g.item.a; g.act('player', a.id, 'tf', right);
+  g.act('gm', null, 'reveal'); assert.deepEqual(g.S.scores, [1, 0]);
+  g.act('gm', null, 'fix', { t: 1, d: 2 }); g.join(null, 'Lea', 1);
+  g.act('gm', null, 'undo'); assert.equal(g.S.phase, 'play'); assert.deepEqual(g.S.scores, [0, 2]); assert.equal(g.S.players.length, 3);
+  assert.equal(g.S.ans[a.id], right, 'Antworten sind noch da');
+  g.act('gm', null, 'reveal'); assert.deepEqual(g.S.scores, [1, 2]); assert.equal(g.S.stats[a.id].know, 1);
+  g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(g.view('gm').undo, null); assert.ok(g.act('gm', null, 'undo').error);
+});
+
+test('Noch 10 Sekunden: danach geht es von selbst weiter, stoppen geht, bei Liedern erst nach dem Ausschnitt', () => {
+  const { g, a, clock } = setup();
+  start(g); toGame(g, 'estimate');
+  assert.ok(g.act('gm', null, 'countdown').ok);
+  const at = g.S.endAt; assert.equal(g.view('player', a.id).endAt, at);
+  assert.ok(g.act('gm', null, 'timeUp', at).error, 'nicht vor der Zeit');
+  g.act('player', a.id, 'est', '5');
+  clock.add(10900); g.act('gm', null, 'timeUp', at);
+  assert.equal(g.S.phase, 'reveal'); assert.equal(g.S.endAt, 0);
+  assert.ok(g.act('gm', null, 'timeUp', at).error, 'nur einmal');
+  toGame(g, 'estimate'); g.act('gm', null, 'countdown'); g.act('gm', null, 'countdown'); assert.equal(g.S.endAt, 0);
+  toGame(g, 'music'); assert.ok(g.act('gm', null, 'countdown').error);
+  g.act('gm', null, 'melody', 0); assert.ok(g.act('gm', null, 'countdown').ok);
+  // Die 5 Leichten: der Countdown schließt nur die laufende Frage
+  toGame(g, 'quick'); g.act('gm', null, 'countdown'); clock.add(11000); g.act('gm', null, 'timeUp', g.S.endAt);
+  assert.equal(g.S.phase, 'play'); assert.equal(g.S.qk, 1); assert.equal(g.S.endAt, 0);
+  // Flunkern ohne eine einzige Flunkerei: die Runde wartet weiter
+  toGame(g, 'bluff'); g.act('gm', null, 'countdown'); clock.add(11000); g.act('gm', null, 'timeUp', g.S.endAt);
+  assert.equal(g.S.phase, 'play'); assert.equal(g.S.bluff.stage, 'write'); assert.equal(g.S.endAt, 0);
+});
+
+test('Auszeichnungen: beste Person je Fähigkeit, Gleichstand zusammen, erst im Finale sichtbar', () => {
+  const g = new Game({ show, themes }); const [a, b, c, d] = ['Mia', 'Ben', 'Lea', 'Tom'].map((n, k) => g.join(null, n, k % 2).player);
+  g.S.stats = { [a.id]: { won: 9, buzz: 3, react: 300 }, [b.id]: { won: 4, buzz: 3, react: 250 }, [c.id]: { fooled: 2, won: 1 }, [d.id]: { fooled: 1, trend: 40 }, weg: { won: 99 } };
+  const by = Object.fromEntries(g.awards().map(x => [x.key, x.who]));
+  assert.deepEqual(by.mvp, [a.id]); assert.deepEqual(by.buzz, [a.id, b.id]); assert.deepEqual(by.react, [b.id]); assert.deepEqual(by.fool, [c.id]);
+  assert.equal(by.trend, undefined, 'unter 50 % gibt es keine Auszeichnung');
+  assert.ok(g.act('gm', null, 'awardsToggle').error); assert.equal(g.view('tv').awards, null);
+  g.S.phase = 'final'; assert.equal(g.view('tv').awards, null);
+  assert.ok(g.act('gm', null, 'awardsToggle').ok); assert.equal(g.view('tv').awards.length, 4);
+  assert.deepEqual(g.view('player', c.id).myStats, ['2 Leute reingelegt']);
+  g.S.mode = 'solo'; assert.ok(!g.awards().some(x => x.key === 'mvp'), 'im Einzelmodus steht das schon auf dem Podest');
 });

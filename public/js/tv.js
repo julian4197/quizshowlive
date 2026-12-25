@@ -75,13 +75,15 @@
   /* ---------- Der Stern wandert: Führungswechsel als Einblendung ----------
      Liegt jemand Neues vorne, fliegt der Stern hinüber: kurze Einblendung, Ton und Konfetti in der Farbe der neuen Spitze. */
   const stealEl = document.createElement('div'); stealEl.className = 'steal'; stealEl.setAttribute('role', 'status'); box.appendChild(stealEl);
-  let lastLead, stealT = 0, stealIn = 0, lastKr = '';
+  let lastUndo = 0, lastLead, stealT = 0, stealIn = 0, lastKr = '';
   const STEAL_MS = 3000; // wie die Animation stealfade in app.css
   function starCheck(v) {
     // Geht es schon weiter, liegt nichts mehr über der nächsten Frage
     if (['intro', 'play', 'lobby'].includes(v.phase)) { clearTimeout(stealIn); stealEl.classList.remove('on'); }
     if (v.phase === 'lobby') { lastLead = null; return; }
     const L = SQV.ctx(v).standing().lead, key = L ? (L.id || 't' + L.team) : null;
+    // Der Spielleiter hat etwas zurückgenommen: kein „Stern geklaut!“ für eine Führung, die nur korrigiert wurde
+    if (v.undoRev && v.undoRev !== lastUndo) { lastUndo = v.undoRev; clearTimeout(stealIn); stealEl.classList.remove('on'); lastLead = key; return; }
     if (lastLead === undefined) { lastLead = key; return; } // erster Stand nach dem Laden: keine Einblendung
     if (key && key !== lastLead) {
       const stolen = lastLead !== null;
@@ -117,13 +119,17 @@
         if (c === 'buzz') SFX.buzz();
         else if (c === 'reveal') SFX.reveal();
         else if (c === 'intro') SFX.start();
+        else if (c === 'awards') { SFX.win(); const t = V.themes[V.theme]; fx.celebrate([t.teamA, t.teamB, t.accent]); }
         else if (c === 'final') { SFX.win(); const t = V.themes[V.theme], w = V.scores[0] === V.scores[1] ? null : (V.scores[0] > V.scores[1] ? 0 : 1); fx.celebrate(w === null ? [t.teamA, t.teamB, t.accent] : [w ? t.teamB : t.teamA, t.accent, t.text]); }
       }
     },
     melody(m) { playMelody(m); },
     media(m) { if (m.audio) playAudio(m); else playMedia(m); }
   });
-  setInterval(() => { if (V && V.phase === 'play') render(); }, 50);
+  // Countdown: ein Tick pro Sekunde, ein Ton am Ende
+  let lastTick = null;
+  function tick() { const n = SQV.ctx(V).countdown(); if (n === lastTick) return; lastTick = n; if (n === 0) SFX.buzz(); else if (n) SFX.tick(); }
+  setInterval(() => { if (V && V.phase === 'play') { render(); tick(); } }, 50);
 
   // Ton freischalten und Vollbild
   const soundBtn = document.getElementById('soundBtn'), fsBtn = document.getElementById('fsBtn'), unlock = document.getElementById('unlock');

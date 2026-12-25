@@ -83,6 +83,12 @@ Lokal testen lässt sich die Cloudflare-Variante mit `npm run dev`. Die PIN steh
 
 Jede gewonnene Runde bringt sofort 1 Punkt (`"scoring": "round"` in der Show). Wer am Ende die meisten Punkte hat, gewinnt. Mit `"scoring": "position"` gilt die frühere Wertung: Spiel n bringt n Punkte, der Spielleiter vergibt sie am Spielende. Der Spielleiter kann jederzeit korrigieren, Spiele überspringen oder zu einem Spiel springen.
 
+### Hilfen für den Spielleiter
+
+- **Rückgängig** nimmt die letzte Aktion zurück (falsch gewerteter Buzzer, zu früh aufgelöst, aus Versehen weitergeklickt), bis zu zehn Schritte. Punkte, Antworten und die Uhr stehen danach wieder wie vorher.
+- **Noch 10 Sekunden ansagen** startet einen Countdown auf Fernseher und Handys, wenn alle auf Nachzügler warten. Danach geht es von selbst weiter, was auf den Handys schon eingetippt ist, wird mitgenommen.
+- **Auszeichnungen zeigen** (im Finale) ehrt einzelne Leute, zum Beispiel Buzzer-Blitz, Flunker-Genie oder Blitzreaktion. Jedes Handy zeigt außerdem, was die Person heute geschafft hat. Die Liste steht in `server/game.js` unter `AWARDS`.
+
 ## Eigene Inhalte
 
 Inhalte und Aussehen sind reine Daten, dafür muss kein Code angepasst werden.
