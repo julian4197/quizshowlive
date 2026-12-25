@@ -6,7 +6,7 @@
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
   let V = null;
   // motion: 'ask' (iPhone fragt erst), 'ok', 'off' (kein Sensor), '' (noch unbekannt)
-  const L = { name: store.get('sq-name') || '', team: null, sort: [], sortKey: '', taps: 0, tapKey: '', sentTaps: 0, error: '', quick: {}, motion: '', emo: '' };
+  const L = { name: store.get('sq-name') || '', team: null, sort: [], sortKey: '', taps: 0, tapKey: '', sentTaps: 0, error: '', quick: {}, motion: '', emo: '', pen: { c: 0, w: 0 } };
   const needsAsk = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
   L.motion = typeof DeviceMotionEvent === 'undefined' ? 'off' : needsAsk ? 'ask' : '';
   // Probelauf an einem Gerät: /play?test=2 ist ein eigener Spieler (eigener Speicherplatz), so lassen sich mehrere Handys in Tabs simulieren
@@ -22,7 +22,7 @@
     const k = itemKey();
     const it = (V.games[V.g].items || [])[V.i] || {};
     if (L.sortKey !== k) { L.sortKey = k; L.sort = (it.start || []).slice(); }
-    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; L.emo = ''; L.foundAt = 0; L.trend = it.x && it.show ? Array(it.x.length - it.show).fill(null) : []; }
+    if (L.tapKey !== k) { L.tapKey = k; L.taps = 0; L.sentTaps = 0; L.quick = {}; L.emo = ''; L.pen = { c: 0, w: 0 }; L.foundAt = 0; L.trend = it.x && it.show ? Array(it.x.length - it.show).fill(null) : []; }
     if (setHTML(app, SQV.phoneHTML(V, L))) SQ.fitWords(app, '.ph-title');
     // Vormach-Runde: Emoji-Entwurf bleibt erhalten, auch wenn die Ansicht neu aufgebaut wird
     const ei = document.getElementById('emo'); if (ei && ei.value !== L.emo && document.activeElement !== ei) ei.value = L.emo;
@@ -134,7 +134,9 @@
       L.error = ''; haptic(30); const r = await send('hunt', v); if (r && r.error) { const k = document.getElementById('hc'); if (k) { k.value = ''; k.focus(); } } },
     react() { const ms = Math.round(now() - V.fireAt); haptic(ms < 0 ? 200 : 40); send('react', ms); },
     motion() { askMotion(); },
-    drawClear() { pad.strokes = []; paintPad(); if (isPainter()) { pad.dirty = false; act('strokes', []); } },
+    penColor(arg) { L.pen.c = Number(arg); haptic(8); render(); },
+    penWidth(arg) { L.pen.w = Number(arg); haptic(8); render(); },
+    drawClear() { pad.strokes = []; L.error = ''; paintPad(); if (isPainter()) { pad.dirty = false; act('strokes', []); } },
     async whoWrite() { const el = document.getElementById('wa'), v = el ? el.value.trim() : '';
       if (!v) { L.error = 'Bitte etwas schreiben.'; render(); return; } L.error = ''; haptic(20); send('whoWrite', v); },
     whoPick(arg) { haptic(20); send('whoPick', arg); },
@@ -163,13 +165,15 @@
         d[j] = b >= d.length ? val(a) : val(a) + (d[b] - val(a)) * (j - a) / (b - a); }
       L.error = ''; haptic(20); send('trend', d); },
     async drawSend(arg) { const k = Number(arg);
-      if (!pad.strokes.some(x => x.length >= 4)) { L.error = 'Erst etwas malen.'; render(); return; }
+      if (!painted()) { L.error = 'Erst etwas malen.'; render(); return; }
       if (L.quick[k] !== undefined) return; L.quick[k] = 'draw'; L.error = ''; haptic(20); render();
-      const r = await send('quick', { k, v: pad.strokes }); if (r && r.error && r.error !== 'Schon geantwortet') { delete L.quick[k]; render(); } }
+      const r = await send('quick', { k, v: pad.strokes.slice(-300) }); if (r && r.error && r.error !== 'Schon geantwortet') { delete L.quick[k]; render(); } }
   };
 
   /* ---------- Zeichnen: Striche im Raster 0 bis 200, Canvas zeigt sie dreifach so groß ---------- */
   const pad = { key: '', strokes: [], cur: null, dirty: false };
+  // Radieren allein ist noch kein Bild
+  const painted = () => pad.strokes.some(s => s.c !== SQV.PEN.paper && (s.p || s).length >= 4);
   const isPainter = () => V && V.phase === 'play' && V.draw && V.draw.painter === V.me && V.games[V.g].type === 'draw';
   function paintPad() {
     const cv = document.getElementById('drawpad'); if (!cv) return;
@@ -178,14 +182,27 @@
     if (pad.key !== k) { pad.key = k; pad.strokes = isPainter() ? JSON.parse(JSON.stringify(V.draw.st || [])) : []; }
     const g = cv.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0);
     g.fillStyle = '#FFFDF8'; g.fillRect(0, 0, 200, 200);
-    g.strokeStyle = '#1B1410'; g.lineWidth = 2.4; g.lineCap = 'round'; g.lineJoin = 'round';
-    for (const s of pad.strokes) { g.beginPath(); g.moveTo(s[0], s[1]); for (let i = 2; i < s.length; i += 2) g.lineTo(s[i], s[i + 1]); if (s.length === 2) g.lineTo(s[0] + .1, s[1]); g.stroke(); }
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const x of pad.strokes) { const o = SQV.penOf(x), s = o.p; g.strokeStyle = o.col; g.lineWidth = o.w; g.beginPath(); g.moveTo(s[0], s[1]); for (let i = 2; i < s.length; i += 2) g.lineTo(s[i], s[i + 1]); if (s.length === 2) g.lineTo(s[0] + .1, s[1]); g.stroke(); }
   }
+  // Ausmalen braucht viele Punkte, der Server nimmt höchstens 12000 Zahlen je Bild: Punkte auf (fast) gerader Linie fallen nach dem Strich weg
+  function thin(p) {
+    const keep = p.slice(0, 2); let a = 0;
+    // Passt die gerade Strecke von a nach b zu allen Punkten dazwischen?
+    const straight = b => { const bx = p[b] - p[a], by = p[b + 1] - p[a + 1], len = Math.hypot(bx, by); if (!len) return false;
+      for (let i = a + 2; i < b; i += 2) { const cx = p[i] - p[a], cy = p[i + 1] - p[a + 1], along = (cx * bx + cy * by) / len;
+        if (Math.abs(cx * by - cy * bx) / len > .6 || along < 0 || along > len) return false; }
+      return true; };
+    for (let i = 2; i < p.length - 2; i += 2) if (!straight(i + 2)) { keep.push(p[i], p[i + 1]); a = i; }
+    if (p.length > 2) keep.push(p[p.length - 2], p[p.length - 1]);
+    p.splice(0, p.length, ...keep);
+  }
+  function padFull() { if (pad.strokes.reduce((n, s) => n + (s.p || s).length, 0) < 11990) return false; L.error = 'Das Bild ist voll. Schick es ab oder fang neu an.'; render(); return true; }
   const padPt = (cv, e) => { const r = cv.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(200, (e.clientX - r.left) / r.width * 200))), Math.round(Math.max(0, Math.min(200, (e.clientY - r.top) / r.height * 200)))]; };
-  app.addEventListener('pointerdown', e => { if (e.target.id !== 'drawpad') return; e.preventDefault(); e.target.setPointerCapture(e.pointerId); pad.cur = padPt(e.target, e); pad.strokes.push(pad.cur); paintPad(); });
+  app.addEventListener('pointerdown', e => { if (e.target.id !== 'drawpad') return; e.preventDefault(); e.target.setPointerCapture(e.pointerId); if (padFull()) return; pad.cur = padPt(e.target, e); pad.strokes.push({ c: L.pen.c, w: L.pen.w, p: pad.cur }); paintPad(); });
   app.addEventListener('pointermove', e => { if (!pad.cur || e.target.id !== 'drawpad') return; const [x, y] = padPt(e.target, e), n = pad.cur.length;
-    if (Math.abs(x - pad.cur[n - 2]) + Math.abs(y - pad.cur[n - 1]) < 2) return; pad.cur.push(x, y); pad.dirty = true; paintPad(); });
-  const endStroke = () => { if (pad.cur) pad.dirty = true; pad.cur = null; flushStrokes(); };
+    if (Math.abs(x - pad.cur[n - 2]) + Math.abs(y - pad.cur[n - 1]) < Math.max(2, SQV.PEN.widths[L.pen.w][0] / 4)) return; if (padFull()) { endStroke(); return; } pad.cur.push(x, y); pad.dirty = true; paintPad(); });
+  const endStroke = () => { if (pad.cur) { thin(pad.cur); pad.dirty = true; } pad.cur = null; flushStrokes(); };
   // Montagsmaler: Striche laufend an den Fernseher schicken, höchstens alle 250 ms
   let lastSend = 0;
   function flushStrokes() { if (!isPainter() || !pad.dirty) return; const t = performance.now(); if (t - lastSend < 250 && pad.cur) return; lastSend = t; pad.dirty = false; act('strokes', pad.strokes.slice(-300)); }
@@ -256,7 +273,7 @@
     if (filled('#est')) A.est(); else if (filled('#bl')) A.bluffWrite(); else if (filled('#wa')) A.whoWrite();
     else if (filled('[id^="qa-"]')) A.quickText(document.querySelector('[id^="qa-"]').id.slice(3));
     else { const b = document.querySelector('[data-act="drawSend"], [data-act="trendSend"], [data-act="sortSend"]'); if (!b || b.disabled) return;
-      if (b.dataset.act === 'drawSend' && !pad.strokes.some(x => x.length >= 4)) return;
+      if (b.dataset.act === 'drawSend' && !painted()) return;
       A[b.dataset.act](b.dataset.arg); }
   }
   setInterval(() => { if (V && V.phase === 'play') { render(); autoSend(); } }, 200);
