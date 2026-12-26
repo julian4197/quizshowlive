@@ -64,7 +64,9 @@
     const art = g => g.img ? `<img src="${esc(g.img)}" alt="">` : `<div class="fallback">${ic(icn(g))}</div>`;
     const thumb = g => g.img ? `<img src="${esc(g.img)}" alt="">` : ic(icn(g));
     const answeredCount = () => `${joined.filter(p => answered(p.id)).length} von ${joined.length} haben geantwortet`;
-    const winner = () => V.scores[0] === V.scores[1] ? null : (V.scores[0] > V.scores[1] ? 0 : 1);
+    // Baum-Finale: wer den Baum gefunden hat, gewinnt die Show, egal wie es nach Punkten steht
+    const champ = V.champ && V.phase === 'final' ? player(V.champ.id) : null;
+    const winner = () => champ ? champ.team : V.scores[0] === V.scores[1] ? null : (V.scores[0] > V.scores[1] ? 0 : 1);
     // Die 5 Leichten: welche Frage gerade läuft und wie viel Zeit noch bleibt
     // Die 5 Leichten: welche Frage gerade läuft. Der Spielleiter schaltet weiter, die Zeit läuft nicht ab.
     const quickAt = () => { const qs = item.qs || [], k = Math.min(V.qk || 0, Math.max(0, qs.length - 1));
@@ -82,15 +84,20 @@
     const ink = p => `color-mix(in srgb, ${pc(p)} 55%, var(--text))`;
     const pi = p => !p ? '' : solo ? ic(PIC[Math.floor(pidx(p) / PAL.length) % PIC.length]) : tic(p.team);
     const ps = p => (V.pscores || {})[p.id] || 0;
-    const ranking = () => joined.slice().sort((a, b) => ps(b) - ps(a) || a.name.localeCompare(b.name));
+    const isCh = p => champ && p.id === champ.id ? 1 : 0;
+    const ranking = () => joined.slice().sort((a, b) => isCh(b) - isCh(a) || ps(b) - ps(a) || a.name.localeCompare(b.name));
     const top = (val, list = joined) => { const best = Math.max(0, ...list.map(val)); return best > 0 ? list.filter(p => val(p) === best) : []; };
     const names = list => list.map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' und $1');
     const gameLeaders = () => top(p => (V.pwins || {})[p.id] || 0);
-    const soloWinners = () => top(ps);
+    const soloWinners = () => champ ? [champ] : top(ps);
     // Baum-Jagd: Wartezeit (s) für ein Team oder einen Spieler und wie lange es noch dauert
     const huntWait = key => (V.hunt && V.hunt.delays && V.hunt.delays[key]) || 0;
     const huntLeft = key => Math.max(0, huntWait(key) * 1000 - elapsed());
     const huntKey = p => solo ? p.id : p.team;
+    // Vorsprung im Baum-Finale nach jetzigem Stand: so viele Sekunden früher als die Letzten geht es los (null ohne Finale)
+    const FD = V.finale && V.finale.delays, headMax = FD ? Math.max(0, ...Object.values(FD)) : 0;
+    const head = key => FD && FD[key] !== undefined ? headMax - FD[key] : null;
+    const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
     // Blöcke: ein Block beginnt bei einem Spiel mit Blocknamen (das erste Spiel immer)
     const blocks = () => { const out = []; V.games.forEach((x, k) => { if (k === 0 || x.block) out.push({ name: x.block || 'Los geht\'s', start: k, games: [] }); out[out.length - 1].games.push(x); }); return out; };
     const blockOf = k => { const B = blocks(); let j = 0; B.forEach((b, n) => { if (b.start <= k) j = n; }); return { ...B[j], n: j, total: B.length, all: B }; };
@@ -104,7 +111,7 @@
        Abstand zum Zweiten und ob das anstehende Spiel (g + 1 Punkte) noch alles drehen kann */
     // Punkte: pro Runde 1 Punkt (neu) oder Spiel n bringt n Punkte (früher)
     const round = V.scoring === 'round';
-    const gp = () => round ? (V.stages ? '3, 2, 1 Punkte für die Schnellsten' : game.type === 'quick' ? '1 Punkt pro Frage' : '1 Punkt pro Runde') : pts(V.g + 1);
+    const gp = () => game.finale ? 'Wer findet, gewinnt' : round ? (V.stages ? '3, 2, 1 Punkte für die Schnellsten' : game.type === 'quick' ? '1 Punkt pro Frage' : '1 Punkt pro Runde') : pts(V.g + 1);
     const standing = () => {
       let lead = null, gap = 0, any = false;
       if (solo) { const R = ranking(), a = R[0] ? ps(R[0]) : 0, b = R[1] ? ps(R[1]) : 0; any = a > 0; gap = a - b; if (a > b) lead = { color: pc(R[0]), name: R[0].name, id: R[0].id }; }
@@ -126,7 +133,7 @@
     const mySide = p => !p ? null : solo ? p.id : String(p.team);
     // „Noch 10 Sekunden“: verbleibende Sekunden, null ohne Countdown
     const countdown = () => V.endAt && V.phase === 'play' ? Math.max(0, Math.ceil((V.endAt - now()) / 1000)) : null;
-    return { countdown, round, gp, standing, blocks, blockOf, drawLeft, hintInfo, painter, huntWait, huntLeft, huntKey, T, game, item, player, joined, teamName, tic, tcol, elapsed, revealProgress, answered, art, thumb, icn, ink, answeredCount, winner, quickAt, fired, solo, pc, pi, ps, ranking, names, gameLeaders, soloWinners,
+    return { champ, head, headMax, clock, countdown, round, gp, standing, blocks, blockOf, drawLeft, hintInfo, painter, huntWait, huntLeft, huntKey, T, game, item, player, joined, teamName, tic, tcol, elapsed, revealProgress, answered, art, thumb, icn, ink, answeredCount, winner, quickAt, fired, solo, pc, pi, ps, ranking, names, gameLeaders, soloWinners,
       toastTo, sideKeys, sideName, sideCol, sideIcon, sidesName, starsOf, mySide };
   }
   // Sterne (Blocksiege) als kleine Plakette
@@ -181,12 +188,19 @@
     return `<div class="pens"><div class="penc" role="group" aria-label="Farbe">${PEN.colors.map(([col, n], k) => `<button class="pen" data-act="penColor" data-arg="${k}" aria-label="${n}" aria-pressed="${pen.c === k}"><i style="background:${col}">${k === PEN.paper ? ic('eraser') : ''}</i></button>`).join('')}</div>`
       + `<div class="penw" role="group" aria-label="Pinseldicke">${PEN.widths.map(([, n], k) => `<button class="pen" data-act="penWidth" data-arg="${k}" aria-label="${n}" aria-pressed="${pen.w === k}"><i class="dot d${k}"></i></button>`).join('')}</div></div>`; };
   function scorebar(V, c) {
-    const L = V.phase === 'lobby' ? null : c.standing().lead;
+    const L = V.phase === 'lobby' ? null : c.champ ? { team: c.champ.team, id: c.champ.id } : c.standing().lead;
     if (c.solo) { const R = c.ranking(), shown = R.slice(0, R.length > 6 ? 5 : 6);
       return `<div class="scorebar solo${R.length > 6 ? ' many' : ''}">${shown.map((p, k) => `<div class="sb${L && L.id === p.id ? ' lead' : ''}" style="--c:${c.pc(p)}"${L && L.id === p.id ? ` data-flame="${c.pc(p)}" data-flame-h="s"` : ''}><span class="rk num">${k + 1}</span><span>${esc(p.name)}</span>${starBadge(c.starsOf(p.id))}<span class="n ${c.ps(p) ? 'bump' : ''}" data-k="s-${p.id}-${c.ps(p)}">${c.ps(p)}</span></div>`).join('')}${R.length > shown.length ? `<div class="sb more">+${R.length - shown.length}</div>` : ''}</div>`; }
     return `<div class="scorebar">${[0,1].map(t => `<div class="sb${L && L.team === t ? ' lead' : ''}" style="--c:${c.tcol(t)}"${L && L.team === t ? ` data-flame="${c.tcol(t)}" data-flame-h="s"` : ''}>${c.tic(t)}<span>${esc(c.teamName(t))}</span>${starBadge(c.starsOf(String(t)))}<span class="n ${V.scores[t] ? 'bump' : ''}" data-k="s${t}-${V.scores[t]}">${V.scores[t]}</span></div>`).join('')}</div>`;
   }
 
+  // Baum-Finale: wer startet wann? Reihenfolge nach Punkten (Spielkarte und Suche)
+  function huntRows(c, wait, state) {
+    const who = c.solo ? c.joined.map(p => ({ k: p.id, name: p.name, col: c.pc(p), icon: c.pi(p) })) : [0, 1].map(t => ({ k: t, name: c.teamName(t), col: c.tcol(t), icon: c.tic(t) }));
+    const all = who.map(x => ({ ...x, w: wait(x.k) || 0 })).sort((a, b) => a.w - b.w), cap = 18;
+    return `<div class="hunt${all.length > 10 ? ' lots' : ''}">${all.slice(0, cap).map(x => { const [cls, txt] = state(x);
+      return `<div class="hrow ${cls}" style="--c:${x.col}"><span class="dot">${x.icon}</span><b>${esc(x.name)}</b><span class="num">${txt}</span></div>`; }).join('')}${all.length > cap ? `<div class="hrow"><b>+${all.length - cap}</b></div>` : ''}</div>`;
+  }
   /* ---------- Fernseher ---------- */
   function tvHTML(V, opts = {}) {
     const c = ctx(V), g = c.game, it = c.item, t = c.T, title = V.show.title;
@@ -209,11 +223,13 @@
       const St = c.standing();
       // Der Stern wandert: der 3D-Stern sitzt bei der Spitze (nur mit Effekten sichtbar)
       const star3d = '<span class="logo3d lead" aria-hidden="true"></span>';
-      if (!first && c.solo) stand = `<ol class="podium">${c.ranking().slice(0, 5).map((p, k) => `<li style="--c:${c.pc(p)}"${k === 0 && St.lead ? ` data-flame="${c.pc(p)}"` : ''}><span class="rk num">${k + 1}</span>${k === 0 && St.lead ? star3d : ''}<b>${esc(p.name)}</b>${starBadge(c.starsOf(p.id))}<span class="num">${pts(c.ps(p))}</span></li>`).join('')}</ol>`;
+      if (!first && c.solo) stand = `<ol class="podium">${c.ranking().slice(0, 5).map((p, k) => `<li style="--c:${c.pc(p)}"${k === 0 && St.lead ? ` data-flame="${c.pc(p)}"` : ''}><span class="rk num">${k + 1}</span>${k === 0 && St.lead ? star3d : ''}<b>${esc(p.name)}</b>${starBadge(c.starsOf(p.id))}<span class="num">${pts(c.ps(p))}${c.headMax ? `<span class="hs">+${c.head(p.id)} s</span>` : ''}</span></li>`).join('')}</ol>`;
       else if (!first) stand = `<p class="rscore">${[0,1].map(t => `<span class="tm" style="--c:${c.tcol(t)}">${St.lead && St.lead.team === t && t === 0 ? star3d : ''}${c.tic(t)}${esc(c.teamName(t))}${starBadge(c.starsOf(String(t)))}${St.lead && St.lead.team === t && t === 1 ? star3d : ''}</span>`).join(`<b class="disp num" aria-label="${V.scores[0]} zu ${V.scores[1]} Punkten">${V.scores[0]} : ${V.scores[1]}</b>`)}</p>`;
+      // Baum-Finale: die Punkte sind schon jetzt Sekunden wert
+      if (!first && c.headMax) stand += `<p class="headline">${ic('tree')}<span>${c.solo ? `<b class="num">+ Sekunden</b> sind der Vorsprung im Baum-Finale${g.finale ? '' : ', Stand jetzt'}.` : `${esc(c.teamName(c.head(0) ? 0 : 1))} ${g.finale ? 'startet' : 'würde jetzt'} im Baum-Finale <b class="num">${c.headMax} s</b> früher${g.finale ? '' : ' starten'}.`}</span></p>`;
       // Blockstern für den Block, der gerade zu Ende ging
       const SB = (V.stars && V.stars.list || []).find(x => x.block === B.n - 1);
-      const starline = first || !SB ? '' : `<p class="starline">${ic('star')}<span>Blockstern „${esc(SB.name)}“: <b>${esc(c.sidesName(SB.win))}</b>${V.games.some(x => x.type === 'hunt') ? ' · jeder Stern spart im Finale Wartezeit' : ''}</span></p>`;
+      const starline = first || !SB ? '' : `<p class="starline">${ic('star')}<span>Blockstern „${esc(SB.name)}“: <b>${esc(c.sidesName(SB.win))}</b>${V.games.some(x => x.type === 'hunt' && !x.finale) ? ' · jeder Stern spart im Finale Wartezeit' : ''}</span></p>`;
       // Vor der Baum-Jagd: wer wie lange warten muss
       const HP = V.huntPreview, who = !HP ? [] : c.solo ? c.joined.filter(p => HP[p.id]).sort((a, b) => HP[a.id] - HP[b.id]).slice(0, 4).map(p => `${esc(p.name)} ${HP[p.id]} s`).concat(c.joined.filter(p => HP[p.id]).length > 4 ? ['…'] : []) : [0, 1].filter(t => HP[t]).map(t => `${esc(c.teamName(t))} ${HP[t]} s`);
       const hp = HP ? `<p class="sub">${who.length ? `Im Finale warten: ${who.join(' · ')}. ${c.solo ? 'Alle anderen suchen' : esc(c.teamName(HP[0] ? 1 : 0)) + ' sucht'} sofort.` : 'Im Finale suchen alle gleichzeitig los.'}</p>` : '';
@@ -227,7 +243,9 @@
       const F = V.krampusFree, Kn = V.krampus && KR[V.krampus.kind];
       const kr = Kn ? `<div class="krcall" data-k="kr-${V.krampus.kind}" data-flame="#C0392B">${ic('krampus')}<div><b class="disp">Der Krampus kommt!</b><span>${esc(c.sideName(V.krampus.side))} schickt ihn los: <b>${esc(krWho(c, V.krampus.target))}</b> ${esc(krTv(V.krampus.kind, V.krampus.target))}</span></div></div>`
         : F ? `<p class="krhint">${ic('krampus')}<span>${c.solo ? `Alle hinter ${esc(krBehind(c, F.leaders))}` : esc(c.teamName(F.leaders[0] === '0' ? 1 : 0))} ${c.solo ? 'dürfen' : 'darf'} jetzt den Krampus-Joker ziehen.</span></p>` : '';
-      main = `<div class="intro"><div class="art">${c.art(g)}</div><div class="txt"><h1 class="disp h-xl">${esc(g.title)}</h1><p class="sub" style="text-align:left">${esc(g.shownRules || g.rules)}</p><div class="row" style="gap:1.6cqw"><span class="pill"${(St => St.any && St.close ? ` data-flame="#FF8A3D"` : '')(c.standing())}>${c.round ? (V.stages ? 'Die Schnellsten: 3, 2 und 1 Punkt' : g.type === 'quick' ? '1 Punkt pro Frage' : '1 Punkt pro gewonnener Runde') : 'Um ' + pts(V.g + 1)}</span><span class="meta">Spiel ${V.g + 1} von ${V.show.total} · ${esc(g.cat)}</span></div>${Kn ? '' : kr}</div></div>${Kn ? kr : ''}`;
+      main = `<div class="intro"><div class="art">${c.art(g)}</div><div class="txt"><h1 class="disp h-xl">${esc(g.title)}</h1><p class="sub" style="text-align:left">${esc(g.shownRules || g.rules)}</p><div class="row" style="gap:1.6cqw"><span class="pill"${(St => St.any && St.close ? ` data-flame="#FF8A3D"` : '')(c.standing())}>${g.finale ? 'Es geht um den Gesamtsieg' : c.round ? (V.stages ? 'Die Schnellsten: 3, 2 und 1 Punkt' : g.type === 'quick' ? '1 Punkt pro Frage' : '1 Punkt pro gewonnener Runde') : 'Um ' + pts(V.g + 1)}</span><span class="meta">Spiel ${V.g + 1} von ${V.show.total} · ${esc(g.cat)}</span></div>${Kn ? '' : kr}</div></div>${Kn ? kr : ''}`;
+      if (g.finale && c.headMax) main += `<p class="sub hstart">Wer startet wann?</p>` + huntRows(c, k => (V.finale.delays || {})[k], x => x.w ? ['', `nach ${x.w} s`] : ['go', 'sofort']);
+      if (g.finale) cls += ' finale';
     } else if (V.phase === 'play' || V.phase === 'reveal') {
       const rev = V.phase === 'reveal', R = V.res;
       // Auflösung: unter jeder Antwort stehen die Namen derer, die sie getippt haben (bei Liedern mit Platz und Punkten)
@@ -295,6 +313,15 @@
         else main = `<div class="react wait" data-k="wait">${ic(g.wait ? 'quick' : 'react')}<span class="disp">${esc(g.wait || 'Die Plätzchen backen …')}</span></div><p class="sub">${g.wait ? 'Erst drücken, wenn es „Jetzt!“ heißt. Wer zu früh drückt, fliegt raus.' : 'Erst drücken, wenn es „Jetzt!“ heißt. Wer zu früh drückt, verbrennt sie.'}</p><p class="sub num">${c.answeredCount().replace('geantwortet', 'gedrückt')}</p>`; }
       else if (PUSH_TYPES.includes(g.type)) { const left = Math.max(0, V.consts.TAP_MS - c.elapsed()), max = Math.max(g.type === 'shake' ? 30 : 60, ...c.joined.map(p => V.taps[p.id] || 0));
         main = `<h1 class="disp h-l">${rev ? (g.type === 'shake' ? 'Wer hat geschüttelt?' : 'Wer hat geschoben?') : left > 0 ? (g.type === 'shake' ? 'Schüttelt! Noch ' : 'Noch ') + Math.ceil(left / 1000) + ' Sekunden' : 'Zeit um!'}</h1><div class="lanes">${c.joined.map(p => { const n = V.taps[p.id] || 0, pct = 5 + 82 * n / max, win = rev && R && R.players[p.id] && R.players[p.id].ok; return `<div class="lane${win ? ' win' : ''}" data-k="ln-${p.id}"><span class="nm"><span class="nmt">${esc(p.name)}</span><span class="num">${n}</span></span><span class="track"><span class="goal">${ic(g.type === 'shake' ? 'flake' : 'flag')}</span><span class="sled" style="left:${pct}%;background:${c.pc(p)}">${c.pi(p)}</span></span></div>`; }).join('')}</div>`; }
+      else if (g.finale) { const H = V.hunt || {}, e = c.elapsed(), W = H.winner && c.player(H.winner), cl = (H.claims || []).map(c.player).filter(Boolean);
+        cls += ' finale';
+        if (rev) main = `<p class="sub">Gesucht war Baum</p><div class="treeno disp">${H.target || '?'}</div>` + (W ? `<div class="who" style="background:${c.pc(W)}" data-flame="${c.pc(W)}">${c.pi(W)} ${esc(W.name)} hat ihn gefunden!</div><p class="sub num">nach ${c.clock((V.champ && V.champ.ms) || 0)} Minuten</p>`
+          : `<p class="sub">Niemand hat ihn gefunden. Jetzt entscheiden die Punkte.</p>`);
+        // Erst herunterzählen, dann kommt die Zahl
+        else if (e < 0) main = `<p class="sub">Alle bereit? Gleich kommt die Zahl</p><div class="treeno disp num" data-k="ld-${Math.ceil(-e / 1000)}">${Math.ceil(-e / 1000)}</div>` + huntRows(c, c.huntWait, x => x.w ? ['', `nach ${x.w} s`] : ['go', 'sofort']);
+        else main = `<p class="sub">Sucht den Baum mit der Zahl</p><div class="treeno disp" data-k="tn-${H.target}" data-flame="#FF8A3D" data-flame-h="l">${H.target || '?'}</div>`
+          + (cl.length ? `<div class="hclaim" data-k="cl-${cl[0].id}" style="--c:${c.pc(cl[0])}"><b class="disp">${esc(cl[0].name)} ruft: Gefunden!</b><span>${cl.length > 1 ? `Danach: ${esc(c.names(cl.slice(1)))}` : 'Zeig den Baum her!'}</span></div>` : '')
+          + huntRows(c, c.huntWait, x => { const l = c.huntLeft(x.k); return l > 0 ? ['wait', `noch ${Math.ceil(l / 1000)} s`] : ['go', 'sucht!']; }) + `<p class="sub num">${c.clock(e)}</p>`; }
       else if (g.type === 'hunt') { const H = V.hunt || {}, e = Math.max(0, c.elapsed()), mm = `${Math.floor(e / 60000)}:${String(Math.floor(e / 1000) % 60).padStart(2, '0')}`;
         const who = c.solo ? c.joined.map(p => ({ k: p.id, name: p.name, col: c.pc(p), icon: c.pi(p) })) : [0, 1].map(t => ({ k: t, name: c.teamName(t), col: c.tcol(t), icon: c.tic(t) }));
         const rows = who.slice().sort((a, b) => c.huntWait(a.k) - c.huntWait(b.k)).slice(0, 10).map(x => { const l = c.huntLeft(x.k);
@@ -392,7 +419,12 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     }
     // Anstoßen auf den Sieger des Spiels (einmal pro Show, nach der Mitte)
     if (V.phase === 'result' && V.toast) { sub = '-to'; main += `<div class="cheers"><span class="cl" aria-hidden="true">${ic('glass')}${ic('glass')}</span><span><b class="disp">Hebt die Gläser!</b>${esc(c.toastTo())}</span></div>`; }
-    if (V.phase === 'final' && V.awards) {
+    if (V.phase === 'final' && V.ceremony) { const C = V.ceremony, X = C.cur, p = c.player(X.id) || { name: '?' };
+      // Finale Siegerehrung: jede Person bekommt ihren Auftritt mit allem, was sie heute geschafft hat
+      sub = '-c' + C.k;
+      main = `<div class="cer${X.win ? ' win' : ''}" style="--c:${c.pc(p)}"><span class="pill">${X.win ? (c.solo ? 'Platz 1 · Gesamtsieg' : `${esc(c.teamName(p.team))} · Siegerteam`) : c.solo ? `Platz ${X.place}` : esc(c.teamName(p.team))}</span><h1 class="disp h-xl">${esc(p.name)}</h1>${c.solo ? `<p class="sub num">${pts(c.ps(p))}</p>` : ''}</div>`
+        + `<ul class="awards n${X.items.length}" style="--c:${c.pc(p)}">${X.items.map(a => `<li><span class="aw-ic">${ic(a.icon)}</span>${a.title ? `<span class="aw-t">${esc(a.title)}</span>` : ''}<b class="${a.title ? '' : 'solo'}">${esc(a.text)}</b></li>`).join('')}</ul>`;
+    } else if (V.phase === 'final' && V.awards) {
       // Auszeichnungen: wer hat heute was am besten gekonnt? Der Spielleiter blendet sie im Finale ein.
       sub = '-aw';
       main = `<h1 class="disp h-l">Die Auszeichnungen</h1><ul class="awards n${V.awards.length}">${V.awards.map(a => { const W = a.who.map(c.player).filter(Boolean);
@@ -400,9 +432,9 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     } else if (V.phase === 'final') {
       // Siegerzeile ohne Feuerrahmen (Juli, Dez 2026): der Name steht für sich, Feuer nur unten an der Punkteleiste
       if (c.solo) { const W = c.soloWinners(), R = c.ranking().slice(0, 5);
-        main = `<div class="logo3d final" aria-hidden="true"></div><h1 class="disp h-xl">${W.length ? esc(c.names(W)) + (W.length > 1 ? ' gewinnen!' : ' gewinnt!') : 'Unentschieden!'}</h1><ol class="podium">${R.map((p, k) => `<li style="--c:${c.pc(p)}"><span class="rk num">${k + 1}</span><b>${esc(p.name)}</b><span class="num">${pts(c.ps(p))}</span></li>`).join('')}</ol>`; }
+        main = `<div class="logo3d final" aria-hidden="true"></div><h1 class="disp h-xl">${W.length ? esc(c.names(W)) + (W.length > 1 ? ' gewinnen!' : ' gewinnt!') : 'Unentschieden!'}</h1>${c.champ ? `<p class="sub num">Baum ${V.champ.n} gefunden nach ${c.clock(V.champ.ms)} Minuten</p>` : ''}<ol class="podium">${R.map((p, k) => `<li style="--c:${c.pc(p)}"><span class="rk num">${k + 1}</span><b>${esc(p.name)}</b><span class="num">${pts(c.ps(p))}</span></li>`).join('')}</ol>`; }
       else { const w = c.winner();
-      main = `<div class="logo3d final" aria-hidden="true"></div>` + (w === null ? `<h1 class="disp h-xl">Unentschieden!</h1>` : `<h1 class="disp h-xl">${esc(c.teamName(w))} gewinnt!</h1>`) + `<p class="sub num">${Math.max(...V.scores)} zu ${Math.min(...V.scores)} Punkten nach ${V.show.total} Spielen.</p>`; }
+      main = `<div class="logo3d final" aria-hidden="true"></div>` + (w === null ? `<h1 class="disp h-xl">Unentschieden!</h1>` : `<h1 class="disp h-xl">${esc(c.teamName(w))} gewinnt!</h1>`) + (c.champ ? `<p class="sub num">${esc(c.champ.name)} hat Baum ${V.champ.n} nach ${c.clock(V.champ.ms)} Minuten gefunden.</p>` : `<p class="sub num">${Math.max(...V.scores)} zu ${Math.min(...V.scores)} Punkten nach ${V.show.total} Spielen.</p>`); }
       // Der Stern wandert: Die Sieger übernehmen die Show
       if (V.show.title !== V.show.baseTitle) main += `<p class="newtitle" data-k="nt-${esc(V.show.title)}">${ic('star')}<span>Die nächste Show heißt<b class="disp">${esc(V.show.title)}</b></span></p>`;
     }
@@ -412,7 +444,7 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     // Lange Frage oder lange Antworten: Schrift kleiner, damit alles ohne starkes Verkleinern passt
     if ((V.phase === 'play' || V.phase === 'reveal') && g.type !== 'quick' && (String(it.q || '').length > 110 || (it.o || []).some(o => String(o).length > 28))) cls += ' long';
     // Finale im Einzelmodus: das Podest zeigt die Rangliste schon, die Punkteleiste darunter entfällt
-    return top + `<div class="tv-main enter ${cls}" data-k="${V.phase}-${V.g}-${V.i}${sub}">${main}</div>` + (V.phase === 'final' && c.solo || V.phase === 'break' && V.g > 0 ? '<div></div>' : scorebar(V, c));
+    return top + `<div class="tv-main enter ${cls}" data-k="${V.phase}-${V.g}-${V.i}${sub}">${main}</div>` + (V.phase === 'final' && (c.solo || V.ceremony) || g.finale && V.phase !== 'final' || V.phase === 'break' && V.g > 0 ? '<div></div>' : scorebar(V, c));
   }
 
   /* ---------- Handy ---------- */
@@ -433,8 +465,9 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     }
     const col = c.pc(p);
     // Platz bei Gleichstand teilen: 1 + Zahl der Spieler mit mehr Punkten. Solange niemand punktet, gibt es keinen Platz.
-    const rank = c.solo ? 1 + c.joined.filter(x => c.ps(x) > c.ps(p)).length : 0;
-    const tied = c.solo && c.joined.some(x => x.id !== p.id && c.ps(x) === c.ps(p));
+    const above = x => x.id !== p.id && (c.champ && x.id === c.champ.id || !(c.champ && p.id === c.champ.id) && c.ps(x) > c.ps(p));
+    const rank = c.solo ? 1 + c.joined.filter(above).length : 0;
+    const tied = c.solo && c.joined.some(x => x.id !== p.id && !(c.champ && [x.id, p.id].includes(c.champ.id)) && c.ps(x) === c.ps(p));
     const anyPts = c.solo && c.joined.some(x => c.ps(x) > 0);
     const head = c.solo ? `<div class="ph-head"><span class="chip" style="background:${col}">${c.pi(p)} ${esc(p.name)}</span><span class="ph-score">${anyPts ? `Platz ${rank} · ` : ''}${c.ps(p)} Pkt.</span></div>`
       : `<div class="ph-head"><span class="chip" style="background:${col}">${c.pi(p)} ${esc(c.teamName(p.team))}</span><span class="ph-score">${V.scores[p.team]} Pkt.</span></div>`;
@@ -449,9 +482,12 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
       + (L.motion === 'ask' && V.games.some(x => x.type === 'shake') ? `<button class="pbtn primary" data-act="motion">${ic('shake')} Schütteln schon mal erlauben</button><p class="muted small" style="margin:0">Später kommt ein Spiel, bei dem du das Handy schüttelst.</p>` : '') + '</div>';
     else if (V.phase === 'break') { const B = c.blockOf(V.g);
       b = `<div class="center"><p class="muted small" style="margin:0">${V.g === 0 ? 'Gleich geht es los' : 'Kurze Pause'}</p><h2 class="ph-title">Block ${B.n + 1}: ${esc(B.name)}</h2><p class="small" style="margin:0">${esc(B.games.map(x => x.title).join(' · '))}</p>`
-        + (V.g === 0 ? '' : `<p class="muted">${c.solo ? (anyPts ? `Du bist auf Platz ${rank}${tied ? ' (geteilt)' : ''}.` : 'Noch hat niemand Punkte.') : `Stand ${V.scores[p.team]} : ${V.scores[1 - p.team]} ${V.scores[p.team] > V.scores[1 - p.team] ? 'für euch' : V.scores[p.team] < V.scores[1 - p.team] ? 'gegen euch' : ''}`.trim()}</p>`) + '</div>'; }
+        + (V.g === 0 ? '' : `<p class="muted">${c.solo ? (anyPts ? `Du bist auf Platz ${rank}${tied ? ' (geteilt)' : ''}.` : 'Noch hat niemand Punkte.') : `Stand ${V.scores[p.team]} : ${V.scores[1 - p.team]} ${V.scores[p.team] > V.scores[1 - p.team] ? 'für euch' : V.scores[p.team] < V.scores[1 - p.team] ? 'gegen euch' : ''}`.trim()}</p>`)
+        // Baum-Finale: was die Punkte bis jetzt an Vorsprung wert sind
+        + (V.g > 0 && c.head(c.huntKey(p)) !== null ? `<p class="ph-head2 num">${ic('tree')}<span>${c.head(c.huntKey(p)) ? `<b>${c.head(c.huntKey(p))} Sekunden</b> Vorsprung ${c.solo ? 'hast du' : 'habt ihr'} ${g.finale ? 'im Baum-Finale' : 'fürs Baum-Finale erspielt'}` : c.headMax ? `Noch kein Vorsprung fürs Baum-Finale. ${g.finale ? 'Dafür zählt jetzt nur noch Suchen.' : 'Jeder Punkt hilft.'}` : 'Im Baum-Finale starten gerade alle gleichzeitig'}</span></p>` : '') + '</div>'; }
     // Krampus-Angebot: ohne Spielbild, damit beide Knöpfe ohne Scrollen zu sehen sind
     else if (V.phase === 'intro') b = (V.krampusOffer && !Kp ? '' : `<div class="ph-art">${c.art(g)}</div>`) + `<div class="ph-intro"><h2 class="ph-title">${esc(g.title)}</h2><p style="margin:0">${esc(g.shownRules || g.rules)}</p><p class="muted small" style="margin:0">Spiel ${V.g + 1} · ${esc(g.cat)} · ${c.gp()}</p>`
+      + (g.finale && c.headMax ? `<p class="ph-head2 num">${ic('tree')}<span>${c.solo ? 'Du startest' : 'Ihr startet'} ${(w => w ? `<b>${w} Sekunden</b> nach den Ersten` : '<b>sofort</b>, sobald die Zahl kommt')((V.finale.delays || {})[c.huntKey(p)] || 0)}</span></p>` : '')
       + (g.type === 'shake' && L.motion === 'ask' ? `<button class="pbtn primary" data-act="motion">${ic('shake')} Schütteln erlauben</button><p class="muted small" style="margin:0">Dein Handy fragt einmal nach dem Bewegungssensor.</p>` : '')
       + (g.type === 'shake' && L.motion === 'ok' ? `<p class="small okt" style="margin:0">${ic('check')} Bewegungssensor ist bereit.</p>` : '')
       + (Kp ? `<div class="krbox ${Kp.me ? 'hit' : ''}">${ic('krampus')}<div><b>${Kp.me ? (c.solo ? 'Der Krampus kommt zu dir!' : 'Der Krampus kommt zu euch!') : c.mySide(p) === Kp.side ? (c.solo ? 'Du hast den Krampus geschickt!' : 'Ihr habt den Krampus geschickt!') : 'Der Krampus ist unterwegs!'}</b><span>${Kp.me ? esc(KR[Kp.kind][c.solo ? 'me1' : 'me']) : esc(krWho(c, Kp.target)) + ' ' + esc(krTv(Kp.kind, Kp.target))}</span></div></div>`
@@ -531,6 +567,11 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
       else if (g.type === 'tap') { const left = V.consts.TAP_MS - c.elapsed(), n = Math.max(L.taps || 0, V.taps[p.id] || 0);
         b = left > 0 ? `<p class="ph-q center num">Noch ${Math.ceil(left / 1000)} Sekunden</p><button class="tapper" style="--c:${col}" data-act="tap">Schieben!<span class="num">${n}</span></button>`
           : `<div class="center"><div class="ph-title num">${n}×</div><p class="ph-q">Zeit um!</p><p class="muted small">Gleich seht ihr, wer gewonnen hat.</p></div>`; }
+      else if (g.finale) { const H = V.hunt || {}, l = c.huntLeft(c.huntKey(p)), lead = c.elapsed() < 0, lock = Math.max(0, (H.lock || 0) - now()), called = (H.claims || []).includes(p.id);
+        const no = `<p class="muted" style="margin:0">${lead ? 'Gleich kommt die Zahl' : 'Gesucht: Baum'}</p><div class="ph-title num huntno">${lead ? '?' : H.target}</div>`;
+        b = l > 0 ? `<div class="center">${no}<p class="ph-q">${c.solo ? 'Du startest' : 'Ihr startet'} in</p><div class="ph-title num huntcd">${Math.ceil(l / 1000)} s</div><p class="muted small">${c.huntWait(c.huntKey(p)) ? 'Wer mehr Punkte hat, darf früher los.' : `${c.solo ? 'Du darfst' : 'Ihr dürft'} sofort los, sobald die Zahl kommt.`}</p></div>`
+          : called ? `<div class="center">${no}<p class="ph-q">Zeig den Baum her!</p><p class="muted small">Der Spielleiter schaut nach, ob die Zahl stimmt.</p></div>`
+          : `<div class="center">${no}<p class="ph-q">Los, such!</p></div><button class="pbtn primary huntbtn" data-act="huntClaim" ${lock ? 'disabled' : ''}>${lock ? `Falscher Baum. Noch ${Math.ceil(lock / 1000)} s` : 'Gefunden!'}</button><p class="err" role="alert">${esc(L.error || '')}</p>`; }
       else if (g.type === 'hunt') { const H = V.hunt || {}, l = c.huntLeft(c.huntKey(p));
         b = l > 0 ? `<div class="center"><p class="ph-q">Baum <b class="num">${H.target}</b></p><p class="muted">Du darfst gleich los. Noch</p><div class="ph-title num huntcd">${Math.ceil(l / 1000)} s</div><p class="muted small">Die anderen haben sich Vorsprung erspielt.</p></div>`
           : `<div class="center"><p class="muted" style="margin:0">Los, such Baum</p><div class="ph-title num huntno">${H.target}</div></div><label class="small muted" for="hc">Code unter dem Baum</label><input id="hc" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="z. B. 482"><p class="err" role="alert">${esc(L.error || '')}</p><button class="pbtn primary" data-act="huntCode">Gefunden!</button>`; }
@@ -538,6 +579,8 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     }
     else if (V.phase === 'reveal' && V.res && g.type === 'bet') { const R = V.res, r = (R.bet || {})[c.mySide(p)] || { kept: 0, before: 0 }, keys = Object.keys(R.bet || {}), best = Math.max(0, ...keys.map(k => R.bet[k].kept)), won = R.last && best > 0 && r.kept === best;
       b = `<div class="center"><div class="bigic ${r.kept ? 'okc' : 'badc'}">${ic(r.kept ? 'bet' : 'cross')}</div><p class="ph-q">${r.kept} von ${r.before} Plätzchen gerettet</p><p class="small">Lösung: ${esc(R.answer)}</p><p class="muted small">${R.last ? (won ? (c.solo ? 'Du hast die meisten Plätzchen!' : 'Ihr habt die meisten Plätzchen!') : 'Das war die letzte Frage.') : r.kept ? 'Damit geht es in die nächste Frage.' : (c.solo ? 'Deine' : 'Eure') + ' Dose ist leer.'}</p></div>`; }
+    else if (V.phase === 'reveal' && V.res && g.finale) { const W = V.champ && c.player(V.champ.id), me = W && W.id === p.id, us = W && !c.solo && W.team === p.team;
+      b = `<div class="center"><div class="bigic ${me || us ? 'okc' : ''}">${ic(me || us ? 'check' : 'tree')}</div><p class="ph-q">${!W ? 'Niemand hat den Baum gefunden.' : me ? 'Du hast den Baum gefunden!' : `${esc(W.name)} hat den Baum gefunden!`}</p><p class="muted">${!W ? 'Jetzt entscheiden die Punkte.' : me && c.solo ? 'Du gewinnst die Show!' : c.solo ? `${esc(W.name)} gewinnt die Show.` : us ? 'Dein Team gewinnt die Show!' : `${esc(c.teamName(W.team))} gewinnt die Show.`}</p></div>`; }
     else if (V.phase === 'reveal' && V.res) {
       if (V.res.live) { const won = c.solo ? !!(V.res.players[p.id] || {}).ok : V.res.inc[p.team] > 0;
         // Teammodus ohne eingetragene Werte: keine Wertung, nicht „das andere Team“
@@ -563,12 +606,16 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     else if (V.phase === 'final') { const w = c.winner();
       b = `<div class="center"><h2 class="ph-title">${w === null ? 'Unentschieden!' : w === p.team ? 'Ihr habt gewonnen!' : esc(c.teamName(w)) + ' gewinnt.'}</h2><p class="muted num">${V.scores[0]} : ${V.scores[1]}</p></div>`; }
     // Finale: die eigene Auszeichnung und was heute sonst gelungen ist
+    // Siegerehrung: wer gerade auf dem Fernseher steht, bekommt es auch auf dem Handy gesagt
+    if (V.phase === 'final' && V.ceremony) { const cur = c.player(V.ceremony.cur.id), me = V.ceremony.cur.id === p.id;
+      b = `<div class="center"><h2 class="ph-title">${me ? 'Dein Auftritt!' : `Applaus für ${esc((cur || {}).name || '?')}!`}</h2><p class="muted num">${me ? 'Alle sehen gerade, was du heute geschafft hast.' : 'Schau auf den Fernseher.'}${c.solo && rank && anyPts ? ` Du bist auf Platz ${rank}${tied ? ' (geteilt)' : ''}.` : ''}</p></div>`; }
     if (V.phase === 'final') { const mineA = (V.awards || []).filter(a => a.who.includes(p.id)), st = V.myStats || [];
       if (mineA.length || st.length) b = b.replace(/<\/div>$/, '') + mineA.map(a => `<div class="ph-aw">${ic(a.icon)}<span>Deine Auszeichnung<b>${esc(a.title)}</b></span></div>`).join('')
         + (st.length ? `<div class="ph-st"><span class="small muted">Das hast du heute geschafft</span><ul>${st.slice(0, 5).map(x => `<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ul></div>` : '') + '</div>'; }
     // Die Zeile ist immer da (sonst unsichtbar): käme sie erst mit dem Countdown dazu, würde das Eingabefeld darunter neu gebaut und Getipptes wäre weg
     const cdn = done ? null : c.countdown(), cdLine = cdn === null ? '<p class="ph-cd" hidden></p>' : `<p class="ph-cd num${cdn <= 3 ? ' hot' : ''}" role="timer">${cdn ? `Noch ${cdn} Sekunden` : 'Zeit um!'}</p>`;
     const sub = g.type === 'quick' && V.phase === 'play' ? '-q' + c.quickAt().k : g.type === 'react' && V.phase === 'play' ? '-r' + (c.fired() ? 1 : 0) : g.type === 'who' && V.who ? '-w' + V.who.stage + (V.who.mine ? 1 : 0)
+      : V.phase === 'final' && V.ceremony ? '-c' + V.ceremony.k : g.finale && V.phase === 'play' ? '-h' + (c.huntLeft(c.huntKey(p)) > 0 ? 0 : 1)
       : g.type === 'bluff' && V.bluff ? '-b' + V.bluff.stage + (V.bluff.mine ? 1 : 0) : (g.type === 'draw' || g.type === 'act') && V.draw ? '-d' + V.draw.painter : '';
     return `<div class="screen">${head}${cdLine}<div class="ph-body enter${KK === 'mirror' ? ' kr-mirror' : ''}" data-k="${V.phase}-${V.g}-${V.i}-${V.buzz || ''}-${V.locked.length}-${done}${sub}${KK ? '-k' : ''}">${krLine}${b}</div><div class="ph-foot">${esc(p.name)} · ${esc(title)}</div></div>`;
   }
@@ -644,6 +691,11 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
           : `<p class="muted" style="margin:0">Warte auf den ersten Buzzer …</p><div class="row"><button class="btn" data-act="reveal">Niemand weiß es: auflösen</button>${g.type === 'draw' ? `<button class="btn ghost" data-act="drawSwap">Jemand anderes malt</button>` : g.type === 'act' ? `<button class="btn ghost" data-act="drawSwap">Jemand anderes macht vor</button>` : ''}</div>`) + ansList();
       else if (g.type === 'live' && c.solo) act = solution() + `<p class="small" style="margin:0">Tippe nach der Aufgabe an, wer gewonnen hat. Mehrere sind möglich.</p><div class="row">${J.map(p => `<button class="btn sm ${(L.liveWin || []).includes(p.id) ? 'primary' : ''}" aria-pressed="${(L.liveWin || []).includes(p.id)}" data-act="liveToggle" data-arg="${p.id}"><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}</button>`).join('')}</div><button class="btn primary" data-act="liveEval">Auswerten</button>`;
       else if (g.type === 'live') act = solution() + `<p class="small" style="margin:0">Trage nach der Aufgabe den Wert in ${esc(it.unit)} ein.</p>${[0,1].map(t => `<div class="lv"><label for="live-${t}"><i class="dot" style="background:${c.tcol(t)}"></i>${esc(c.teamName(t))}</label><input id="live-${t}" inputmode="decimal" autocomplete="off" placeholder="${esc(it.unit)}"></div>`).join('')}<button class="btn primary" data-act="liveEval">Auswerten</button>`;
+      else if (g.finale) { const H = V.hunt || {}, cl = (H.claims || []).map(c.player).filter(Boolean), lead = c.elapsed() < 0;
+        act = `<div class="solution"><span class="muted small">${lead ? 'Gleich auf dem Fernseher' : 'Gesucht'}</span><br><b>Baum ${H.target}</b></div>`
+          + cl.map((p, k) => `<div class="krgm star">${ic('tree')}<span><b>${esc(p.name)}</b> ruft: Gefunden!${k ? '' : ` Steht auf dem Baum die ${H.target}?`}</span><button class="btn sm primary" data-act="huntFound" data-arg="${p.id}">${ic('check')} Stimmt</button><button class="btn sm" data-act="huntNo" data-arg="${p.id}">${ic('cross')} Falsch</button></div>`).join('')
+          + `<p class="small" style="margin:0">Ruft jemand ohne Handy, tippe hier den Namen an:</p><div class="row">${J.filter(p => !cl.includes(p)).map(p => { const l = c.huntLeft(c.huntKey(p)); return `<button class="btn sm" data-act="huntFound" data-arg="${p.id}" ${lead ? 'disabled' : ''}><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}${l > 0 ? ` <span class="small muted num">${Math.ceil(l / 1000)} s</span>` : ''}</button>`; }).join('')}</div>`
+          + `<div class="row"><button class="btn ghost" data-act="huntRedraw">Baum fehlt: andere Zahl</button><button class="btn ghost" data-act="reveal">Niemand findet ihn: auflösen</button></div>`; }
       else if (g.type === 'hunt') { const H = V.hunt || {};
         act = `<div class="solution"><span class="muted small">Gesucht, nur für dich</span><br><b>Baum ${H.target} · Code ${esc(H.code || '')}</b></div>`
           + `<p class="small" style="margin:0">Wer findet ihn zuerst? Kinder ohne Handy: tippe hier an, wer ihn gebracht hat.</p><div class="row">${J.map(p => { const l = c.huntLeft(c.huntKey(p)); return `<button class="btn sm" data-act="huntFound" data-arg="${p.id}"><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}${l > 0 ? ` <span class="small muted num">${Math.ceil(l / 1000)} s</span>` : ''}</button>`; }).join('')}</div>`
@@ -663,7 +715,8 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
       // Lieder: nach der Auflösung das ganze Stück hören, Platzierung zeigen
       const full = g.type === 'music' && (it.yt || it.audio) ? `<button class="btn ghost" data-act="melody">${ic('play')} Ganz anhören</button>` : '';
       const podium = V.res.award && V.res.rank ? `<p class="small" style="margin:0">${V.res.rank.length ? V.res.rank.map((id, k) => `${k + 1}. ${esc((c.player(id) || {}).name || '?')} +${V.res.award[id]}`).join(' · ') : 'Niemand lag richtig.'}</p>` : '';
-      if (c.solo) act = judge + podium + full + `<p class="small" style="margin:0">Diese Runde: ${won.length ? esc(c.names(won)) : 'niemand'}.</p><button class="btn primary" data-act="next">${last ? 'Zur Wertung' : 'Nächste Runde'}</button>`;
+      if (g.finale) act = `<p class="small" style="margin:0">${V.champ ? `<b>${esc(V.champ.name)}</b> hat Baum ${V.hunt && V.hunt.target} gefunden${c.solo ? '' : `, ${esc(c.teamName(V.champ.team))} gewinnt`}.` : 'Niemand hat den Baum gefunden, es zählen die Punkte.'}</p><button class="btn primary" data-act="next">Zum Endergebnis</button>`;
+      else if (c.solo) act = judge + podium + full + `<p class="small" style="margin:0">Diese Runde: ${won.length ? esc(c.names(won)) : 'niemand'}.</p><button class="btn primary" data-act="next">${last ? 'Zur Wertung' : 'Nächste Runde'}</button>`;
       else act = judge + podium + full + `<p class="small num" style="margin:0">${V.res.team ? shareLine(V.res, c) + '.' : `Diese Runde: ${esc(c.teamName(0))} +${V.res.inc[0]}, ${esc(c.teamName(1))} +${V.res.inc[1]}.`} Stand im Spiel ${V.itemWins[0]} : ${V.itemWins[1]}.</p><button class="btn primary" data-act="next">${last ? 'Zur Wertung' : 'Nächste Runde'}</button>`;
     } else if (V.phase === 'result' && c.round) { const mus = g.type === 'music' && g.items.some(x => x.yt || x.audio);
       act = `<p class="small num" style="margin:0">${c.solo ? (c.gameLeaders().length ? 'Die meisten Punkte: ' + esc(c.names(c.gameLeaders())) + '.' : 'Niemand hat gepunktet.') : `${mus || g.type === 'quick' ? 'Punkte' : 'Runden'} in diesem Spiel ${V.itemWins[0]} : ${V.itemWins[1]}.`} Die Punkte sind schon verteilt (${mus ? '3, 2, 1 für die Schnellsten mit der richtigen Antwort' : g.type === 'quick' ? '1 pro Frage' : '1 pro gewonnener Runde'}). Korrigieren kannst du unten.</p>
@@ -682,15 +735,18 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
     if (V.phase === 'result' && V.toast) act = `<p class="small gmcheers">${ic('glass')}<span><b>Jetzt anstoßen.</b> ${esc(c.toastTo())}</span></p>` + act;
     if (V.phase === 'final') { const W = c.solo ? c.soloWinners() : null, w = c.solo ? null : c.winner(), who = c.solo ? (W.length ? c.names(W) : '') : w === null ? '' : c.teamName(w);
       const taken = V.show.title !== V.show.baseTitle;
-      act = (V.awardsN ? `<button class="btn ${V.awards ? '' : 'primary'}" data-act="awardsToggle">${ic('star')} ${V.awards ? 'Zurück zum Ergebnis' : 'Auszeichnungen zeigen'}</button><p class="small muted" style="margin:0">${V.awards ? 'Der Fernseher zeigt die Auszeichnungen, jedes Handy die eigene.' : `Wer war am Buzzer am besten, wer hat am besten geflunkert? ${V.awardsN} ${V.awardsN === 1 ? 'Auszeichnung wartet' : 'Auszeichnungen warten'}.`}</p>` : '')
+      const Ce = V.ceremony, ns = Ce && Ce.next && c.player(Ce.next);
+      act = (Ce ? `<p class="small" style="margin:0">Siegerehrung ${Ce.k + 1} von ${Ce.n}: <b>${esc((c.player(Ce.cur.id) || {}).name || '?')}</b></p><div class="row"><button class="btn primary" data-act="ceremony" data-arg="${Ce.k + 1}">${ns ? 'Weiter: ' + esc(ns.name) : V.awardsN ? 'Weiter zu den Auszeichnungen' : 'Zurück zum Ergebnis'}</button>${Ce.k ? `<button class="btn ghost" data-act="ceremony" data-arg="${Ce.k - 1}">Zurück</button>` : ''}<button class="btn ghost" data-act="ceremony" data-arg="-1">Beenden</button></div>`
+          : `<button class="btn ${V.awards ? '' : 'primary'}" data-act="ceremony" data-arg="0">${ic('star')} Siegerehrung ${V.awards ? 'noch einmal' : 'starten'}</button>${V.awards ? '' : '<p class="small muted" style="margin:0">Der Fernseher ehrt alle nacheinander, vom letzten Platz bis zum Sieg, mit allem, was sie heute geschafft haben. Du schaltest weiter.</p>'}`)
+        + (V.awardsN && !Ce ? `<button class="btn" data-act="awardsToggle">${ic('star')} ${V.awards ? 'Zurück zum Ergebnis' : 'Nur die Auszeichnungen zeigen'}</button><p class="small muted" style="margin:0">${V.awards ? 'Der Fernseher zeigt die Auszeichnungen, jedes Handy die eigene.' : `Wer war am Buzzer am besten, wer hat am besten geflunkert? ${V.awardsN} ${V.awardsN === 1 ? 'Auszeichnung wartet' : 'Auszeichnungen warten'}.`}</p>` : '')
         + (who ? `<div class="krgm star">${ic('star')}<span>${taken ? `Die nächste Show heißt <b>${esc(V.show.title)}</b>.` : `Der Stern wandert: ${esc(who)} ${c.solo && W.length > 1 ? 'übernehmen' : 'übernimmt'} die Show? Der Fernseher zeigt dann den neuen Namen, auch in der nächsten Runde.`}</span>${taken ? '' : `<button class="btn sm primary" data-act="titleTake">Show übergeben</button>`}</div>` : '')
         + `<div class="row"><button class="btn primary" data-act="reset" data-arg="keep">Neue Show, gleiche Spieler</button><button class="btn ghost" data-act="reset">Neue Show, alle neu</button></div>`; }
 
     const lobby = V.phase === 'lobby', n = V.games.length;
-    const editable = k => lobby || k > V.g || (k === V.g && V.phase === 'intro');
+    const editable = k => !V.games[k].finale && (lobby || k > V.g || (k === V.g && V.phase === 'intro'));
     const agenda = `<ol class="agenda">${V.games.map((x, k) => { const w = V.gameWinners[k]; const done = !lobby && (k < V.g || V.phase === 'final');
       const res = !done ? '' : (w === null || w === undefined) ? '<span>–</span>' : Array.isArray(w) ? `<span class="small">${esc(c.names(w.map(id => c.player(id)).filter(Boolean)))}</span>` : `<span style="color:${c.tcol(w)}">${c.tic(w)}</span>`;
-      const tools = (x.type === 'hunt' && V.huntList ? `<button class="btn sm ghost" data-act="huntPrint" aria-label="Druckliste mit Nummern und Codes" title="Druckliste mit Nummern und Codes">${ic('tree')}</button>` : '') + (editable(k) ? `<button class="btn sm ghost" data-act="edit" data-arg="${k}" aria-label="Fragen von ${esc(x.title)} ansehen und bearbeiten">${ic('edit')}</button>` : '')
+      const tools = (x.type === 'hunt' && !x.finale && V.huntList ? `<button class="btn sm ghost" data-act="huntPrint" aria-label="Druckliste mit Nummern und Codes" title="Druckliste mit Nummern und Codes">${ic('tree')}</button>` : '') + (editable(k) ? `<button class="btn sm ghost" data-act="edit" data-arg="${k}" aria-label="Fragen von ${esc(x.title)} ansehen und bearbeiten">${ic('edit')}</button>` : '')
  + (lobby && !x.block && k > 0 ? `<button class="btn sm ghost" data-act="blockSet" data-arg="${k}" aria-label="Ab hier neuer Block mit Pause" title="Ab hier neuer Block mit Pause">${ic('flag')}</button>` : '')
         + (lobby ? `<button class="btn sm ghost" data-act="lineupMove" data-arg="${k}:-1" aria-label="früher" ${k === 0 ? 'disabled' : ''}>${ic('up')}</button><button class="btn sm ghost" data-act="lineupMove" data-arg="${k}:1" aria-label="später" ${k === n - 1 ? 'disabled' : ''}>${ic('down')}</button><button class="btn sm ghost" data-act="lineupRemove" data-arg="${k}" aria-label="${esc(x.title)} entfernen" ${n === 1 ? 'disabled' : ''}>${ic('cross')}</button>` : '');
       const head = x.block ? `<li class="blk" data-k="blk-${k}"><span>${esc(x.block)}</span>${lobby ? `<button class="btn sm ghost" data-act="blockSet" data-arg="${k}" aria-label="Block umbenennen oder entfernen">${ic('edit')}</button>` : ''}</li>` : '';
@@ -720,12 +776,19 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
         <button class="btn sm ghost" data-act="mySetDelete" data-arg="${esc(x.id)}" aria-label="${esc(x.name)} löschen" title="Löschen">${ic('cross')}</button></span></li>`).join('')}</ul>` : ''}
       <div class="row"><button class="btn sm" data-act="mySetNew">${ic('save')} Ablauf als neues Set speichern</button><button class="btn sm ghost" data-act="mySetImport">${ic('upload')} Set-Datei laden</button></div>
       <p class="small muted" style="margin:0">So baust du ein eigenes Set: Ablauf zusammenstellen, mit dem Stift die Fragen jedes Spiels ändern oder eigene eintragen, dann unter einem Namen speichern. Gespeicherte Sets gibt es in jeder Show, auch unter einem anderen Show-Code. Mit dem Pfeil nach unten bekommst du eine Datei als Sicherung oder zum Weitergeben.</p></div>` : '';
-    const ablauf = `<section class="stack"><h3>Ablauf · ${n} Spiele · ${lobby ? 'ca. ' + est(V.estimate || 0) + ' · ' : V.estimate ? 'noch ca. ' + est(V.estimate) + ' · ' : ''}${c.round ? V.games.reduce((a, x) => a + x.items.length, 0) + ' Runden, je 1 Punkt' : V.games.reduce((a, _, k) => a + k + 1, 0) + ' Punkte'}</h3>${lengths}${sets}${mysets}${lobby ? '<p class="small muted" style="margin:0">Stell dir die Show zusammen: Spiele dazunehmen, sortieren, entfernen. Mit dem Stift siehst du alle Fragen, kannst andere aus dem Katalog ankreuzen und eigene schreiben. Mit der Fahne beginnt ab diesem Spiel ein neuer Block, davor zeigt der Fernseher den Zwischenstand.</p>' : ''}${agenda}${library}${jump}</section>`;
+    // Baum-Finale: Schalter und Einstellungen, bis es losgeht
+    const Fi = V.finale, fOn = lobby ? Fi.on : Fi.at >= 0, fOpen = lobby || (Fi.at < 0 ? !(V.champ) : V.phase !== 'final' && (V.g < Fi.at || (V.g === Fi.at && ['break', 'intro'].includes(V.phase))));
+    const fset = (k, lbl, list, unit) => `<div class="fset"><span class="small">${lbl}</span><div class="row">${(list.includes(Fi[k]) ? list : [...list, Fi[k]].sort((a, b) => a - b)).map(n => `<button class="btn sm ${Fi[k] === n ? 'primary' : 'ghost'} num" aria-pressed="${Fi[k] === n}" data-act="finale" data-arg="${k}:${n}">${fmt(n)}${unit}</button>`).join('')}<button class="btn sm ghost" data-act="finaleAsk" data-arg="${k}" aria-label="${lbl}: andere Zahl">${ic('edit')}</button></div></div>`;
+    const finale = !fOpen ? '' : `<section class="stack fin"><h3>${ic('tree')} Baum-Finale</h3>
+      <div class="modes" role="group" aria-label="Baum-Finale"><button class="btn ${fOn ? 'primary' : 'ghost'}" data-act="finale" data-arg="on:1" aria-pressed="${fOn}">${V.phase === 'final' && !fOn ? 'Jetzt noch anhängen' : 'Mit Baum-Finale'}</button><button class="btn ${fOn ? 'ghost' : 'primary'}" data-act="finale" data-arg="on:0" aria-pressed="${!fOn}">Ohne, Punkte entscheiden</button></div>
+      <p class="small muted" style="margin:0">Du verteilst die gedruckten Bäume im Raum. Zum Schluss nennt der Fernseher eine Zahl. Die Führenden suchen sofort los, alle anderen je nach Rückstand später. Wer den Baum zuerst findet, gewinnt die Show.</p>
+      ${fOn ? fset('trees', `Bäume, nummeriert von 1 bis ${Fi.trees}`, [30, 50, 100], '') + fset('perPoint', 'Vorsprung pro Punkt', [1, 2, 3, 5], ' s') + fset('max', 'Die Letzten warten höchstens', [30, 45, 60, 90], ' s') : ''}</section>`;
+    const ablauf = `<section class="stack"><h3>Ablauf · ${n} Spiele · ${lobby ? 'ca. ' + est(V.estimate || 0) + ' · ' : V.estimate ? 'noch ca. ' + est(V.estimate) + ' · ' : ''}${c.round ? V.games.reduce((a, x) => a + (x.finale ? 0 : x.items.length), 0) + ' Runden, je 1 Punkt' : V.games.reduce((a, _, k) => a + k + 1, 0) + ' Punkte'}</h3>${lengths}${sets}${mysets}${lobby ? '<p class="small muted" style="margin:0">Stell dir die Show zusammen: Spiele dazunehmen, sortieren, entfernen. Mit dem Stift siehst du alle Fragen, kannst andere aus dem Katalog ankreuzen und eigene schreiben. Mit der Fahne beginnt ab diesem Spiel ein neuer Block, davor zeigt der Fernseher den Zwischenstand.</p>' : ''}${agenda}${library}${jump}</section>`;
     return `<div><span class="phase">${PHASES[V.phase]}</span><div class="status">${status}</div></div>
       <p class="err" role="alert" style="margin:-10px 0 -10px">${esc(L.error || '')}</p>
       <section class="stack">${act}${V.canCount || V.endAt ? (cd => `<button class="btn" data-act="countdown">${ic('stop10')} ${cd === null ? 'Noch 10 Sekunden ansagen' : `Countdown stoppen (${cd} s)`}</button>${cd === null ? '' : '<p class="small muted" style="margin:0">Danach geht es von selbst weiter. Was auf den Handys schon eingetippt ist, wird mitgenommen.</p>'}`)(c.countdown()) : ''}
         ${V.undo ? `<button class="btn sm ghost undo" data-act="undo" data-arg="${V.undo.n}">${ic('reset')} Rückgängig: ${esc(V.undo.label)}</button>` : ''}</section>
-      ${lobby ? ablauf : ''}
+      ${finale}${lobby ? ablauf : ''}
       <section><h3>Punktestand korrigieren</h3><div class="stack">${c.solo ? (c.ranking().map(p => `<div class="scorefix"><span><i class="dot" style="background:${c.pc(p)}"></i>${esc(p.name)}</span><button class="btn sm" data-act="fix" data-arg="${p.id}:-1" aria-label="${esc(p.name)} einen Punkt abziehen">−1</button><b>${c.ps(p)}</b><button class="btn sm" data-act="fix" data-arg="${p.id}:1" aria-label="${esc(p.name)} einen Punkt dazu">+1</button></div>`).join('') || '<p class="small muted" style="margin:0">Noch keine Spieler.</p>') : [0,1].map(t => `<div class="scorefix"><span><i class="dot" style="background:${c.tcol(t)}"></i>${esc(c.teamName(t))}</span><button class="btn sm" data-act="fix" data-arg="${t}:-1" aria-label="einen Punkt abziehen">−1</button><b>${V.scores[t]}</b><button class="btn sm" data-act="fix" data-arg="${t}:1" aria-label="einen Punkt dazu">+1</button></div>`).join('')}</div></section>
       ${lobby ? '' : ablauf}
       <section><h3>Theme</h3>${themes}<p class="small muted" style="margin:10px 0 0">Das Theme ändert Bilder, Farben, Schriften und Teamnamen. Die Fragen kommen aus dem Inhaltspaket „${esc(V.show.contentPack)}“.</p></section>

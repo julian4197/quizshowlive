@@ -322,6 +322,7 @@
 
   /* Ereignisse, die einen Ton oder Effekt auslösen, aus zwei Zuständen ableiten */
   let seen = null;
+  const calls = V => ((V.hunt && V.hunt.claims) || []).length, cer = V => V.ceremony ? V.ceremony.k : -1;
   function cues(V) {
     const out = [];
     if (seen) {
@@ -329,8 +330,10 @@
       if (V.phase !== seen.phase) out.push(V.phase);
       if (V.awards && !seen.awards) out.push('awards');
       if (V.toast && !seen.toast) out.push('toast');
+      if (calls(V) > seen.calls) out.push('claim');
+      if (V.ceremony && cer(V) !== seen.cer) out.push('ceremony');
     }
-    seen = { phase: V.phase, buzz: V.buzz, awards: !!V.awards, toast: !!V.toast };
+    seen = { phase: V.phase, buzz: V.buzz, awards: !!V.awards, toast: !!V.toast, calls: calls(V), cer: cer(V) };
     return out;
   }
 

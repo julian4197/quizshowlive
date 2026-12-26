@@ -6,6 +6,12 @@
   "scoring": "round",
   "defaultLength": "90",
   "sets": 5,
+  "finale": {
+    "on": true,
+    "trees": 100,
+    "perPoint": 3,
+    "max": 45
+  },
   "always": {
     "until": "2026-12-27T06:00:00+01:00",
     "games": {

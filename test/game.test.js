@@ -7,7 +7,9 @@ const { Game, MELODIES, BET_JAR, cleanEmoji, itemKey, topicOf, topicsOf } = requ
 
 const ROOT = path.join(__dirname, '..');
 const themes = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/themes.json'), 'utf8'));
-const show = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/shows/weihnachten.json'), 'utf8'));
+const full = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/shows/weihnachten.json'), 'utf8'));
+// Das Baum-Finale hängt sich beim Start an den Ablauf an. Die Tests der übrigen Spiele laufen ohne, das Finale hat eigene Tests.
+const show = { ...full, finale: null };
 
 function setup() {
   let t = 1_000_000;
@@ -1749,4 +1751,84 @@ test('Anstoßen: genau einmal, beim ersten Spiel, das nach der Mitte zu Ende geh
     for (let k = 0; k < total; k++) { if (g.S.phase === 'break') g.act('gm', null, 'go'); g.S.phase = 'reveal'; g.act('gm', null, 'next'); assert.equal(g.S.phase, 'result'); if (g.view('tv').toast) at.push(k); g.act('gm', null, 'award', ''); assert.equal(g.view('tv').toast, false); }
     assert.deepEqual(at, [Math.floor(total / 2)], 'Spiele: ' + total);
   }
+});
+
+// ---------- Baum-Finale und Siegerehrung ----------
+function finaleGame(mode, names) {
+  let t = 1_000_000; const g = new Game({ show: full, themes, now: () => t });
+  g.act('gm', null, 'mode', mode); const P = names.map((n, k) => g.join(null, n, k % 2).player);
+  const toFinale = () => { const k = g.finaleAt; g.act('gm', null, 'jump', k); assert.equal(g.S.phase, 'intro'); g.act('gm', null, 'play'); };
+  return { g, P, toFinale, add: ms => { t += ms; } };
+}
+
+test('Baum-Finale: hängt ab dem Start hinten am Ablauf, lässt sich abschalten und bleibt aus Sets und neuer Show draußen', () => {
+  const { g } = finaleGame('solo', ['Mia', 'Ben']);
+  assert.equal(g.finaleAt, -1); const n = g.games.length, est = g.view('gm').estimate;
+  g.act('gm', null, 'finale', { on: false }); assert.ok(g.view('gm').estimate < est);
+  g.act('gm', null, 'start'); assert.equal(g.finaleAt, -1);
+  // Mitten in der Show einschalten und einstellen
+  g.act('gm', null, 'finale', { on: true, trees: '80', perPoint: '2,5' });
+  assert.equal(g.finaleAt, n); assert.equal(g.games[n].items[0].trees, 80); assert.equal(g.games[n].items[0].perPoint, 2.5); assert.match(g.games[n].rules, /80 Bäume/);
+  assert.ok(g.act('gm', null, 'finale', { trees: 'viele' }).error); assert.ok(g.act('gm', null, 'finale', { max: 999 }).error);
+  const id = g.act('gm', null, 'mySetSave', { name: 'Test' }).id; assert.ok(!g.mySet(id).games.some(x => x.finale)); assert.equal(g.view('gm').myset.dirty, false);
+  g.act('gm', null, 'reset', { keepPlayers: true });
+  assert.equal(g.finaleAt, -1); assert.equal(g.finaleCfg.trees, 80);
+  g.act('gm', null, 'start'); assert.equal(g.games.filter(x => x.finale).length, 1);
+});
+
+test('Baum-Finale: Punkte sind Vorsprung, der Letzte wartet höchstens max, dazwischen anteilig', () => {
+  const { g, P, toFinale } = finaleGame('solo', ['Mia', 'Ben', 'Lea']), [a, b, c] = P;
+  g.act('gm', null, 'start');
+  g.S.pscores = { [a.id]: 10, [b.id]: 6, [c.id]: 4 };
+  assert.deepEqual(g.view('tv').finale.delays, { [a.id]: 0, [b.id]: 12, [c.id]: 18 });
+  g.S.pscores = { [a.id]: 40, [b.id]: 20, [c.id]: 0 };
+  toFinale(); assert.deepEqual(g.S.hunt.delays, { [a.id]: 0, [b.id]: 23, [c.id]: 45 });
+  const T = finaleGame('teams', ['Mia', 'Ben']); T.g.act('gm', null, 'start'); T.g.S.scores = [3, 8]; T.toFinale();
+  assert.deepEqual(T.g.S.hunt.delays, { 0: 15, 1: 0 });
+});
+
+test('Baum-Finale: Gefunden rufen, Spielleiter prüft, Finder gewinnt die Show auch mit weniger Punkten', () => {
+  const { g, P, toFinale, add } = finaleGame('solo', ['Mia', 'Ben']), [a, b] = P;
+  g.act('gm', null, 'start'); g.S.pscores = { [a.id]: 5, [b.id]: 1 }; toFinale();
+  const n = g.S.hunt.target; assert.ok(n >= 1 && n <= 100);
+  assert.ok(g.act('player', a.id, 'huntClaim').error, 'erst zählt der Fernseher herunter');
+  assert.ok(g.act('gm', null, 'huntFound', a.id).error);
+  add(5000); assert.ok(!g.act('player', a.id, 'huntClaim').error);
+  assert.ok(g.act('player', b.id, 'huntClaim').error, 'Ben wartet noch');
+  g.act('gm', null, 'huntNo', a.id); assert.deepEqual(g.view('tv').hunt.claims, []);
+  assert.match(g.act('player', a.id, 'huntClaim').error, /warten/);
+  add(12000); g.act('player', b.id, 'huntClaim'); add(3000); g.act('player', a.id, 'huntClaim');
+  assert.deepEqual(g.view('tv').hunt.claims, [b.id, a.id]);
+  g.act('gm', null, 'huntFound', b.id);
+  assert.deepEqual(g.S.champ, { id: b.id, n, ms: 12000 });
+  assert.deepEqual(g.S.pscores, { [a.id]: 5, [b.id]: 1 }, 'das Finale gibt keine Punkte');
+  g.act('gm', null, 'next'); assert.equal(g.S.phase, 'final'); assert.equal(g.view('tv').champ.name, 'Ben');
+  assert.deepEqual(g.S.gameWinners[g.finaleAt], [b.id]);
+  g.act('gm', null, 'titleTake'); assert.match(g.S.title, /^Bens /);
+  g.act('gm', null, 'undo'); g.act('gm', null, 'undo'); assert.equal(g.S.phase, 'play'); assert.equal(g.S.champ, null);
+  g.act('gm', null, 'huntRedraw'); assert.notEqual(g.S.hunt.target, n);
+  // Niemand findet ihn: die Punkte entscheiden
+  g.act('gm', null, 'reveal'); g.act('gm', null, 'next'); assert.equal(g.view('tv').champ, null);
+});
+
+test('Baum-Finale: nach dem letzten Spiel noch anhängen, Anstoßen bleibt nach der Mitte der übrigen Spiele', () => {
+  const { g } = finaleGame('teams', ['Mia', 'Ben']); g.act('gm', null, 'finale', { on: false }); g.act('gm', null, 'start');
+  g.act('gm', null, 'jump', g.games.length - 1); g.act('gm', null, 'skip'); assert.equal(g.S.phase, 'final');
+  g.act('gm', null, 'finale', { on: true }); assert.equal(g.S.phase, 'break'); assert.ok(g.game.finale);
+  g.act('gm', null, 'go'); g.act('gm', null, 'skip'); assert.equal(g.S.phase, 'final');
+  const h = finaleGame('teams', ['Mia', 'Ben']).g; h.S.games = h.games.slice(0, 4); h.S.length = null; h.act('gm', null, 'start');
+  h.act('gm', null, 'jump', 2); h.S.phase = 'reveal'; h.S.i = h.game.items.length - 1; h.act('gm', null, 'next'); assert.equal(h.S.toastG, 2);
+});
+
+test('Finale Siegerehrung: alle kommen einzeln dran, vom letzten Platz bis zum Finalsieg', () => {
+  const { g, P, toFinale, add } = finaleGame('solo', ['Mia', 'Ben', 'Lea']), [a, b, c] = P;
+  g.act('gm', null, 'start'); g.S.pscores = { [a.id]: 5, [b.id]: 1 }; g.S.stats = { [a.id]: { buzz: 2, won: 4 }, [b.id]: { won: 1 } };
+  assert.ok(g.act('gm', null, 'ceremony', 0).error);
+  c.online = true; toFinale(); add(60000); g.act('gm', null, 'huntFound', b.id); g.act('gm', null, 'next');
+  const page = k => { g.act('gm', null, 'ceremony', k); return g.view('tv').ceremony; };
+  assert.deepEqual([0, 1, 2].map(k => page(k).cur.id), [c.id, a.id, b.id]);
+  assert.deepEqual([0, 1, 2].map(k => page(k).cur.place), [3, 2, 1]);
+  assert.ok(page(1).cur.items.some(x => x.title === 'Buzzer-Blitz')); assert.equal(page(0).cur.items.length, 1);
+  assert.equal(page(2).cur.items[0].title, 'Finalsieg'); assert.equal(page(2).cur.win, true);
+  assert.equal(page(3), null); assert.ok(g.view('tv').awards);
 });
