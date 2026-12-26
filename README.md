@@ -87,6 +87,7 @@ Jede gewonnene Runde bringt sofort 1 Punkt (`"scoring": "round"` in der Show). W
 
 - **Rückgängig** nimmt die letzte Aktion zurück (falsch gewerteter Buzzer, zu früh aufgelöst, aus Versehen weitergeklickt), bis zu zehn Schritte. Punkte, Antworten und die Uhr stehen danach wieder wie vorher.
 - **Noch 10 Sekunden ansagen** startet einen Countdown auf Fernseher und Handys, wenn alle auf Nachzügler warten. Danach geht es von selbst weiter, was auf den Handys schon eingetippt ist, wird mitgenommen.
+- **Anstoßen**: Nach dem ersten Spiel hinter der Mitte der Show bitten Fernseher und Handys einmal zum Anstoßen auf den Sieger dieses Spiels.
 - **Auszeichnungen zeigen** (im Finale) ehrt einzelne Leute, zum Beispiel Buzzer-Blitz, Flunker-Genie oder Blitzreaktion. Jedes Handy zeigt außerdem, was die Person heute geschafft hat. Die Liste steht in `server/game.js` unter `AWARDS`.
 
 ## Eigene Inhalte
@@ -97,6 +98,7 @@ Inhalte und Aussehen sind reine Daten, dafür muss kein Code angepasst werden.
 - **Shows** liegen in `content/shows/`. Eine Show ist eine Liste von Spielen mit Titel, Regeln und Runden (`items`). Kopiere `weihnachten.json`, passe die Fragen an und starte mit `SHOW=meineshow npm start`.
 - **Showlängen** stehen in der Show unter `lengths`: pro Länge die Spiele (`id`), wie viele Runden (`n`, werden zufällig gezogen) und wo ein Block beginnt (`block`). `defaultLength` ist die Länge einer neuen Show, `alles` nimmt den kompletten Ablauf aus `games`. Der Spielleiter wählt die Länge in der Lobby und sieht die geschätzte Dauer.
 - **Fragen-Sets**: `sets` in der Show gibt die Zahl der Sets an, jede Frage mit `"set": k` gehört zu Set k. Fragen ohne `set` gibt es nur im gemischten Modus. Spiele ganz ohne `set` (Filmszenen, Spiele ohne Fragen) ziehen auch im Set zufällig.
+- **Feste Runden**: `always` in der Show nennt je Spiel Fragen oder Begriffe, von denen in jeder Show genau eine sicher drankommt, bis zum Zeitpunkt `until`. Danach sind es normale Runden im Topf.
 - **Fragenkatalog**: Im Spielleiter öffnet der Stift an einem Spiel den Editor. „Fragen aus dem Katalog“ zeigt alle vorhandenen Fragen für dieses Spiel zum Ankreuzen, mit Suche, Fragen-Modi und passenden Fragen aus anderen Spielen; „Eigene Frage“ schreibt eine neue. „Fragen wählen“ nimmt ein Spiel dazu und öffnet gleich den Katalog. Der Katalog ist die Show-Datei selbst, neue Fragen dort erscheinen automatisch.
 - **Bilder** gehören nach `public/assets/` und werden mit `/assets/...` eingebunden.
 

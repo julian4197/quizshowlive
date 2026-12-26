@@ -119,6 +119,7 @@
         if (c === 'buzz') SFX.buzz();
         else if (c === 'reveal') SFX.reveal();
         else if (c === 'intro') SFX.start();
+        else if (c === 'toast') SFX.clink();
         else if (c === 'awards') { SFX.win(); const t = V.themes[V.theme]; fx.celebrate([t.teamA, t.teamB, t.accent]); }
         else if (c === 'final') { SFX.win(); const t = V.themes[V.theme], w = V.scores[0] === V.scores[1] ? null : (V.scores[0] > V.scores[1] ? 0 : 1); fx.celebrate(w === null ? [t.teamA, t.teamB, t.accent] : [w ? t.teamB : t.teamA, t.accent, t.text]); }
       }

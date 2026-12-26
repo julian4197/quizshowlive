@@ -1324,7 +1324,7 @@ test('Fragen-Sets: jedes Set hat pro Fragespiel 5 Runden, Wechselspiele 6, die 5
 });
 
 test('Fragen-Set wählen: jedes Spiel spielt seine Set-Runden, bleibt bei neuer Show, zurück auf gemischt', () => {
-  let t = 1; const g = new Game({ show, themes, now: () => t });
+  let t = 1; const g = new Game({ show: { ...show, always: null }, themes, now: () => t });
   assert.equal(g.view('gm').qsets, 5);
   g.act('gm', null, 'lineupLength', '90');
   assert.equal(g.games.find(x => x.id === 'flunkern').items.length, 1, 'gemischt: wie die Länge es vorsieht');
@@ -1470,7 +1470,7 @@ test('Fragen-Modi Silvester und Memes: eigene Fragen für die bestehenden Spiele
     modeItems(show.games.find(g => g.id === 'flunkern'), m.key).forEach(it => assert.match(it.q, /___/));
     modeItems(show.games.find(g => g.id === 'schaetzen'), m.key).forEach(it => assert.equal(typeof it.a, 'number'));
   }
-  let t = 1; const g = new Game({ show, themes, now: () => t });
+  let t = 1; const g = new Game({ show: { ...show, always: null }, themes, now: () => t });
   assert.deepEqual(g.view('gm').qmodes.map(m => m.key), keys);
   g.act('gm', null, 'lineupLength', '90');
   const anyMode = () => g.games.some(x => x.items.some(it => keys.includes(it.set)));
@@ -1723,4 +1723,30 @@ test('Auszeichnungen: beste Person je Fähigkeit, Gleichstand zusammen, erst im 
   assert.ok(g.act('gm', null, 'awardsToggle').ok); assert.equal(g.view('tv').awards.length, 4);
   assert.deepEqual(g.view('player', c.id).myStats, ['2 Leute reingelegt']);
   g.S.mode = 'solo'; assert.ok(!g.awards().some(x => x.key === 'mvp'), 'im Einzelmodus steht das schon auf dem Podest');
+});
+
+test('Feste Runden: Eisbär kommt in „Wahr oder gelogen“ und beim Montagsmaler genau einmal vor, bis zum Ablauf', () => {
+  const A = show.always, name = it => it.q || it.a, hits = (g, id) => g.games.filter(x => x.id === id).map(x => x.items.filter(it => A.games[id].includes(name(it))).length);
+  for (const [id, list] of Object.entries(A.games)) for (const n of list) assert.ok(show.games.find(g => g.id === id).items.some(it => name(it) === n), n);
+  for (const qset of [null, 1, 2, 3, 4, 5, 'silvester', 'memes']) for (const L of ['30', '45', '60', '90', 'alles']) {
+    const g = new Game({ show, themes, now: () => 1 }); g.S.games = g.lineup(L, qset); g.S.qset = qset;
+    const n = g.games.map(x => x.items.length);
+    assert.deepEqual(hits(g, 'wahr'), [1], qset + ' ' + L); hits(g, 'montagsmaler').forEach(x => assert.equal(x, 1, qset + ' ' + L));
+    g.S.players = [{ id: 'a', name: 'A', team: 0, joined: true }]; g.start ? g.start() : g.act('gm', null, 'start');
+    assert.deepEqual(hits(g, 'wahr'), [1]); assert.deepEqual(g.games.map(x => x.items.length), n);
+  }
+  // Ein vorher gespeicherter Ablauf bekommt die Runde beim Start, von Hand ausgewählte Fragen bleiben
+  const old = () => show.games.filter(x => x.id === 'wahr').map(x => ({ ...x, items: x.items.slice(0, 3) }));
+  let g = new Game({ show, themes, now: () => 1 }); g.S.games = old(); g.act('gm', null, 'start'); assert.deepEqual(hits(g, 'wahr'), [1]);
+  g = new Game({ show, themes, now: () => 1 }); g.S.games = old(); g.games[0].picked = true; g.act('gm', null, 'start'); assert.deepEqual(hits(g, 'wahr'), [0]);
+  g = new Game({ show, themes, now: () => Date.parse(A.until) }); g.S.games = old(); g.act('gm', null, 'start'); assert.deepEqual(hits(g, 'wahr'), [0]);
+});
+
+test('Anstoßen: genau einmal, beim ersten Spiel, das nach der Mitte zu Ende geht', () => {
+  for (const total of [1, 2, 5, 13]) {
+    const g = new Game({ show, themes, now: () => 1 }); g.S.games = Array.from({ length: total }, () => ({ ...show.games.find(x => x.id === 'wahr'), items: [{ q: 'Ja?', a: true }] }));
+    g.act('gm', null, 'start'); const at = [];
+    for (let k = 0; k < total; k++) { if (g.S.phase === 'break') g.act('gm', null, 'go'); g.S.phase = 'reveal'; g.act('gm', null, 'next'); assert.equal(g.S.phase, 'result'); if (g.view('tv').toast) at.push(k); g.act('gm', null, 'award', ''); assert.equal(g.view('tv').toast, false); }
+    assert.deepEqual(at, [Math.floor(total / 2)], 'Spiele: ' + total);
+  }
 });

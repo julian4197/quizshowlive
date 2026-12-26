@@ -6,6 +6,21 @@
   "scoring": "round",
   "defaultLength": "90",
   "sets": 5,
+  "always": {
+    "until": "2026-12-27T06:00:00+01:00",
+    "games": {
+      "wahr": [
+        "In freier Natur können sich Eisbären und Pinguine begegnen.",
+        "Unter ihrem weißen Fell haben Eisbären schwarze Haut.",
+        "Die Haare im Eisbärenfell sind in Wirklichkeit durchsichtig."
+      ],
+      "montagsmaler": [
+        "Eisbär",
+        "Eisbär mit Schal",
+        "Eisbär auf einer Eisscholle"
+      ]
+    }
+  },
   "modes": [
     {
       "key": "silvester",
@@ -763,7 +778,18 @@
         },
         {
           "q": "In freier Natur können sich Eisbären und Pinguine begegnen.",
-          "a": false
+          "a": false,
+          "thema": "eisbaer-frage"
+        },
+        {
+          "q": "Unter ihrem weißen Fell haben Eisbären schwarze Haut.",
+          "a": true,
+          "thema": "eisbaer-frage"
+        },
+        {
+          "q": "Die Haare im Eisbärenfell sind in Wirklichkeit durchsichtig.",
+          "a": true,
+          "thema": "eisbaer-frage"
         },
         {
           "q": "Der Film „Stirb langsam“ spielt an Silvester.",
@@ -4645,6 +4671,7 @@
         },
         {
           "a": "Eisbär",
+          "thema": "eisbaer-malen",
           "secs": 60,
           "set": 5
         },
@@ -4846,6 +4873,16 @@
         },
         {
           "a": "Katze reißt den Baum um",
+          "secs": 75
+        },
+        {
+          "a": "Eisbär mit Schal",
+          "thema": "eisbaer-malen",
+          "secs": 60
+        },
+        {
+          "a": "Eisbär auf einer Eisscholle",
+          "thema": "eisbaer-malen",
           "secs": 75
         },
         {
