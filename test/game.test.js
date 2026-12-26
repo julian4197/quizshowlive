@@ -680,6 +680,17 @@ test('Blöcke: Pause mit Zwischenstand vor jedem Block, Spielleiter legt Blöcke
   assert.deepEqual(g.view('tv').huntPreview, { 0: 0, 1: 12 });
 });
 
+test('Malen: Farbe und Pinseldicke kommen am Fernseher an, Unsinn wird zu dünn und schwarz', () => {
+  const { g } = setup(); g.join(null, 'Cem', 0);
+  pin(g, 'montagsmaler', 6); toGame(g, 'draw');
+  const pid = g.S.draw.painter, put = st => g.act('player', pid, 'strokes', st);
+  put([{ c: 9, w: 3, p: [1, 2, 300, 4] }, [5, 6]]);
+  assert.deepEqual(g.view('tv').draw.st, [{ c: 9, w: 3, p: [1, 2, 200, 4] }, [5, 6]]);
+  put([{ c: '"><script>', w: 99, p: [1, 2], x: 1 }]);
+  assert.deepEqual(g.view('tv').draw.st, [{ c: 0, w: 0, p: [1, 2] }]);
+  for (const bad of [[null], [{ c: 1 }], [{ p: [1] }], [{ p: Array(12002).fill(1) }]]) assert.ok(put(bad).error);
+});
+
 test('Montagsmaler: Maler sieht den Begriff, malt live, andere buzzern', () => {
   const { g, a, b } = setup();
   const c = g.join(null, 'Cem', 0).player, d = g.join(null, 'Dana', 1).player;

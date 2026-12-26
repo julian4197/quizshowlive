@@ -480,10 +480,19 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .drawhint .ic{width:5cqw;height:5cqw}
 .pad{border-radius:calc(var(--radius) * .8);overflow:hidden;border:2px solid var(--line);aspect-ratio:1;width:100%;max-width:420px;align-self:center;background:#FFFDF8}
 .pad canvas{display:block;width:100%;height:100%;touch-action:none}
+/* Pinsel: links 10 Farben, rechts 4 Dicken, beides in zwei Reihen */
+.pens{display:flex;gap:10px;width:100%;max-width:420px;align-self:center}
+.penc,.penw{display:grid;gap:4px;grid-template-columns:repeat(5,minmax(0,1fr));flex:5}
+.penw{grid-template-columns:repeat(2,minmax(0,1fr));flex:2;padding-left:10px;border-left:1px solid var(--line)}
+.pen{display:grid;place-items:center;height:40px;padding:0;border:2px solid transparent;border-radius:12px;background:none;color:var(--text);cursor:pointer}
+.pen i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.55), 0 0 0 2.5px rgba(0,0,0,.35);color:#1B1410;font-size:17px}
+.pen .dot{margin:0;background:currentColor;color:inherit;box-shadow:none;width:5px;height:5px}
+.pen .d1{width:10px;height:10px} .pen .d2{width:17px;height:17px} .pen .d3{width:26px;height:26px}
+.pen[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 24%, transparent)}
 .padbtns{flex-wrap:nowrap}
 .padbtns .pbtn{flex:1;justify-content:center}
 .drw{display:block;width:100%;height:100%;background:#FFFDF8}
-.drw polyline{fill:none;stroke:#1B1410;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.drw polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .gallery{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:1cqw;width:min(86cqw,100%)}
 .gallery figure{margin:0;width:9cqw;display:flex;flex-direction:column;gap:.4cqw;animation:pop .5s var(--ease) both}
 .gallery .drw{flex:none;width:100%;height:auto;aspect-ratio:1;border-radius:.8cqw;border:.25cqw solid var(--line)}
@@ -552,7 +561,6 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .blkgames .bg:nth-child(2){animation-delay:.1s} .blkgames .bg:nth-child(3){animation-delay:.2s} .blkgames .bg:nth-child(4){animation-delay:.3s}
 /* Montagsmaler: Zeichnung live auf dem Fernseher */
 .easel{width:min(30cqw, 52cqh);aspect-ratio:1;border-radius:1.2cqw;overflow:hidden;border:.3cqw solid var(--line);box-shadow:0 1cqw 3cqw rgba(0,0,0,.35)}
-.easel .drw polyline{stroke-width:2}
 /* Wer war's?: die anonyme Antwort */
 .whotext{max-width:70cqw;font-size:4.2cqw;font-weight:800;line-height:1.2;text-wrap:balance;padding:2cqw 3cqw;border-radius:var(--radius);background:color-mix(in srgb, var(--surface) 92%, transparent);border:1px solid var(--line)}
 .page-play textarea.wa{min-height:96px;resize:none;font-size:18px;line-height:1.3}

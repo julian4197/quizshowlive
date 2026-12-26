@@ -160,12 +160,16 @@ function lev(a, b) {
 }
 const matches = (v, acc) => { const x = norm(v); if (!x) return false;
   return (acc || []).some(a => { const y = norm(a); if (!y) return false; if (x === y) return true; if (/^\d+$/.test(y)) return false; return lev(x, y) <= (y.length >= 10 ? 2 : y.length >= 5 ? 1 : 0); }); };
-// Zeichnung: Striche als Zahlenlisten [x, y, x, y, …] im Raster 0 bis 200
+// Zeichnung: Striche als { c: Farbe, w: Dicke, p: [x, y, x, y, …] } im Raster 0 bis 200; eine nackte Zahlenliste ist ein dünner schwarzer Strich.
+// Farbe und Dicke sind Nummern aus SQV.PEN (public/js/views.js), Anzahl hier mitpflegen.
+const PEN_COLORS = 10, PEN_WIDTHS = 4;
+const penNo = (n, max) => Number.isInteger(n) && n >= 0 && n < max ? n : 0;
 function cleanDrawing(v) {
   if (!Array.isArray(v) || !v.length || v.length > 300) return null;
   let total = 0; const out = [];
-  for (const s of v) { if (!Array.isArray(s) || s.length < 2 || s.length % 2) return null; total += s.length; if (total > 12000) return null;
-    const pts = s.map(n => Math.max(0, Math.min(200, Math.round(Number(n) || 0)))); out.push(pts); }
+  for (const x of v) { const s = x && !Array.isArray(x) ? x.p : x; if (!Array.isArray(s) || s.length < 2 || s.length % 2) return null; total += s.length; if (total > 12000) return null;
+    const pts = s.map(n => Math.max(0, Math.min(200, Math.round(Number(n) || 0))));
+    out.push(s === x ? pts : { c: penNo(x.c, PEN_COLORS), w: penNo(x.w, PEN_WIDTHS), p: pts }); }
   return out;
 }
 // Statistik raten: Wertebereich der Achse (lo unten, hi oben; bei Platzierungen ist 1 oben, siehe invert).

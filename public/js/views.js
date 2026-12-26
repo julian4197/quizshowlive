@@ -162,7 +162,19 @@
       + (it.unit ? `<text class="tg-unit" x="${TG.L - 12}" y="${TG.T - 20}" text-anchor="start">${esc(it.unit)}${inv ? ' (1 = ganz oben)' : ''}</text>` : '')
       + `<line class="tg-cut" x1="${kx}" x2="${kx}" y1="${TG.T - 10}" y2="${H - TG.B}"/>${lines}${real}<polyline class="tg-known" points="${P(ys.slice(0, k), 0)}"/><circle class="tg-dot" cx="${kx}" cy="${Y(last).toFixed(1)}" r="9"/>${draft}</svg>`;
   }
-  const drawSVG = st => `<svg class="drw" viewBox="0 0 200 200" aria-hidden="true">${(st || []).map(x => `<polyline points="${x.map(Number).join(' ')}"/>`).join('')}</svg>`;
+  // Malen: Farben und Pinseldicken (Raster 0 bis 200). Weiß ist die Papierfarbe und damit auch der Radierer.
+  const PEN = {
+    paper: 9,
+    colors: [['#1B1410', 'Schwarz'], ['#D62828', 'Rot'], ['#F7C325', 'Gelb'], ['#2E9E4F', 'Grün'], ['#2468D6', 'Blau'], ['#F07F1D', 'Orange'], ['#8A5230', 'Braun'], ['#F59BB5', 'Rosa'], ['#8245B5', 'Lila'], ['#FFFDF8', 'Weiß, radiert auch']],
+    widths: [[2.4, 'Dünn'], [6, 'Mittel'], [13, 'Dick'], [26, 'Sehr dick']]
+  };
+  // Alte Zeichnungen sind nackte Zahlenlisten: dünn und schwarz
+  const penOf = x => { const o = Array.isArray(x) ? { p: x } : x; return { p: o.p, col: (PEN.colors[o.c] || PEN.colors[0])[0], w: (PEN.widths[o.w] || PEN.widths[0])[0] }; };
+  // Ein einzelner Punkt braucht zwei gleiche Koordinaten, sonst zeigt SVG nichts an
+  const drawSVG = st => `<svg class="drw" viewBox="0 0 200 200" aria-hidden="true">${(st || []).map(x => { const o = penOf(x), p = o.p.map(Number); return `<polyline points="${(p.length === 2 ? p.concat(p) : p).join(' ')}" stroke="${o.col}" stroke-width="${o.w}"/>`; }).join('')}</svg>`;
+  const penBar = L => { const pen = L.pen || { c: 0, w: 0 };
+    return `<div class="pens"><div class="penc" role="group" aria-label="Farbe">${PEN.colors.map(([col, n], k) => `<button class="pen" data-act="penColor" data-arg="${k}" aria-label="${n}" aria-pressed="${pen.c === k}"><i style="background:${col}">${k === PEN.paper ? ic('eraser') : ''}</i></button>`).join('')}</div>`
+      + `<div class="penw" role="group" aria-label="Pinseldicke">${PEN.widths.map(([, n], k) => `<button class="pen" data-act="penWidth" data-arg="${k}" aria-label="${n}" aria-pressed="${pen.w === k}"><i class="dot d${k}"></i></button>`).join('')}</div></div>`; };
   function scorebar(V, c) {
     const L = V.phase === 'lobby' ? null : c.standing().lead;
     if (c.solo) { const R = c.ranking(), shown = R.slice(0, R.length > 6 ? 5 : 6);
@@ -466,7 +478,7 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
         else if (done) b = waitBox('Getippt!', 'Gleich kommt die Auflösung.');
         else b = `<p class="ph-q">${gapHTML(it.q)}</p><p class="small muted" style="margin:0">Was ist die Wahrheit?</p>` + hop((Bl.opts || []).length).map(k => { const o = Bl.opts[k], own = (Bl.own || []).includes(k);
             return `<button class="pbtn${(Bl.opts || []).length > 6 ? ' cmp' : ''}" ${own ? 'disabled' : `data-act="bluffPick" data-arg="${k}"`}><span class="L">${LET[k]}</span>${esc(o.t)}${own ? ' <span class="small muted nw">(deine)</span>' : ''}</button>`; }).join('') + `<p class="err" role="alert">${esc(L.error || '')}</p>`; }
-      else if (g.type === 'draw' && V.draw && V.draw.painter === p.id) b = `<p class="small muted num" style="margin:0">Runde ${V.i + 1} von ${g.n} · Du malst! Nicht sprechen, keine Buchstaben. Noch ${Math.ceil(c.drawLeft() / 1000)} s</p><p class="ph-q" style="margin:0">Male: <b>${esc(V.draw.word || '')}</b></p><div class="pad" data-k="dpad-${V.g}-${V.i}-${p.id}"><canvas id="drawpad" width="600" height="600" aria-label="Zeichenfläche"></canvas></div><div class="row padbtns"><button class="pbtn" data-act="drawClear">${ic('reset')} Alles löschen</button></div>`;
+      else if (g.type === 'draw' && V.draw && V.draw.painter === p.id) b = `<p class="small muted num" style="margin:0">Runde ${V.i + 1} von ${g.n} · Du malst! Nicht sprechen, keine Buchstaben. Noch ${Math.ceil(c.drawLeft() / 1000)} s</p><p class="ph-q" style="margin:0">Male: <b>${esc(V.draw.word || '')}</b></p><div class="pad" data-k="dpad-${V.g}-${V.i}-${p.id}"><canvas id="drawpad" width="600" height="600" aria-label="Zeichenfläche"></canvas></div>${penBar(L)}<div class="row padbtns"><button class="pbtn" data-act="drawClear">${ic('reset')} Alles löschen</button></div>`;
       else if (g.type === 'who') { const Wh = V.who || {}, others = c.joined.filter(x => x.id !== p.id);
         if (Wh.stage === 'write') b = Wh.mine ? waitBox('Antwort ist drin.', 'Gleich zeigt der Fernseher eine Antwort. Dann wird geraten.')
           : `<p class="ph-q">${esc(it.q)}</p><textarea id="wa" class="pin wa" maxlength="80" rows="3" placeholder="Deine Antwort, die anderen sehen sie nicht"></textarea><p class="err" role="alert">${esc(L.error || '')}</p><button class="pbtn primary" data-act="whoWrite">Abschicken</button>`;
@@ -496,7 +508,7 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
         if (mineQ[q.k] || sent[q.k] !== undefined) b = `<div class="center" data-k="qw-${q.k}"><div class="bigic okc">${ic('check')}</div><p class="ph-q">Antwort ist drin.</p><p class="muted small num">Frage ${q.k + 1} von ${q.n} · ${q.k + 1 < q.n ? 'die nächste kommt, wenn der Spielleiter weiterschaltet' : 'gleich kommt die Auflösung'}</p></div>`;
         else b = `<p class="small muted num" style="margin:0" data-k="qn-${q.k}">Frage ${q.k + 1} von ${q.n} · kein Zeitdruck</p><p class="ph-q">${esc(x.q)}</p>`
           + (x.img ? '<p class="small muted" style="margin:0">Das Bild siehst du auf dem Fernseher.</p>' : '')
-          + (x.draw ? `<div class="pad" data-k="pad-${V.g}-${V.i}-${q.k}"><canvas id="drawpad" width="600" height="600" aria-label="Zeichenfläche"></canvas></div><p class="err" role="alert">${esc(L.error || '')}</p><div class="row padbtns"><button class="pbtn" data-act="drawClear">${ic('reset')} Neu</button><button class="pbtn primary" data-act="drawSend" data-arg="${q.k}">Abschicken</button></div>`
+          + (x.draw ? `<div class="pad" data-k="pad-${V.g}-${V.i}-${q.k}"><canvas id="drawpad" width="600" height="600" aria-label="Zeichenfläche"></canvas></div>${penBar(L)}<p class="err" role="alert">${esc(L.error || '')}</p><div class="row padbtns"><button class="pbtn" data-act="drawClear">${ic('reset')} Neu</button><button class="pbtn primary" data-act="drawSend" data-arg="${q.k}">Abschicken</button></div>`
           : x.o ? hop(x.o.length).map(k => `<button class="pbtn" data-act="quick" data-arg="${q.k}:${k}"><span class="L">${'ABCD'[k]}</span>${esc(x.o[k])}</button>`).join('')
             : `<input id="qa-${q.k}" class="pin" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" maxlength="60" placeholder="Deine Antwort"><p class="err" role="alert">${esc(L.error || '')}</p><button class="pbtn primary" data-act="quickText" data-arg="${q.k}">Abschicken</button>`); }
       else if (g.type === 'search') { const Se = V.search || {}, mineN = Object.keys(Se.mine || {}).length;
@@ -708,5 +720,5 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
       <section class="stack"><button class="btn ghost sm" data-act="reset" data-arg="keep">${ic('reset')} Show zurücksetzen</button></section>`;
   }
 
-  W.SQV = { tvHTML, phoneHTML, gmHTML, ctx, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, TYPE_NAMES, CATALOG_TYPES };
+  W.SQV = { PEN, penOf, tvHTML, phoneHTML, gmHTML, ctx, ANSWER_TYPES, BUZZ_TYPES, PUSH_TYPES, TYPE_NAMES, CATALOG_TYPES };
 })(window);
