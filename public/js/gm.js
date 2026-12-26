@@ -49,6 +49,8 @@
     fix: a => { const [t, d] = a.split(':'); return /^\d$/.test(t) ? { t: Number(t), d: Number(d) } : { pid: t, d: Number(d) }; },
     award: a => a === '' ? null : /^\d$/.test(a) ? Number(a) : a.split(','),
     judge: a => a === '1',
+    ceremony: a => Number(a),
+    finale: a => { const [k, v] = a.split(':'); return { [k]: k === 'on' ? v === '1' : Number(v) }; },
     jump: a => Number(a),
     lineupRemove: a => Number(a),
     quickJudge: a => { const [pid, k, ok] = a.split(':'); return { pid, k: Number(k), ok: ok === '1' }; },
@@ -65,6 +67,8 @@
     if (type === 'lineupPick') { const r = await conn.act('lineupAdd', arg); if (!r || r.error) { showError(r ? r.error : 'Keine Verbindung'); return; }
       if (V.games[r.k]) openEditor(r.k, true); else L.pick = r.k; return; }
     if (type === 'edit') { openEditor(Number(arg)); return; }
+    if (type === 'finaleAsk') { const T = { trees: 'Wie viele Bäume sind es? Sie sind von 1 an durchnummeriert.', perPoint: 'Wie viele Sekunden Vorsprung bringt ein Punkt?', max: 'Wie viele Sekunden warten die Letzten höchstens?' };
+      const v = prompt(T[arg], V.finale[arg]); if (v === null || !v.trim()) return; const r = await conn.act('finale', { [arg]: v }); if (r && r.error) showError(r.error); return; }
     if (type === 'huntPrint') { huntPrint(); return; }
     if (type === 'blockSet') { const k = Number(arg), cur = (V.games[k] || {}).block || '';
       const name = prompt(cur ? 'Name des Blocks (leer lassen nimmt den Block weg):' : 'Ab diesem Spiel beginnt ein neuer Block. Davor zeigt der Fernseher den Zwischenstand. Name des Blocks:', cur || 'Neuer Block');

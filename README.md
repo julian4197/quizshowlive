@@ -88,6 +88,8 @@ Jede gewonnene Runde bringt sofort 1 Punkt (`"scoring": "round"` in der Show). W
 - **Rückgängig** nimmt die letzte Aktion zurück (falsch gewerteter Buzzer, zu früh aufgelöst, aus Versehen weitergeklickt), bis zu zehn Schritte. Punkte, Antworten und die Uhr stehen danach wieder wie vorher.
 - **Noch 10 Sekunden ansagen** startet einen Countdown auf Fernseher und Handys, wenn alle auf Nachzügler warten. Danach geht es von selbst weiter, was auf den Handys schon eingetippt ist, wird mitgenommen.
 - **Anstoßen**: Nach dem ersten Spiel hinter der Mitte der Show bitten Fernseher und Handys einmal zum Anstoßen auf den Sieger dieses Spiels.
+- **Baum-Finale**: Im Raum liegen gedruckte Bäume mit den Zahlen 1 bis 100. Nach dem letzten Spiel nennt der Fernseher eine zufällige Zahl. Wer vorne liegt, sucht sofort los, alle anderen je nach Rückstand später (Vorgabe: 3 Sekunden pro Punkt, die Letzten höchstens 45 Sekunden). Schon in den Pausen sehen alle, wie viele Sekunden Vorsprung sie haben. Wer den Baum findet, drückt „Gefunden!“, der Spielleiter bestätigt. Dieser Fund gewinnt die Show. An, aus und einstellen lässt es sich im Spielleiter bis zum Finale, auch mitten in der Show. Die Vorgabe steht unter `finale` in der Show-Datei.
+- **Siegerehrung** (am Ende): Der Fernseher ehrt alle einzeln, vom letzten Platz bis zum Sieg, mit allem, was sie heute geschafft haben. Danach kommen die Auszeichnungen.
 - **Auszeichnungen zeigen** (im Finale) ehrt einzelne Leute, zum Beispiel Buzzer-Blitz, Flunker-Genie oder Blitzreaktion. Jedes Handy zeigt außerdem, was die Person heute geschafft hat. Die Liste steht in `server/game.js` unter `AWARDS`.
 
 ## Eigene Inhalte

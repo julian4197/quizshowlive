@@ -120,8 +120,10 @@
         else if (c === 'reveal') SFX.reveal();
         else if (c === 'intro') SFX.start();
         else if (c === 'toast') SFX.clink();
+        else if (c === 'claim') SFX.buzz();
+        else if (c === 'ceremony') { const t = V.themes[V.theme], win = V.ceremony.cur.win; win ? SFX.win() : SFX.steal(); if (win) fx.celebrate([t.teamA, t.teamB, t.accent]); }
         else if (c === 'awards') { SFX.win(); const t = V.themes[V.theme]; fx.celebrate([t.teamA, t.teamB, t.accent]); }
-        else if (c === 'final') { SFX.win(); const t = V.themes[V.theme], w = V.scores[0] === V.scores[1] ? null : (V.scores[0] > V.scores[1] ? 0 : 1); fx.celebrate(w === null ? [t.teamA, t.teamB, t.accent] : [w ? t.teamB : t.teamA, t.accent, t.text]); }
+        else if (c === 'final') { SFX.win(); const t = V.themes[V.theme], w = SQV.ctx(V).winner(); fx.celebrate(w === null ? [t.teamA, t.teamB, t.accent] : [w ? t.teamB : t.teamA, t.accent, t.text]); }
       }
     },
     melody(m) { playMelody(m); },
@@ -130,7 +132,16 @@
   // Countdown: ein Tick pro Sekunde, ein Ton am Ende
   let lastTick = null;
   function tick() { const n = SQV.ctx(V).countdown(); if (n === lastTick) return; lastTick = n; if (n === 0) SFX.buzz(); else if (n) SFX.tick(); }
-  setInterval(() => { if (V && V.phase === 'play') { render(); tick(); } }, 50);
+  // Baum-Finale: Ticken beim Herunterzählen, ein Ton, wenn die Zahl kommt und jedes Mal, wenn wieder jemand lossuchen darf
+  let huntSec = null, huntOn = null;
+  function huntTick() {
+    const c = SQV.ctx(V); if (!c.game.finale || !V.hunt) { huntSec = huntOn = null; return; }
+    const e = c.elapsed(), s = e < 0 ? Math.ceil(-e / 1000) : 0, on = Object.values(V.hunt.delays).filter(d => e >= d * 1000).length;
+    if (huntSec !== null && s !== huntSec && s) SFX.tick();
+    if (huntOn !== null && on > huntOn) { if (huntOn) SFX.reveal(); else SFX.start(); }
+    huntSec = s; huntOn = on;
+  }
+  setInterval(() => { if (V && V.phase === 'play') { render(); tick(); huntTick(); } }, 50);
 
   // Ton freischalten und Vollbild
   const soundBtn = document.getElementById('soundBtn'), fsBtn = document.getElementById('fsBtn'), unlock = document.getElementById('unlock');

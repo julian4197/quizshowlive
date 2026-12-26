@@ -161,7 +161,7 @@ test('Mehrere Shows laufen gleichzeitig und unabhängig (?r=CODE)', async () => 
   assert.ok(saved.ok);
   assert.ok((await emit(gmB, 'act', { type: 'mySetLoad', arg: saved.id })).ok);
   assert.equal(srv.room('tanne-2').game.S.myset, saved.id);
-  assert.equal(JSON.stringify(srv.room('tanne-2').game.games), JSON.stringify(srv.room('stern1').game.games));
+  assert.equal(JSON.stringify(srv.room('tanne-2').game.games), JSON.stringify(srv.room('stern1').game.games.filter(g => !g.finale)));
 
   // Spielstand je Raum in eigenem Ordner
   await srv.close();

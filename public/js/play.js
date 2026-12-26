@@ -42,7 +42,9 @@
     const p = V.me && V.players.find(x => x.id === V.me);
     let win = false;
     if (V.phase === 'final' && p) {
-      if (V.mode === 'solo') { const sc = V.pscores || {}, best = Math.max(0, ...V.players.filter(x => x.joined).map(x => sc[x.id] || 0)); win = best > 0 && (sc[p.id] || 0) === best; }
+      const w = SQV.ctx(V);
+      if (w.champ) win = V.mode === 'solo' ? w.champ.id === p.id : w.champ.team === p.team;
+      else if (V.mode === 'solo') { const sc = V.pscores || {}, best = Math.max(0, ...V.players.filter(x => x.joined).map(x => sc[x.id] || 0)); win = best > 0 && (sc[p.id] || 0) === best; }
       else win = V.scores[p.team] > V.scores[1 - p.team];
     }
     if (!win) { cheered = false; if (fire) fire(); return; }
@@ -132,6 +134,7 @@
     async huntCode() { const el = document.getElementById('hc'), v = el ? el.value.replace(/\D/g, '') : '';
       if (v.length !== 3) { L.error = 'Der Code hat 3 Ziffern.'; render(); return; }
       L.error = ''; haptic(30); const r = await send('hunt', v); if (r && r.error) { const k = document.getElementById('hc'); if (k) { k.value = ''; k.focus(); } } },
+    huntClaim() { L.error = ''; haptic(60); send('huntClaim'); },
     react() { const ms = Math.round(now() - V.fireAt); haptic(ms < 0 ? 200 : 40); send('react', ms); },
     motion() { askMotion(); },
     penColor(arg) { L.pen.c = Number(arg); haptic(8); render(); },
@@ -276,5 +279,11 @@
       if (b.dataset.act === 'drawSend' && !painted()) return;
       A[b.dataset.act](b.dataset.arg); }
   }
-  setInterval(() => { if (V && V.phase === 'play') { render(); autoSend(); } }, 200);
+  // Baum-Finale: das Handy brummt, sobald man lossuchen darf
+  let waited = false;
+  function huntGo() {
+    const c = SQV.ctx(V), p = V.me && c.player(V.me); if (!p || !c.game.finale) { waited = false; return; }
+    const w = c.huntLeft(c.huntKey(p)) > 0; if (waited && !w) haptic([200, 80, 200, 80, 400]); waited = w;
+  }
+  setInterval(() => { if (V && V.phase === 'play') { render(); autoSend(); huntGo(); } }, 200);
 })();

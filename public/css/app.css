@@ -928,3 +928,28 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .gmcheers{display:flex;align-items:center;gap:8px;margin:0}
 .gmcheers .ic{flex:none;color:var(--accent)}
 @media (prefers-reduced-motion: reduce){.cheers,.cheers .ic,.cheers-ic .ic{animation:none}}
+
+/* ---------- Baum-Finale ---------- */
+.hunt.lots{gap:.6cqw .8cqw;max-width:92cqw}
+.hunt.lots .hrow{font-size:1.5cqw}
+.podium .hs{display:inline-block;margin-left:1.2cqw;color:var(--accent);font-weight:800}
+.headline{display:flex;align-items:center;justify-content:center;gap:1cqw;margin:0;font-size:2cqw}
+.headline .ic{width:2.6cqw;height:2.6cqw;flex:none;color:var(--accent)}
+.hclaim{display:flex;flex-direction:column;align-items:center;gap:.3cqw;padding:1cqw 3.4cqw;border-radius:var(--radius);background:color-mix(in srgb, var(--c) 34%, var(--surface));border:.3cqw solid var(--c);font-size:2cqw;animation:pop .5s var(--ease) both}
+.hclaim b{font-size:3.8cqw;line-height:1.1}
+.page-play .ph-head2{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:12px 16px;border-radius:14px;background:color-mix(in srgb, var(--accent) 16%, var(--surface));border:1px solid var(--accent);text-align:left;font-size:15px}
+.page-play .ph-head2 .ic{width:26px;height:26px;flex:none;color:var(--accent)}
+.page-play .huntbtn{min-height:96px;font-size:28px}
+.page-play .huntbtn:disabled{font-size:18px;background:var(--surface);color:var(--muted);border-color:var(--line)}
+.fin h3{display:flex;align-items:center;gap:8px}
+.fin h3 .ic{width:20px;height:20px;color:var(--accent)}
+.fset{display:flex;flex-direction:column;gap:6px}
+
+/* ---------- Finale Siegerehrung ---------- */
+.cer{display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.cer .pill{border-color:var(--c)}
+.cer.win .pill{background:var(--accent);color:var(--onAccent)}
+.cer h1{color:color-mix(in srgb, var(--c) 45%, var(--text))}
+.cer.win h1{color:var(--accent)}
+.awards b.solo{grid-row:1 / span 3;align-self:center}
+@media (prefers-reduced-motion: reduce){.hclaim{animation:none}}

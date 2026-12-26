@@ -51,10 +51,10 @@ const COUNT_TYPES = ['mc', 'music', 'tf', 'estimate', 'sort', 'trend', 'quick', 
 const COUNT_MS = 10000;
 // Rückgängig: diese Aktionen des Spielleiters lassen sich zurücknehmen, mit Name für den Knopf
 const UNDO = { go: 'Pause beenden', play: 'Spiel starten', skip: 'Spiel überspringen', jump: 'Springen', reveal: 'Auflösen', judge: 'Buzzer werten', next: 'Weiter', award: 'Weiter zum nächsten Spiel',
-  quickNext: 'Frage schließen', liveEval: 'Auswerten', huntFound: 'Baum gefunden', whoShow: 'Antwort zeigen', bluffShow: 'Antworten zeigen', timeUp: 'Zeit um' };
+  quickNext: 'Frage schließen', liveEval: 'Auswerten', huntFound: 'Baum gefunden', huntRedraw: 'Andere Zahl', whoShow: 'Antwort zeigen', bluffShow: 'Antworten zeigen', timeUp: 'Zeit um' };
 const MAX_UNDO = 10;
 // Gehört nicht zum Spielverlauf und bleibt beim Zurücknehmen, wie es ist
-const UNDO_KEEP = ['players', 'games', 'theme', 'rev', 'undoRev'];
+const UNDO_KEEP = ['players', 'games', 'theme', 'rev', 'undoRev', 'finale'];
 /* Auszeichnungen im Finale. val: Wert aus S.stats (undefined oder 0 = nicht dabei), low: kleiner ist besser, min: ab diesem Wert.
    Reihenfolge = Vorrang, wenn es mehr Auszeichnungen gibt, als auf den Fernseher passen. */
 const de = (n, d) => n.toFixed(d).replace('.', ',');
@@ -82,6 +82,10 @@ const MAX_PLAYERS = 40;
 // Baum-Jagd: Mini-Bäume mit Nummer und geheimem Code unter dem Fuß
 // Tannenbaum suchen: so viele Bäume auf jedem Handy, so lange (ms) muss man zwischen zwei Bäumen warten
 const SEARCH_TREES = 100, SEARCH_GAP_MS = 100;
+// Baum-Finale (S.finale): gedruckte Bäume mit den Zahlen 1 bis n liegen im Raum. Die Punkte der Show sind der Vorsprung, wer den
+// gesuchten Baum zuerst findet, gewinnt die ganze Show. Vor dem Start zählt der Fernseher herunter, erst dann kommt die Zahl.
+const FINALE_ID = 'baumfinale', FINALE_LEAD_MS = 5000, FINALE_LOCK_MS = 10000;
+const FINALE = { on: false, trees: 100, perPoint: 3, max: 45 };
 const HUNT_LOCK_MS = 8000; // nach falschem Code kurz warten, damit niemand Codes durchprobiert
 const DRAW_SECS = 60; // Montagsmaler: Standardzeit pro Begriff
 // Lieder raten und Liedermix: erst 3 Sekunden, dann 5, dann 10 (jedes Mal von vorn). Wer zuerst richtig tippt, bekommt 3 Punkte, dann 2, dann 1.
@@ -210,7 +214,7 @@ function fresh(themeKey, mode) {
   return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
     taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [], draw: null, drawn: [], who: null, whoUsed: [],
-    bet: null, bluff: null, search: null, searchUsed: [], krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {}, qset: null, myset: null, endAt: 0, stats: {}, awardsOn: false, toastG: null };
+    bet: null, bluff: null, search: null, searchUsed: [], krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {}, qset: null, myset: null, endAt: 0, stats: {}, awardsOn: false, toastG: null, finale: null, champ: null, cer: null };
 }
 
 class Game {
@@ -411,7 +415,7 @@ class Game {
   mySet(id) { return this.sets.list().find(x => x.id === String(id || '')) || null; }
   lengths() {
     const J = this.joined().length;
-    return (this.show.lengths || []).map(L => { const games = this.lineup(L.key); return { key: L.key, label: L.label, min: L.min || null, est: estimateMin(games, J), games: games.length }; });
+    return (this.show.lengths || []).map(L => { const games = this.lineup(L.key); return { key: L.key, label: L.label, min: L.min || null, est: estimateMin(this.withFinale(games), J), games: games.length }; });
   }
 
   get T() { return this.themes[this.S.theme]; }
@@ -463,24 +467,56 @@ class Game {
 
   // Code unter dem Baum: dreistellig, aus Nummer und Schlüssel berechnet
   huntCode(n) { const h = crypto.createHash('sha256').update(this.S.huntSeed + ':' + n).digest(); return String(100 + (h.readUInt32BE(0) % 900)); }
-  huntTrees() { const it = this.games.find(g => g.type === 'hunt'); return Math.max(10, Math.min(200, Number(it && it.items[0] && it.items[0].trees) || 60)); }
+  huntTrees() { const it = this.game && this.game.type === 'hunt' ? this.game : this.games.find(g => g.type === 'hunt' && !g.finale); return Math.max(10, Math.min(200, Number(it && it.items[0] && it.items[0].trees) || 60)); }
   // Wartezeit je Team oder Spieler: Rückstand auf den Ersten mal Sekunden pro Punkt, gedeckelt. Jeder Stern (Blocksieg) spart Sekunden.
   huntDelays(it) {
     const per = Math.max(0, Number(it.perPoint ?? 3)), max = Math.max(0, Number(it.max ?? 60)), star = Math.max(0, Number(it.perStar ?? STAR_SECS)), d = {};
+    // Baum-Finale: Wer am weitesten hinten liegt, wartet höchstens max Sekunden, alle anderen anteilig weniger.
+    // So bleiben Unterschiede sichtbar, auch wenn jemand weit vorne liegt.
+    if (it.finale) {
+      const J = this.joined(), here = this.present(), sc = p => this.S.pscores[p.id] || 0, top = this.solo ? Math.max(0, ...J.map(sc)) : Math.max(...this.S.scores);
+      const gap = this.solo ? Math.max(0, ...here.map(p => top - sc(p))) : top - Math.min(...this.S.scores), rate = gap ? Math.min(per, max / gap) : 0;
+      const w = x => Math.min(max, Math.round((top - x) * rate));
+      if (this.solo) J.forEach(p => { d[p.id] = w(sc(p)); }); else [0, 1].forEach(t => { d[t] = w(this.S.scores[t]); });
+      return d;
+    }
     const st = this.stars().n, wait = (gap, key) => Math.max(0, Math.min(max, gap * per) - star * (st[key] || 0));
     if (this.solo) { const J = this.joined(), top = Math.max(0, ...J.map(p => this.S.pscores[p.id] || 0)); J.forEach(p => { d[p.id] = wait(top - (this.S.pscores[p.id] || 0), p.id); }); }
     else { const top = Math.max(...this.S.scores); [0, 1].forEach(t => { d[t] = wait(top - this.S.scores[t], t); }); }
     return d;
   }
+  // ---------- Baum-Finale ----------
+  // Einstellungen: Vorgabe aus dem Inhaltspaket (show.finale), geändert vom Spielleiter (S.finale)
+  get finaleCfg() { return { ...FINALE, ...(this.show.finale || {}), ...(this.S.finale || {}) }; }
+  // Das Finale hängt erst ab dem Start hinten am Ablauf. So bleibt es von Länge, Fragen-Set und eigenen Sets unabhängig.
+  get finaleAt() { return this.games.findIndex(g => g.finale); }
+  finaleGame() {
+    const { trees, perPoint, max } = this.finaleCfg;
+    return { id: FINALE_ID, type: 'hunt', finale: true, title: 'Das Baum-Finale', cat: 'Finale', block: 'Finale', icon: 'tree', img: '/assets/games/baumjagd.webp',
+      rules: `Im Raum sind ${trees} Bäume mit den Zahlen 1 bis ${trees} verteilt. Der Fernseher nennt eine Zahl, dann wird gesucht. Je mehr Punkte ihr habt, desto früher startet ihr. Wer den Baum zuerst findet, gewinnt die Show!`,
+      items: [{ finale: true, trees, perPoint, max }] };
+  }
+  withFinale(games) { return this.finaleCfg.on ? [...this.noFinale(games), this.finaleGame()] : games; }
+  noFinale(games) { return games.filter(g => !g.finale); }
+  // Wer hat das Finale gewonnen? Gibt es niemanden (oder ist die Person weg), entscheiden wieder die Punkte.
+  champ() { const C = this.S.champ, p = C && this.player(C.id); return p ? { ...C, team: p.team, name: p.name } : null; }
+
   // Kann der Spielleiter jetzt die letzten 10 Sekunden ansagen? Bei Liedern und Filmszenen erst, wenn der Ausschnitt lief.
   canCount() { const S = this.S; return S.phase === 'play' && COUNT_TYPES.includes(this.game.type) && !(staged(this.game, this.item) && !S.mstage); }
   huntDelay(pid) { const H = this.S.hunt, p = this.player(pid); if (!H || !p) return 0; return (this.solo ? H.delays[pid] : H.delays[p.team]) || 0; }
+
+  // Zufällige Baumnummer, die noch nicht dran war
+  huntPick() {
+    const n = this.huntTrees(), used = this.S.huntUsed || (this.S.huntUsed = []), all = Array.from({ length: n }, (_, k) => k + 1);
+    let free = all.filter(x => !used.includes(x)); if (!free.length) { used.length = 0; free = all; }
+    const target = free[crypto.randomInt(free.length)]; used.push(target); return target;
+  }
 
   resetItem() {
     const t = this.now();
     // Plätzchen-Alarm: der Moment, in dem die Plätzchen fertig sind, ist zufällig
     const fireAt = this.game && this.game.type === 'react' ? t + 2500 + Math.round(Math.random() * 5000) : 0;
-    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, hintN: 0, endAt: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t] });
+    Object.assign(this.S, { qfix: {}, pauseAt: null, paused: 0, ans: {}, ansAt: {}, mstage: 0, hintN: 0, endAt: 0, buzz: null, locked: [], playStart: t, taps: {}, live: ['', ''], res: null, musicUntil: 0, fireAt, hunt: null, draw: null, who: null, bluff: null, search: null, qk: 0, qStarts: [t], champ: null, cer: null });
     // Tannenbaum suchen: alle suchen dieselbe Zahl, aber jedes Handy hat die Bäume anders verteilt (Abgucken bringt nichts)
     if (this.game && this.game.type === 'search' && this.S.phase === 'play') {
       const n = this.searchTrees(), used = this.S.searchUsed || (this.S.searchUsed = []);
@@ -489,10 +525,8 @@ class Game {
       this.S.search = { target, n, seed: uid() + uid(), open: {}, last: {} };
     }
     if (this.game && this.game.type === 'hunt' && this.S.phase === 'play') {
-      const it = this.item, n = this.huntTrees(), used = this.S.huntUsed || (this.S.huntUsed = []);
-      let free = Array.from({ length: n }, (_, k) => k + 1).filter(x => !used.includes(x)); if (!free.length) { used.length = 0; free = Array.from({ length: n }, (_, k) => k + 1); }
-      const target = free[crypto.randomInt(free.length)]; used.push(target);
-      this.S.hunt = { target, delays: this.huntDelays(it), locks: {} };
+      this.S.hunt = { target: this.huntPick(), delays: this.huntDelays(this.item), locks: {}, claims: [] };
+      if (this.game.finale) this.S.playStart = t + FINALE_LEAD_MS;
     }
     const type = this.game && this.S.phase === 'play' ? this.game.type : '';
     if (type === 'draw') this.S.draw = { painter: this.pickPainter(), st: [] };
@@ -670,6 +704,24 @@ class Game {
     for (const a of all) if (picked.length < MAX_AWARDS && !picked.includes(a)) take(a);
     return all.filter(a => picked.includes(a));
   }
+  // Finale Siegerehrung: eine Seite pro Person, vom letzten Platz bis zu den Siegern, mit allem, was sie heute geschafft hat
+  ceremony() {
+    const S = this.S, C = this.champ(), sc = p => S.pscores[p.id] || 0, st = p => (S.stats || {})[p.id] || {}, won = p => st(p).won || 0;
+    // Wer nicht mehr verbunden ist und nichts geholt hat, war vermutlich ein Test-Handy
+    const J = this.joined().filter(p => p.online || sc(p) || Object.keys(st(p)).length || (C && C.id === p.id));
+    const lead = this.solo ? null : C ? C.team : S.scores[0] === S.scores[1] ? null : S.scores[0] > S.scores[1] ? 0 : 1;
+    const first = p => (C && C.id === p.id ? 1 : 0), inLead = p => (lead !== null && p.team === lead ? 1 : 0);
+    const list = J.sort((a, b) => first(b) - first(a) || (this.solo ? sc(b) - sc(a) : inLead(b) - inLead(a) || won(b) - won(a)) || a.name.localeCompare(b.name, 'de'));
+    const titles = this.awards();
+    return list.map(p => {
+      const place = !this.solo ? null : first(p) ? 1 : 1 + list.filter(x => x !== p && (first(x) || sc(x) > sc(p))).length;
+      const mine = titles.filter(a => a.who.includes(p.id)), items = mine.map(a => ({ icon: a.icon, title: a.title, text: a.text }));
+      if (first(p)) items.unshift({ icon: 'tree', title: 'Finalsieg', text: `Baum ${C.n} als Erstes gefunden` });
+      for (const a of AWARDS) if (!mine.some(m => m.key === a.key) && this.statOk(a, st(p))) items.push({ icon: a.icon, title: '', text: a.text(a.val(st(p))) });
+      if (!items.length) items.push({ icon: 'star', title: '', text: won(p) ? 'in einer Runde gepunktet' : 'bis zum Finale mitgespielt' });
+      return { id: p.id, place, win: C ? (this.solo ? !!first(p) : inLead(p) === 1) : this.solo ? place === 1 && sc(p) > 0 : inLead(p) === 1, items: items.slice(0, 6).map(x => ({ ...x, text: cap(x.text) })) };
+    }).reverse();
+  }
   // Für das eigene Handy im Finale: was habe ich heute geschafft?
   myStats(pid) { const st = (this.S.stats || {})[pid]; return AWARDS.filter(a => a.key !== 'brave' && this.statOk(a, st)).map(a => a.text(a.val(st))); }
 
@@ -686,6 +738,8 @@ class Game {
     if (S.pauseAt) { S.paused += this.now() - S.pauseAt; S.pauseAt = null; }
     S.buzz = null; S.endAt = 0;
     S.res = this.evaluate();
+    // Baum-Finale: keine Punkte, der Fund entscheidet die Show
+    if (this.game.finale) { const H = S.hunt || {}; S.champ = H.winner ? { id: H.winner, n: H.target, ms: S.ans[H.winner] || 0 } : null; S.phase = 'reveal'; return; }
     this.tally(S.res, 1);
     this.markSeen();
     // Plätzchen setzen: nur was auf der richtigen Antwort lag, bleibt in der Dose
@@ -836,7 +890,7 @@ class Game {
       }
     } else if (g.type === 'hunt') {
       const H = S.hunt || {}, tm = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
-      res.answer = `Baum ${H.target} · Code ${H.target ? this.huntCode(H.target) : '–'}`;
+      res.answer = g.finale ? `Baum ${H.target}` : `Baum ${H.target} · Code ${H.target ? this.huntCode(H.target) : '–'}`;
       PLs.forEach(p => mark(p, H.winner === p.id, H.winner === p.id ? `gefunden nach ${tm(S.ans[p.id] || 0)}` : '–'));
     } else if (g.type === 'search') {
       // Wer den Baum mit der Zahl am schnellsten findet, gewinnt die Runde
@@ -931,7 +985,7 @@ class Game {
 
   publicGame(g, k, role) {
     const cur = k === this.S.g;
-    const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, block: g.block || null, ...(g.wait ? { wait: g.wait } : {}), ...this.look(g) };
+    const out = { type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: g.items.length, block: g.block || null, ...(g.wait ? { wait: g.wait } : {}), ...(g.finale ? { finale: true } : {}), ...this.look(g) };
     if (cur) out.items = g.items.map(it => {
       // why: Erklärung zur Kurve, verrät den Verlauf. a, b, acc: Lösungen (b ist beim Lieder-Mix die Melodie, acc die erlaubten Schreibweisen beim Flunkern)
       const c = { ...it }; delete c.a; delete c.b; delete c.acc; delete c.years; delete c.why; delete c.thema;
@@ -947,6 +1001,11 @@ class Game {
     return out;
   }
 
+  cerView() {
+    if (this.S.phase !== 'final' || !Number.isInteger(this.S.cer)) return null;
+    const list = this.ceremony(), k = Math.min(this.S.cer, list.length - 1); if (k < 0) return null;
+    return { k, n: list.length, cur: list[k], next: list[k + 1] ? list[k + 1].id : null };
+  }
   view(role, pid) {
     const S = this.S;
     const players = S.players.map(({ id, name, team, joined, online }) => ({ id, name, team, joined, online: !!online }));
@@ -967,7 +1026,11 @@ class Game {
       // Lieder: welcher Ausschnitt schon lief (0 = noch keiner) und wie lang die Ausschnitte sind
       mstage: S.mstage || 0, stages: stagesOf(this.game, this.item),
       search: S.search ? { target: S.search.target, n: S.search.n, gap: this.searchGap(), found: this.searchFound() } : null,
-      hunt: S.hunt ? { target: S.hunt.target, delays: S.hunt.delays, winner: S.hunt.winner || null } : null,
+      hunt: S.hunt ? { target: S.hunt.target, delays: S.hunt.delays, winner: S.hunt.winner || null, claims: (S.hunt.claims || []).map(x => x.id) } : null,
+      // Baum-Finale: Einstellungen und wer nach jetzigem Stand wie viele Sekunden nach den Führenden startet
+      finale: { ...this.finaleCfg, at: this.finaleAt, delays: this.finaleAt >= 0 && S.phase !== 'final' ? S.hunt && this.game.finale ? S.hunt.delays : this.huntDelays(this.games[this.finaleAt].items[0]) : null },
+      champ: S.phase === 'final' || S.phase === 'reveal' ? this.champ() : null,
+      ceremony: this.cerView(),
       draw: S.draw ? { painter: S.draw.painter, st: S.draw.st, secs: this.drawSecs(), emo: S.draw.emo || '' } : null,
       who: S.who ? { stage: S.who.stage, wrote: Object.keys(S.who.texts), text: S.who.author ? S.who.texts[S.who.author] : '' } : null,
       bluff: S.bluff ? { stage: S.bluff.stage, wrote: Object.keys(S.bluff.fakes), opts: S.bluff.opts.map(o => ({ t: o.t })) } : null,
@@ -985,7 +1048,7 @@ class Game {
     const free = this.krampusFree();
     v.krampusFree = free ? { kinds: free, leaders: this.leaders() } : null;
     // Pause vor einem Block mit Baum-Jagd: schon mal zeigen, wer wie lange warten müsste
-    if (S.phase === 'break') { for (let k = S.g; k < this.games.length && (k === S.g || !this.blockAt(k)); k++) if (this.games[k].type === 'hunt') { v.huntPreview = this.huntDelays(this.games[k].items[0] || {}); break; } }
+    if (S.phase === 'break') { for (let k = S.g; k < this.games.length && (k === S.g || !this.blockAt(k)); k++) if (this.games[k].type === 'hunt' && !this.games[k].finale) { v.huntPreview = this.huntDelays(this.games[k].items[0] || {}); break; } }
     if (role === 'gm') {
       v.games = this.games.map(g => ({ ...g, n: g.items.length, ...this.look(g), ...(g.type === 'trend' ? { items: g.items.map(it => ({ ...it, ...trendRange(it) })) } : {}) }));
       v.library = this.library.map(g => ({ id: g.id, type: g.type, title: g.title, cat: g.cat, rules: g.rules, n: Math.min(g.rounds || g.items.length, g.items.length), ...this.look(g) }));
@@ -995,22 +1058,23 @@ class Game {
       // Eigene Fragen-Sets: Liste und welches gerade geladen ist (dirty: Ablauf seitdem geändert)
       v.mysets = this.sets.list().map(x => ({ id: x.id, name: x.name, n: x.games.length, rounds: x.games.reduce((a, g) => a + (g.items || []).length, 0), at: x.at || 0 })).sort((a, b) => a.name.localeCompare(b.name, 'de'));
       const mine = S.myset && this.mySet(S.myset);
-      v.myset = mine ? { id: mine.id, name: mine.name, dirty: JSON.stringify(mine.games) !== JSON.stringify(this.games) } : null; v.qmodes = this.modes.map(m => ({ key: m.key, label: m.label || m.key, hint: m.hint || '', theme: m.theme || null })); v.estimate = S.phase === 'final' ? 0 : estimateMin(this.games.slice(S.phase === 'lobby' ? 0 : S.g), this.joined().length);
+      v.myset = mine ? { id: mine.id, name: mine.name, dirty: JSON.stringify(mine.games) !== JSON.stringify(this.noFinale(this.games)) } : null; v.qmodes = this.modes.map(m => ({ key: m.key, label: m.label || m.key, hint: m.hint || '', theme: m.theme || null })); v.estimate = S.phase === 'final' ? 0 : estimateMin(S.phase === 'lobby' ? this.withFinale(this.games) : this.games.slice(S.g), this.joined().length);
       v.ans = S.ans;
       const u = this.undos[this.undos.length - 1]; v.undo = u ? { n: this.undos.length, label: UNDO[u.type] } : null;
       v.canCount = this.canCount(); v.awardsN = S.phase === 'final' ? this.awards().length : 0;
       v.live = S.live;
-      if (S.hunt) v.hunt.code = this.huntCode(S.hunt.target);
+      if (S.hunt && !this.game.finale) v.hunt.code = this.huntCode(S.hunt.target);
       if (S.draw) { v.draw.word = this.item.a; if (this.item.b) v.draw.word2 = this.item.b; }
       if (S.who) { v.who.author = S.who.author; v.who.texts = S.who.texts; }
       if (S.bluff) { v.bluff.fakes = S.bluff.fakes; v.bluff.opts = S.bluff.opts; v.bluff.hidden = S.bluff.hidden || []; }
       if (v.bet) v.bet.alloc = S.bet.alloc;
       // Druckliste für die Bäume, nur wenn eine Baum-Jagd im Ablauf ist
-      if (this.games.some(g => g.type === 'hunt')) v.huntList = Array.from({ length: this.huntTrees() }, (_, k) => [k + 1, this.huntCode(k + 1)]);
+      if (this.games.some(g => g.type === 'hunt' && !g.finale)) v.huntList = Array.from({ length: this.huntTrees() }, (_, k) => [k + 1, this.huntCode(k + 1)]);
     } else {
       v.games = this.games.map((g, k) => this.publicGame(g, k, role));
       if (S.phase === 'reveal' || S.phase === 'result' || S.phase === 'final') v.games[S.g] = { ...v.games[S.g], items: this.games[S.g].items.map(it => { const c = { ...it }; if (role === 'player') delete c.img; if (this.games[S.g].type === 'trend') Object.assign(c, trendRange(it)); return c; }) };
       if (role === 'player') { v.me = pid; v.myAns = S.ans[pid]; if (S.phase === 'final') v.myStats = this.myStats(pid);
+        if (S.hunt) v.hunt.lock = S.hunt.locks[pid] || 0;
         // Nur der Maler sieht den Begriff, nur der Autor weiß, dass es seine Antwort ist
         if (S.draw && S.draw.painter === pid && S.phase === 'play') { v.draw.word = this.item.a; if (this.item.b) v.draw.word2 = this.item.b; }
         // Tannenbaum suchen: nur die eigenen, schon gedrehten Bäume (für ein Handy, das neu lädt)
@@ -1120,6 +1184,7 @@ const PL = {
   hunt(pid, code) {
     const S = this.S, H = S.hunt;
     if (S.phase !== 'play' || this.game.type !== 'hunt' || !H) return { error: 'Gerade keine Baum-Jagd' };
+    if (this.game.finale) return { error: 'Im Finale gibt es keine Codes' };
     const e = this.elapsed();
     if (e < this.huntDelay(pid) * 1000 - 500) return { error: 'Du bist noch nicht freigegeben' };
     if ((H.locks[pid] || 0) > this.now()) return { error: 'Kurz warten, dann nochmal versuchen' };
@@ -1127,6 +1192,16 @@ const PL = {
     if (code !== this.huntCode(H.target)) { H.locks[pid] = this.now() + HUNT_LOCK_MS; return { error: `Falscher Code. Das ist nicht Baum ${H.target}.` }; }
     S.ans[pid] = Math.round(e); H.winner = pid;
     return this.reveal();
+  },
+  // Baum-Finale: „Gefunden!“ rufen. Der Spielleiter schaut sich den Baum an und bestätigt. Rufen mehrere, zählt die Reihenfolge.
+  huntClaim(pid) {
+    const S = this.S, H = S.hunt;
+    if (S.phase !== 'play' || !this.game.finale || !H) return { error: 'Gerade kein Baum-Finale' };
+    const e = this.elapsed();
+    if (e < this.huntDelay(pid) * 1000 - 500) return { error: 'Du bist noch nicht dran' };
+    if ((H.locks[pid] || 0) > this.now()) return { error: 'Kurz warten, dann nochmal versuchen' };
+    if (H.claims.some(x => x.id === pid)) return { ok: true };
+    H.claims.push({ id: pid, ms: Math.max(0, Math.round(e)) });
   },
   // Montagsmaler: der Maler schickt seine Striche, der Fernseher zeigt sie live
   strokes(pid, st) {
@@ -1225,7 +1300,7 @@ const PL = {
 
 // ---------- Spielleiter-Aktionen ----------
 const GM = {
-  start() { if (this.S.phase !== 'lobby') return { error: 'Läuft schon' }; this.freshen(); this.withAlways(this.games); Object.assign(this.S, { phase: this.blockAt(0) ? 'break' : 'intro', g: 0, i: 0, itemWins: [0, 0] }); },
+  start() { if (this.S.phase !== 'lobby') return { error: 'Läuft schon' }; this.freshen(); this.withAlways(this.games); this.S.games = this.withFinale(this.games); Object.assign(this.S, { phase: this.blockAt(0) ? 'break' : 'intro', g: 0, i: 0, itemWins: [0, 0] }); },
   // Pause mit Zwischenstand vor einem neuen Block beenden: weiter zur Spielkarte
   go() { if (this.S.phase !== 'break') return { error: 'Gerade keine Pause' }; this.S.phase = 'intro'; },
   // Montagsmaler: jemand anderes malt (Handy leer, Kind will nicht …). Zeit startet neu.
@@ -1276,7 +1351,7 @@ const GM = {
   awardsToggle() {
     if (this.S.phase !== 'final') return { error: 'Erst im Finale' };
     if (!this.S.awardsOn && !this.awards().length) return { error: 'Diesmal gibt es keine Auszeichnungen' };
-    this.S.awardsOn = !this.S.awardsOn;
+    this.S.awardsOn = !this.S.awardsOn; this.S.cer = null;
   },
   bluffShow() { return this.bluffShow(); },
   // Krampus-Joker zurücknehmen (aus Versehen gedrückt). Der Block hat ihn dann wieder frei.
@@ -1290,8 +1365,9 @@ const GM = {
   titleTake() {
     const S = this.S; if (S.phase !== 'final') return { error: 'Erst nach dem Finale' };
     const base = (this.mode && this.mode.title) || this.show.title, J = this.joined(), sc = p => S.pscores[p.id] || 0;
-    let who = [];
-    if (this.solo) { const top = Math.max(0, ...J.map(sc)); if (top) who = J.filter(p => sc(p) === top).map(p => p.name); }
+    let who = []; const C = this.champ();
+    if (C) who = [this.solo ? C.name : this.teamName(C.team)];
+    else if (this.solo) { const top = Math.max(0, ...J.map(sc)); if (top) who = J.filter(p => sc(p) === top).map(p => p.name); }
     else if (S.scores[0] !== S.scores[1]) who = [this.teamName(S.scores[0] > S.scores[1] ? 0 : 1)];
     if (!who.length) return { error: 'Unentschieden, die Show bleibt, wie sie ist' };
     // „Mias große Weihnachtsshow“, bei Teams und mehreren Siegern „Die große Weihnachtsshow von …“
@@ -1392,8 +1468,43 @@ const GM = {
   huntFound(_, pid) {
     const S = this.S; if (S.phase !== 'play' || this.game.type !== 'hunt' || !S.hunt) return { error: 'Gerade keine Baum-Jagd' };
     if (!this.player(pid)) return { error: 'Unbekannter Spieler' };
-    S.ans[pid] = Math.round(this.elapsed()); S.hunt.winner = pid;
+    const e = Math.round(this.elapsed()), claim = (S.hunt.claims || []).find(x => x.id === pid);
+    if (this.game.finale && e < 0) return { error: 'Das Finale startet gerade erst' };
+    S.ans[pid] = claim ? claim.ms : e; S.hunt.winner = pid;
     return this.reveal();
+  },
+  // Baum-Finale: falscher Baum, die Person sucht nach kurzer Pause weiter
+  huntNo(_, pid) {
+    const S = this.S, H = S.hunt; if (S.phase !== 'play' || !this.game.finale || !H) return { error: 'Gerade kein Baum-Finale' };
+    if (!H.claims.some(x => x.id === pid)) return { ok: true };
+    H.claims = H.claims.filter(x => x.id !== pid); H.locks[pid] = this.now() + FINALE_LOCK_MS;
+  },
+  // Baum-Finale: andere Zahl, zum Beispiel wenn der gesuchte Baum fehlt. Die Uhr läuft weiter.
+  huntRedraw() {
+    const S = this.S; if (S.phase !== 'play' || !this.game.finale || !S.hunt) return { error: 'Gerade kein Baum-Finale' };
+    S.hunt.target = this.huntPick(); S.hunt.claims = []; S.hunt.locks = {};
+  },
+  // Baum-Finale ein- und ausschalten oder einstellen. Geht, bis das Finale anfängt, auch mitten in der Show und noch nach dem letzten Spiel.
+  finale(_, arg) {
+    const S = this.S, at = this.finaleAt, a = arg || {}, cfg = { ...this.finaleCfg };
+    if (at >= 0 && (S.phase === 'final' || S.g > at || (S.g === at && !['break', 'intro'].includes(S.phase)))) return { error: 'Das Baum-Finale läuft schon oder ist vorbei' };
+    for (const [k, lo, hi] of [['trees', 10, 200], ['perPoint', 0, 20], ['max', 0, 300]]) if (a[k] !== undefined) {
+      const n = numDe(a[k]); if (isNaN(n) || n < lo || n > hi) return { error: `Bitte eine Zahl von ${lo} bis ${hi}` };
+      cfg[k] = k === 'perPoint' ? Math.round(n * 10) / 10 : Math.round(n); }
+    if (typeof a.on === 'boolean') cfg.on = a.on;
+    if (!cfg.on && at >= 0 && S.g === at) return { error: 'Das Finale ist schon dran. Mit „Spiel überspringen“ geht es ohne weiter.' };
+    S.finale = cfg;
+    if (S.phase === 'lobby') return;
+    S.games = this.withFinale(this.noFinale(this.games));
+    if (S.phase === 'final' && cfg.on) { Object.assign(S, { g: this.finaleAt, i: 0, itemWins: [0, 0], pwins: {}, awardsOn: false, phase: 'break' }); this.resetItem(); }
+  },
+  // Finale Siegerehrung: k = Seite (jede Person bekommt eine), -1 beendet sie. Nach der letzten Seite kommen die Auszeichnungen, falls es welche gibt.
+  ceremony(_, k) {
+    const S = this.S; if (S.phase !== 'final') return { error: 'Erst nach dem Finale' };
+    k = Number(k); const n = this.ceremony().length;
+    if (!Number.isInteger(k) || !n) return { error: 'Niemand da zum Ehren' };
+    S.awardsOn = k >= n && this.awards().length > 0;
+    S.cer = k < 0 || k >= n ? null : k;
   },
   liveEval(_, vals) {
     if (this.game.type !== 'live') return { error: 'Falsches Spiel' };
@@ -1405,8 +1516,10 @@ const GM = {
     const S = this.S; if (S.phase !== 'reveal') return { error: 'Erst auflösen' };
     if (S.i < this.game.items.length - 1) { S.i++; S.phase = 'play'; this.resetItem(); return; }
     S.phase = 'result';
+    // Nach dem Baum-Finale direkt zum Endergebnis
+    if (this.game.finale) { const C = this.champ(), k = S.g; this.award(null); S.gameWinners[k] = C ? this.solo ? [C.id] : C.team : null; return; }
     // Einmal pro Show wird angestoßen: auf den Sieger des ersten Spiels, das nach der Mitte der Show zu Ende geht
-    if (S.toastG === null && (S.g + 1) * 2 > this.games.length) S.toastG = S.g;
+    if (S.toastG === null && (S.g + 1) * 2 > this.noFinale(this.games).length) S.toastG = S.g;
   },
   award(_, t) { return this.award(t); },
   skip() { return this.award(null); },
@@ -1429,6 +1542,7 @@ const GM = {
     const S = this.S, k = S.players.findIndex(p => p.id === pid); if (k < 0) return { error: 'Unbekannter Spieler' };
     S.players.splice(k, 1); this.undos.length = 0;
     for (const o of [S.ans, S.ansAt, S.taps, S.pscores, S.pwins, S.stats]) if (o) delete o[pid];
+    if (S.hunt && S.hunt.claims) S.hunt.claims = S.hunt.claims.filter(x => x.id !== pid);
     if (S.phase === 'play') {
       // Mitten in der Runde: alles lösen, was an dieser Person hängt, damit die Show nicht stehen bleibt
       S.locked = S.locked.filter(id => id !== pid);
@@ -1454,8 +1568,8 @@ const GM = {
     // Ablauf, Baum-Codes, Showtitel der letzten Gewinner und der Krampus-Schalter bleiben
     // Abwechslung: Wurde die Show über eine Länge zusammengestellt, wird für die nächste Show neu gemischt (zuerst, was noch nicht lief).
     // Ein von Hand gebauter Ablauf bleibt, wie er ist.
-    const { games, huntSeed, title, noKrampus, seen, length, qset, myset } = this.S;
-    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games, huntSeed, seen: seen || {}, length: length || null, qset: qset || null, myset: myset || null, ...(title ? { title } : {}), ...(noKrampus ? { noKrampus } : {}) };
+    const { huntSeed, title, noKrampus, seen, length, qset, myset, finale } = this.S, games = this.noFinale(this.S.games);
+    this.S = { ...fresh(this.S.theme, this.S.mode), players, rev, games, huntSeed, seen: seen || {}, length: length || null, qset: qset || null, myset: myset || null, finale: finale || null, ...(title ? { title } : {}), ...(noKrampus ? { noKrampus } : {}) };
     this.S.games = length ? this.lineup(length) : this.corrected(games);
   },
   // ---------- Show zusammenstellen (nur vor dem Start) ----------
@@ -1504,7 +1618,7 @@ const GM = {
     if (!name) return { error: 'Bitte einen Namen eingeben' };
     if (!old && list.length >= MAX_MYSETS) return { error: `Höchstens ${MAX_MYSETS} eigene Sets, bitte erst eins löschen` };
     if (list.some(x => x !== old && x.name.toLocaleLowerCase('de') === name.toLocaleLowerCase('de'))) return { error: `Ein Set „${name}“ gibt es schon` };
-    const set = { id: old ? old.id : uid(), name, games: clone(this.games), at: this.now() };
+    const set = { id: old ? old.id : uid(), name, games: clone(this.noFinale(this.games)), at: this.now() };
     if (JSON.stringify(set).length > MYSET_BYTES) return { error: 'Das Set ist zu groß zum Speichern' };
     this.sets.put(set); this.S.myset = set.id;
     return { ok: true, id: set.id };
@@ -1569,6 +1683,7 @@ const GM = {
   gameSave(_, arg) {
     const S = this.S, k = Number(arg && arg.k), g = this.games[k];
     if (!g) return { error: 'Unbekanntes Spiel' };
+    if (g.finale) return { error: 'Das Baum-Finale stellst du oben ein' };
     if (S.phase !== 'lobby' && (k < S.g || (k === S.g && S.phase !== 'intro'))) return { error: 'Dieses Spiel läuft schon oder ist vorbei' };
     const clean = cleanItems(g.type, arg.items);
     if (clean.error) return clean;
