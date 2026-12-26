@@ -210,7 +210,7 @@ function fresh(themeKey, mode) {
   return { theme: themeKey, mode: mode === 'solo' ? 'solo' : 'teams', phase: 'lobby', g: 0, i: 0, scores: [0, 0], pscores: {}, pwins: {}, players: [],
     ans: {}, buzz: null, locked: [], itemWins: [0, 0], playStart: 0, pauseAt: null, paused: 0,
     taps: {}, live: ['', ''], res: null, gameWinners: [], musicUntil: 0, fireAt: 0, rev: 0, hunt: null, huntUsed: [], draw: null, drawn: [], who: null, whoUsed: [],
-    bet: null, bluff: null, search: null, searchUsed: [], krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {}, qset: null, myset: null, endAt: 0, stats: {}, awardsOn: false };
+    bet: null, bluff: null, search: null, searchUsed: [], krampus: null, krampusUsed: {}, qk: 0, qStarts: [], ansAt: {}, mstage: 0, seen: {}, qset: null, myset: null, endAt: 0, stats: {}, awardsOn: false, toastG: null };
 }
 
 class Game {
@@ -337,7 +337,7 @@ class Game {
     const spec = L && L.games ? L.games : this.show.games.map(g => ({ id: g.id, block: g.block || null }));
     const avoid = new Set(), seen = this.S.seen || {};
     const m = this.modeOf(qset), skip = new Set(m && Array.isArray(m.skip) ? m.skip : []);
-    return spec.map(x => { const src = this.library.find(g => g.id === x.id); if (!src || skip.has(src.id)) return null;
+    return this.withAlways(spec.map(x => { const src = this.library.find(g => g.id === x.id); if (!src || skip.has(src.id)) return null;
       const g = this.dress(clone(src), qset), n = x.n || src.rounds, own = this.setItems(src, qset);
       g.items = clone(this.pool(src, qset) || this.pool(src, null));
       // Fragen-Set: das Spiel spielt genau seine Runden aus diesem Set. Spiele ohne Set-Runden ziehen wie sonst.
@@ -345,7 +345,22 @@ class Game {
       else g.items = this.sample(g.items, n, { g, avoid, seen: seen[src.id], quota: src.quota && n ? src.quota[n] || null : null, mix: src.type === 'act' });
       g.items.forEach(it => topicsOf(g, it).forEach(t => avoid.add(t)));
       if (x.block) g.block = x.block; else delete g.block;
-      return g; }).filter(Boolean);
+      return g; }).filter(Boolean));
+  }
+  // Feste Runden (show.always): Aus jeder Liste kommt genau eine Runde sicher dran, solange "until" nicht vorbei ist.
+  // Sie ersetzt eine gezogene Runde aus der Bibliothek. Eigene und von Hand ausgewählte Fragen bleiben.
+  withAlways(games) {
+    const A = this.show.always; if (!A || !A.games || (A.until && this.now() >= Date.parse(A.until))) return games;
+    games.forEach(g => {
+      const id = baseId(g.id), names = A.games[id], lib = this.library.find(x => x.id === id); if (!names || !lib || g.picked) return;
+      const name = it => it.q || it.a, seen = (this.S.seen || {})[id] || [];
+      if (g.items.some(it => names.includes(name(it)))) return;
+      const libKeys = new Set(lib.items.map(itemKey)), free = g.items.map((it, k) => k).filter(k => libKeys.has(itemKey(g.items[k])));
+      // Zuerst, was noch nicht lief, sonst das, was am längsten her ist
+      const pick = shuffle(lib.items.filter(it => names.includes(name(it)))).sort((a, b) => seen.indexOf(itemKey(a)) - seen.indexOf(itemKey(b)))[0];
+      if (pick && free.length) g.items[free[crypto.randomInt(free.length)]] = clone(pick);
+    });
+    return games;
   }
   // Vor dem Start: Kommt ein Film (Lied, Begriff) in mehreren Spielen vor, bekommt das spätere eine andere Runde aus der Bibliothek.
   // Nur Runden aus der Bibliothek werden getauscht, eigene Fragen bleiben. Spiele ohne Ersatz behalten ihre Themen zuerst.
@@ -946,6 +961,7 @@ class Game {
       answered: Object.keys(S.ans).filter(k => S.ans[k] !== undefined),
       hintN: S.hintN || 0,
       endAt: S.endAt || 0, undoRev: S.undoRev || 0,
+      toast: S.phase === 'result' && S.toastG === S.g,
       awards: S.phase === 'final' && S.awardsOn ? this.awards() : null,
       consts: { REVEAL_MS, TIP_MS, TAP_MS, QUICK_SECS, TAP_RATE: MAX_TAPS_PER_SEC },
       // Lieder: welcher Ausschnitt schon lief (0 = noch keiner) und wie lang die Ausschnitte sind
@@ -1209,7 +1225,7 @@ const PL = {
 
 // ---------- Spielleiter-Aktionen ----------
 const GM = {
-  start() { if (this.S.phase !== 'lobby') return { error: 'Läuft schon' }; this.freshen(); Object.assign(this.S, { phase: this.blockAt(0) ? 'break' : 'intro', g: 0, i: 0, itemWins: [0, 0] }); },
+  start() { if (this.S.phase !== 'lobby') return { error: 'Läuft schon' }; this.freshen(); this.withAlways(this.games); Object.assign(this.S, { phase: this.blockAt(0) ? 'break' : 'intro', g: 0, i: 0, itemWins: [0, 0] }); },
   // Pause mit Zwischenstand vor einem neuen Block beenden: weiter zur Spielkarte
   go() { if (this.S.phase !== 'break') return { error: 'Gerade keine Pause' }; this.S.phase = 'intro'; },
   // Montagsmaler: jemand anderes malt (Handy leer, Kind will nicht …). Zeit startet neu.
@@ -1387,7 +1403,10 @@ const GM = {
   },
   next() {
     const S = this.S; if (S.phase !== 'reveal') return { error: 'Erst auflösen' };
-    if (S.i < this.game.items.length - 1) { S.i++; S.phase = 'play'; this.resetItem(); } else S.phase = 'result';
+    if (S.i < this.game.items.length - 1) { S.i++; S.phase = 'play'; this.resetItem(); return; }
+    S.phase = 'result';
+    // Einmal pro Show wird angestoßen: auf den Sieger des ersten Spiels, das nach der Mitte der Show zu Ende geht
+    if (S.toastG === null && (S.g + 1) * 2 > this.games.length) S.toastG = S.g;
   },
   award(_, t) { return this.award(t); },
   skip() { return this.award(null); },

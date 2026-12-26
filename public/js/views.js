@@ -116,13 +116,18 @@
     const sideName = k => solo ? ((player(k) || {}).name || '?') : teamName(Number(k));
     const sideCol = k => solo ? pc(player(k)) : tcol(Number(k));
     const sideIcon = k => solo ? pi(player(k)) : tic(Number(k));
+    // Auf wen wird angestoßen? Bei Gleichstand auf alle, die vorne liegen, sonst auf die ganze Runde
+    const toastTo = () => { const J = game.type === 'bet' && V.bet ? V.bet.jar || {} : null;
+      if (J) { const best = Math.max(0, ...sideKeys().map(k => J[k] || 0)), top = sideKeys().filter(k => best && J[k] === best); return `Wir stoßen an auf ${top.length && top.length < 4 ? sidesName(top) : 'uns alle'}.`; }
+      if (V.mode === 'solo') { const L = gameLeaders(); return `Wir stoßen an auf ${L.length && L.length < 4 ? names(L) : 'uns alle'}.`; }
+      const [a, b] = V.itemWins; return a === b ? 'Gleichstand, also stoßen wir auf beide Teams an.' : `Wir stoßen an auf ${teamName(a > b ? 0 : 1)}.`; };
     const sidesName = list => (list || []).map(sideName).join(', ').replace(/, ([^,]*)$/, ' und $1');
     const starsOf = k => (V.stars && V.stars.n && V.stars.n[k]) || 0;
     const mySide = p => !p ? null : solo ? p.id : String(p.team);
     // „Noch 10 Sekunden“: verbleibende Sekunden, null ohne Countdown
     const countdown = () => V.endAt && V.phase === 'play' ? Math.max(0, Math.ceil((V.endAt - now()) / 1000)) : null;
     return { countdown, round, gp, standing, blocks, blockOf, drawLeft, hintInfo, painter, huntWait, huntLeft, huntKey, T, game, item, player, joined, teamName, tic, tcol, elapsed, revealProgress, answered, art, thumb, icn, ink, answeredCount, winner, quickAt, fired, solo, pc, pi, ps, ranking, names, gameLeaders, soloWinners,
-      sideKeys, sideName, sideCol, sideIcon, sidesName, starsOf, mySide };
+      toastTo, sideKeys, sideName, sideCol, sideIcon, sidesName, starsOf, mySide };
   }
   // Sterne (Blocksiege) als kleine Plakette
   const starBadge = n => n ? `<span class="stars" aria-label="${n} ${n === 1 ? 'Stern' : 'Sterne'}">${ic('star')}${n > 1 ? `<b class="num">${n}</b>` : ''}</span>` : '';
@@ -384,7 +389,10 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
         main = `<h1 class="disp h-l">${esc(g.title)}</h1>` + (a + b
           ? `<p class="rscore">${[0,1].map(t => `<span class="tm" style="--c:${c.tcol(t)}">${c.tic(t)}${esc(c.teamName(t))}</span>`).join(`<b class="disp num" aria-label="${a} zu ${b} Runden">${a} : ${b}</b>`)}</p><p class="sub">${c.round ? (a === b ? 'Gleichstand in diesem Spiel.' : `Das Spiel geht an <b>${esc(c.teamName(a > b ? 0 : 1))}</b>.`) : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`
           : `<p class="sub">Diesmal hat kein Team eine Runde gewonnen. ${c.round ? '' : `Der Spielleiter vergibt jetzt ${pts(V.g + 1)}.`}</p>`); }
-    } else if (V.phase === 'final' && V.awards) {
+    }
+    // Anstoßen auf den Sieger des Spiels (einmal pro Show, nach der Mitte)
+    if (V.phase === 'result' && V.toast) { sub = '-to'; main += `<div class="cheers"><span class="cl" aria-hidden="true">${ic('glass')}${ic('glass')}</span><span><b class="disp">Hebt die Gläser!</b>${esc(c.toastTo())}</span></div>`; }
+    if (V.phase === 'final' && V.awards) {
       // Auszeichnungen: wer hat heute was am besten gekonnt? Der Spielleiter blendet sie im Finale ein.
       sub = '-aw';
       main = `<h1 class="disp h-l">Die Auszeichnungen</h1><ul class="awards n${V.awards.length}">${V.awards.map(a => { const W = a.who.map(c.player).filter(Boolean);
@@ -547,6 +555,7 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
       else { const r = V.res.players[p.id] || {ok:false, text:'nicht dabei'}, soft = SOFT.includes(g.type) || V.res.author === p.id;
         b = `<div class="center"><div class="bigic ${r.ok ? 'okc' : soft ? '' : 'badc'}">${ic(r.ok ? 'check' : soft ? c.icn(g) : 'cross')}</div><p class="ph-q">${V.res.award && V.res.rank ? (r.pts ? `Platz ${r.place}: +${r.pts} ${r.pts === 1 ? 'Punkt' : 'Punkte'}` : r.right ? 'Richtig, aber andere waren schneller.' : 'Diesmal nicht.') : V.res.award && c.solo && V.res.award[p.id] ? `+${V.res.award[p.id]} ${V.res.award[p.id] === 1 ? 'Punkt' : 'Punkte'}` : r.ok ? 'Stark!' : 'Diesmal nicht.'}</p><p class="muted small">Du: ${esc(r.text)}</p><p class="small">${solLabel(g.type)}${esc(V.res.answer).replace(/(^|· )(\d+\.) /g, '$1$2\u00a0')}</p></div>`; }
     }
+    else if (V.phase === 'result' && V.toast) b = `<div class="center"><span class="cheers-ic" aria-hidden="true">${ic('glass')}${ic('glass')}</span><h2 class="ph-title">Hebt die Gläser!</h2><p class="muted">${esc(c.toastTo())}</p></div>`;
     else if (V.phase === 'result' && c.solo) b = `<div class="center"><p class="muted small">${esc(g.title)}</p><div class="ph-title num">${(V.pwins || {})[p.id] || 0}</div><p class="small" style="margin:0">${c.round ? (((V.pwins || {})[p.id] || 0) === 1 ? 'Punkt' : 'Punkte') + ' in diesem Spiel' : (((V.pwins || {})[p.id] || 0) === 1 ? 'Runde' : 'Runden') + ' gewonnen'}</p><p class="muted">${c.round ? 'Gleich geht es weiter.' : 'Der Spielleiter vergibt die Punkte.'}</p></div>`;
     else if (V.phase === 'result') b = `<div class="center"><p class="muted small">${esc(g.title)}</p><div class="ph-title num">${V.itemWins[0]} : ${V.itemWins[1]}</div><p class="muted">${c.round ? 'Gleich geht es weiter.' : 'Der Spielleiter vergibt die Punkte.'}</p></div>`;
     else if (V.phase === 'final' && c.solo) { const W = c.soloWinners(), me = W.some(x => x.id === p.id);
@@ -668,7 +677,10 @@ const soft = SOFT.includes(g.type), winLbl = soft ? 'Rundensieg' : 'Richtig';
         <button class="btn ghost" data-act="award" data-arg="">Keine Punkte</button>`;
       else act = `<p class="small num" style="margin:0">Stand im Spiel ${V.itemWins[0]} : ${V.itemWins[1]}. ${sug === null ? 'Gleichstand, du entscheidest.' : 'Vorschlag: ' + esc(c.teamName(sug)) + '.'}</p>
         <div class="row">${[0,1].map(t => `<button class="btn ${sug === t ? 'team' : ''}" style="--c:${c.tcol(t)}" data-act="award" data-arg="${t}">${pts(V.g + 1)} an ${esc(c.teamName(t))}</button>`).join('')}<button class="btn ghost" data-act="award" data-arg="">Keine Punkte</button></div>`;
-    } else if (V.phase === 'final') { const W = c.solo ? c.soloWinners() : null, w = c.solo ? null : c.winner(), who = c.solo ? (W.length ? c.names(W) : '') : w === null ? '' : c.teamName(w);
+    }
+    // Fernseher und Handys bitten gerade zum Anstoßen: der Spielleiter sieht, auf wen
+    if (V.phase === 'result' && V.toast) act = `<p class="small gmcheers">${ic('glass')}<span><b>Jetzt anstoßen.</b> ${esc(c.toastTo())}</span></p>` + act;
+    if (V.phase === 'final') { const W = c.solo ? c.soloWinners() : null, w = c.solo ? null : c.winner(), who = c.solo ? (W.length ? c.names(W) : '') : w === null ? '' : c.teamName(w);
       const taken = V.show.title !== V.show.baseTitle;
       act = (V.awardsN ? `<button class="btn ${V.awards ? '' : 'primary'}" data-act="awardsToggle">${ic('star')} ${V.awards ? 'Zurück zum Ergebnis' : 'Auszeichnungen zeigen'}</button><p class="small muted" style="margin:0">${V.awards ? 'Der Fernseher zeigt die Auszeichnungen, jedes Handy die eigene.' : `Wer war am Buzzer am besten, wer hat am besten geflunkert? ${V.awardsN} ${V.awardsN === 1 ? 'Auszeichnung wartet' : 'Auszeichnungen warten'}.`}</p>` : '')
         + (who ? `<div class="krgm star">${ic('star')}<span>${taken ? `Die nächste Show heißt <b>${esc(V.show.title)}</b>.` : `Der Stern wandert: ${esc(who)} ${c.solo && W.length > 1 ? 'übernehmen' : 'übernimmt'} die Show? Der Fernseher zeigt dann den neuen Namen, auch in der nächsten Runde.`}</span>${taken ? '' : `<button class="btn sm primary" data-act="titleTake">Show übergeben</button>`}</div>` : '')

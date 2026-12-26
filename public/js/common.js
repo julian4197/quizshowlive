@@ -273,7 +273,7 @@
     try { const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + delay;
       o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.18, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + d + .05); } catch (e) {}
   }
-  const SFX = { buzz:() => tone(196, .4, 'square'), reveal:() => { tone(784, .18); tone(1046, .3, 'sine', .12); }, win:() => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .35, 'triangle', i * .13)), start:() => [392, 523].forEach((f, i) => tone(f, .2, 'triangle', i * .1)), tick:() => tone(880, .05, 'sine'),
+  const SFX = { buzz:() => tone(196, .4, 'square'), reveal:() => { tone(784, .18); tone(1046, .3, 'sine', .12); }, clink:() => [0, .14, .55].forEach(d => { tone(2093, .5, 'sine', d); tone(3136, .35, 'triangle', d + .02); }), win:() => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .35, 'triangle', i * .13)), start:() => [392, 523].forEach((f, i) => tone(f, .2, 'triangle', i * .1)), tick:() => tone(880, .05, 'sine'),
     steal:() => [659, 784, 988, 1318].forEach((f, i) => tone(f, .28, 'triangle', i * .09)), krampus:() => { tone(110, .5, 'sawtooth'); tone(104, .6, 'square', .18); } };
   function freq(n){ const m = n.match(/^([A-G])(#?)(\d)$/); const idx = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]] + (m[2] ? 1 : 0); return 440 * Math.pow(2, (12 * (Number(m[3]) + 1) + idx - 69) / 12); }
   function playMelody(M) {
@@ -328,8 +328,9 @@
       if (V.buzz && V.buzz !== seen.buzz) out.push('buzz');
       if (V.phase !== seen.phase) out.push(V.phase);
       if (V.awards && !seen.awards) out.push('awards');
+      if (V.toast && !seen.toast) out.push('toast');
     }
-    seen = { phase: V.phase, buzz: V.buzz, awards: !!V.awards };
+    seen = { phase: V.phase, buzz: V.buzz, awards: !!V.awards, toast: !!V.toast };
     return out;
   }
 

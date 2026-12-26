@@ -911,3 +911,20 @@ button.shaker{color:var(--text);font:inherit;width:100%;cursor:pointer}
 .ph-st ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .ph-st li{display:flex;gap:8px;align-items:flex-start}
 .ph-st .ic{width:18px;height:18px;flex:none;color:var(--ok)}
+
+/* Anstoßen auf den Sieger des Spiels, einmal pro Show nach der Mitte */
+.cheers{display:flex;align-items:center;gap:2cqw;max-width:80cqw;padding:1.4cqw 3.4cqw 1.4cqw 2.4cqw;border-radius:var(--radius);background:color-mix(in srgb, var(--accent) 16%, var(--surface));border:1px solid var(--accent);font-size:2.4cqw;text-align:left;animation:pop .7s var(--ease) both}
+.cheers b{display:block;font-size:4.2cqw;line-height:1.1}
+.cheers .cl{display:flex;flex:none;color:var(--accent)}
+.cheers .cl .ic{width:7cqw;height:7cqw}
+.cheers .cl .ic+.ic{margin-left:-3.3cqw}
+.cheers-ic .ic+.ic{margin-left:-30px}
+.cheers .ic,.cheers-ic .ic{transform-origin:50% 90%;transform:rotate(14deg);animation:clinkL 1.6s var(--ease) 3 both}
+.cheers .ic+.ic,.cheers-ic .ic+.ic{transform:rotate(-14deg);animation-name:clinkR}
+@keyframes clinkL{0%,60%,100%{transform:rotate(-4deg)}25%{transform:rotate(14deg)}}
+@keyframes clinkR{0%,60%,100%{transform:rotate(4deg)}25%{transform:rotate(-14deg)}}
+.cheers-ic{display:inline-flex;color:var(--accent)}
+.cheers-ic .ic{width:64px;height:64px}
+.gmcheers{display:flex;align-items:center;gap:8px;margin:0}
+.gmcheers .ic{flex:none;color:var(--accent)}
+@media (prefers-reduced-motion: reduce){.cheers,.cheers .ic,.cheers-ic .ic{animation:none}}
